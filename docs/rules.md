@@ -2,17 +2,11 @@
 
 [中文](rules-zh_cn.md) | **English**
 
-This document lists the Carpet rules currently provided by Carpet DDS Addition and explains their behavior in detail.
+This document describes the effects, usage and supported versions of Carpet DDS Addition (CDA) rules.
 
-CDA rules are managed independently through `/cda` (short alias) or
-`/carpet-dds-addition`. Existing `/carpet <rule> <value>` commands shown
-below remain supported for compatibility. Persistent CDA rule overrides are
-stored in the world's `carpet-dds-addition.conf`; when upgrading, CDA
-migrates its existing entries from `carpet.conf`, preserving overrides
-already present in the new file. Other Carpet rules continue to use their
-respective managers and configuration files.
+Use `/cda` or `/carpet-dds-addition` to view and change rules. The `/carpet <rule> <value>` examples below also work. Persistent settings are stored in the world's `carpet-dds-addition.conf`.
 
-CDA runs on the server; DDS Tweak (DT) provides optional client UI and interactions on supported versions. Installing CDA on the client is not required.
+CDA is only required on the server. Some client interfaces and interactions require a compatible DDS Tweak (DT) client.
 
 ---
 
@@ -51,7 +45,7 @@ Candles keep their normal upright form, stacking, lighting, extinguishing, and o
 
 When enabled, sniffer eggs only hatch when the block directly below is in `#carpetddsaddition:sniffer_egg_hatchable`. The tag contains `minecraft:moss_block` and `minecraft:pale_moss_block` by default; datapacks can add or replace allowed blocks.
 
-Eggs on other blocks remain placeable and retain their current crack stage without progressing. When the base becomes valid again, hatching resumes automatically after a short scheduled recheck (approximately 5–7 seconds at 20 TPS). This freezes **hatch stages**, not the exact remaining time until the next stage. The vanilla moss speed bonus is unchanged: ordinary moss takes about 10 minutes, pale moss about 20 minutes. Disabling the rule restores vanilla behavior.
+Eggs on other blocks can still be placed and retain their current crack stage without progressing. Hatching resumes automatically when the base becomes valid again (approximately 5–7 seconds at 20 TPS). This pauses hatch stages, not the exact remaining time. Vanilla hatching speeds are unchanged: ordinary moss takes about 10 minutes and pale moss about 20 minutes. Disabling the rule restores vanilla behavior.
 
 The block tag is under `data/carpetddsaddition/tags/blocks/` in 1.20.x and `data/carpetddsaddition/tags/block/` in 1.21+; reload datapacks with `/reload`. The feature runs on the server without a DDS client mod.
 
@@ -139,25 +133,25 @@ Selecting `land` also blocks the initial creature spawning pass in newly generat
 Examples:
 
 ```text
-/carpet naturalPassiveSpawning none
+/cda naturalPassiveSpawning none
 ```
 
 Keeps all controlled passive spawning vanilla.
 
 ```text
-/carpet naturalPassiveSpawning all
+/cda naturalPassiveSpawning all
 ```
 
 Blocks all controlled passive mob natural spawning.
 
 ```text
-/carpet naturalPassiveSpawning land,fish
+/cda naturalPassiveSpawning land,fish
 ```
 
 Blocks land passive mobs and fish while leaving the other controlled groups unchanged.
 
 ```text
-/carpet naturalPassiveSpawning squid,dolphin
+/cda naturalPassiveSpawning squid,dolphin
 ```
 
 Blocks squid and dolphins while leaving other controlled groups, including nautiluses in 1.21.11+, unchanged.
@@ -258,7 +252,6 @@ Block labels have the following behavior:
 - Labels remain after a server restart.
 - A label is shown only while a player is looking at the corresponding block.
 - The floating text disappears automatically when the player looks away.
-- No persistent real Text Display entity is kept in the server world.
 - When a player destroys the block, its label is removed.
 - If the block is replaced with a different block type, the stale label is cleaned up during later validation.
 
@@ -339,8 +332,6 @@ Only one amethyst block is required among the five valid catalyst directions.
 
 The block below the lava is reserved for smooth basalt and is not checked as an amethyst catalyst position.
 
-The generation behavior is designed to mirror vanilla basalt-style conversion.
-
 - Type: `boolean`
 - Default: `false`
 - Suggested options: `true`, `false`
@@ -373,8 +364,6 @@ Magma ─── Lava ─── Magma
 Only one magma block is required among the five valid catalyst directions.
 
 The block below the lava is reserved for smooth basalt and is not checked as a magma catalyst position.
-
-The generation behavior is designed to mirror vanilla basalt-style conversion.
 
 - Type: `boolean`
 - Default: `false`
@@ -411,47 +400,9 @@ This rule does not merely cancel bee damage; it suppresses the anger state itsel
 
 ## Infinite Vault Opening (infiniteVaultOpening)
 
-Allows the same player to use keys to repeatedly open the same vault.
+Allows the same player to use keys to repeatedly open the same vault. Disabling the rule preserves the original reward records and restores the vanilla one-time reward restriction.
 
-While the rule is enabled, vault eligibility checks temporarily treat the player as if they have not previously received a reward.
-
-The rule does not delete or clear the vault's original rewarded-player records.
-
-Therefore:
-
-```text
-Rule disabled
-    ↓
-Player opens the vault for the first time
-    ↓
-Player UUID is recorded normally
-
-Rule enabled
-    ↓
-Reward history is ignored for eligibility checks
-    ↓
-The same player can open the vault repeatedly
-
-Rule disabled again
-    ↓
-The original reward record still exists
-    ↓
-Vanilla one-time reward restriction is restored
-```
-
-The following vault mechanics remain vanilla:
-
-- Key type validation
-- Key consumption
-- Loot tables
-- Reward generation
-- Reward ejection
-- Vault animations
-- Other normal and ominous vault mechanics
-
-The vault must still satisfy its normal vanilla activation conditions.
-
-Players must be close enough for the vault to become active before inserting a key.
+Normal and ominous vaults retain vanilla key requirements, key consumption, loot, reward ejection, animation and activation conditions. Players must still approach an active vault and insert the appropriate key.
 
 - Type: `boolean`
 - Default: `false`
@@ -475,7 +426,9 @@ Unlocked Crafters remain completely vanilla, so universal crafting machines that
 
 Hoppers and manual inventory operations remain vanilla and may remove reserved items.
 
-Comparator output keeps the Crafter's vanilla 0–9 slot-count semantics. On a locked Crafter, a reserved template slot containing only its final item is treated as empty for comparator output; disabled slots continue to count normally.
+Comparator output retains vanilla 0–9 slot counting. A locked template slot containing only its final item counts as empty; disabled slots count normally.
+
+A lock indicator appears on both side faces of the Crafter. Unlock the Crafter before changing the recipe.
 
 - Type: `boolean`
 - Default: `false`
@@ -487,17 +440,9 @@ Comparator output keeps the Crafter's vanilla 0–9 slot-count semantics. On a l
 
 ## DDS Network Protocol (ddsNetworkProtocol)
 
-Controls the optional DDS client-server network protocol.
+Enables features that work with compatible DDS Tweak clients, such as Quick Container Access in the Creative survival-inventory tab, improved item previews and other DT-assisted interactions.
 
-This protocol provides a dedicated communication channel for compatible DDS Tweak clients and negotiated feature enhancements.
-
-DDS Tweak is not required to connect to a server running CDA.
-
-Players without DT installed can still connect normally and use functionality implemented entirely on the CDA server.
-
-For example, most `quickContainerAccess` item operations are server-authoritative. On supported versions, a compatible DT client can also reduce vanilla prediction flicker and enable negotiated QCA interactions on the Creative survival-inventory tab.
-
-It is generally recommended to keep this rule enabled.
+Players without DT can still connect normally and use CDA features that do not require the client mod. It is recommended to keep this rule enabled.
 
 - Type: `boolean`
 - Default: `true`
@@ -531,7 +476,7 @@ Ctrl+Z       Undo
 Ctrl+Alt+Z   Redo
 ```
 
-Undo/Redo tracks not only immediate block changes caused by a player action, but also delayed consequences that can still be attributed to that action, including block entities, entity changes, container interactions, Scheduled Ticks, Block Events, delayed redstone chains, Sculk Sensor vibration propagation, and TNT or other consequences triggered by those chains.
+In addition to directly changed blocks, Undo/Redo supports related block entities, entities, container changes and delayed effects traceable to the original action, such as delayed redstone chains, Sculk Sensor vibrations and TNT explosions triggered by them.
 
 For example:
 
@@ -546,11 +491,11 @@ Sculk Sensor A
 → /undo
 ```
 
-Delayed propagation recreated by Redo remains associated with the original action and can therefore be undone again.
+Delayed effects triggered again after Redo can also be undone.
 
 Before applying Undo or Redo, DDS checks whether the affected world state has been changed by later operations so that old history does not forcibly overwrite unrelated subsequent changes.
 
-Undo/Redo history is stored only in server runtime memory and is not persisted into the world save. Each player has a bounded history budget, and older records are automatically evicted when the limit is reached.
+Undo/Redo history is not saved with the world and is lost when the server restarts. Each player's history has a memory limit; older records are removed when it is exceeded.
 
 - Type: `boolean`
 - Default: `false`
@@ -580,15 +525,15 @@ Portable targets include:
 Main interactions:
 
 - Right-click the air while holding a supported item to open its menu; shulker boxes and anvils must be single items.
-- With an empty cursor, right-click a single supported item in a validated container slot to open it directly.
+- With an empty cursor, right-click a single supported item in a slot that permits normal interaction to open it directly.
 - Stacked inventory targets keep vanilla right-click splitting behavior.
 - Carry an ordinary item on the cursor and right-click a single shulker box or Ender Chest to insert it quickly.
 - Carry a single shulker box or Ender Chest and right-click an ordinary stack to absorb it, or right-click an empty compatible slot to extract the last non-empty internal stack.
-- While a shulker box is open through QCA, carry another single shulker box and right-click the opened shulker's protected source slot to merge the carried shulker's contents into the currently open shulker. Compatible stacks are merged first, then empty slots are filled, and any remainder stays in the carried shulker.
+- While a shulker box is open through QCA, carry another single shulker box and right-click the slot containing the currently open shulker to merge the carried shulker's contents into the currently open shulker. Compatible stacks are merged first, then empty slots are filled, and any remainder stays in the carried shulker.
 
-In Creative mode, QCA operates on real player-inventory slots only while the survival-inventory tab is selected. Creative item-picker tabs, including the player hotbar row rendered at the bottom of those tabs, are intentionally left entirely to vanilla: QCA does not perform portable opening, quick storage, right-drag storage, or local prediction suppression there. QCA slot interactions on the Creative survival-inventory tab require a compatible DT client and an available DDS network protocol.
+In Creative mode, QCA supports real inventory slots only on the survival-inventory tab, with compatible DT and `ddsNetworkProtocol` enabled. Other Creative item-picker tabs and their bottom hotbar retain vanilla behavior.
 
-Nested opening is supported from validated slots in persistent vanilla container menus and from the GCA/DDS fake-player interfaces when GCA grants access. This allows chains such as:
+Nested opening is supported in vanilla container menus and in GCA/DDS fake-player interfaces where GCA grants access. For example:
 
 ```text
 Player inventory → Shulker Box → Workstation
@@ -597,11 +542,11 @@ Ender Chest → Shulker Box → Workstation
 Fake-player inventory → Shulker Box → Workstation
 ```
 
-Ender Chests always resolve to the current inventory owner's canonical Ender Chest. Re-entering an Ender Chest already present in the active path navigates back to that existing node instead of recursively nesting another copy. GCA control slots, invalid/result-only slots, and slots that do not permit normal pickup or placement are excluded from direct QCA mutation.
+An Ender Chest opened from another player's or fake player's inventory belongs to that inventory's owner. Reopening the same Ender Chest in the current navigation path returns to its existing menu instead of nesting indefinitely. GCA control slots, invalid slots, result-only slots and slots that disallow normal pickup or placement cannot be modified through QCA.
 
-Mutable shulker access always requires a stack count of exactly `1`. Invalid sessions are terminated rather than repaired by splitting stacked shulkers or giving replacement items. Active item-backed sources are identity-leased so another QCA writer cannot mutate the same source concurrently. The server remains authoritative for all item changes. Quick transfers respect the destination slot's actual capacity. Remote Ender Chest operations must preserve the authorized owner's identity, live session and 27/54-slot capacity rather than silently falling back to the viewer's Ender Chest.
+Quick storage requires a single shulker box and respects destination slot capacity. Other QCA operations cannot simultaneously modify the same open container; access stops when it becomes invalid. Remote Ender Chest access is limited to the authorized 27/54 slots and will not switch to the viewer's own Ender Chest if the target becomes invalid.
 
-DT is not required for the main server-recognizable QCA gameplay paths. On supported versions, a compatible DT client adds Creative survival-inventory slot interactions and suppresses incorrect vanilla prediction for quick right-clicks, reducing item and shulker-tooltip flicker.
+The main QCA features do not require DT. A compatible DT client adds Creative survival-inventory interactions and reduces item and shulker-preview flicker.
 
 Soft compatibility is provided for Carpet AMS Addition `largeShulkerBox` and `largeEnderChest`. AMS `largeEnderChest` requires the player to rejoin after enabling the rule before an already-online player's Ender Chest is actually resized to 54 slots.
 
@@ -630,13 +575,11 @@ Ender Chest, anvil, and other QCA sounds and behavior remain unchanged.
 
 ## Player Inventory Extension (playerInventoryExtension)
 
-Adds negotiated server-side Session, Context and authoritative state metadata to player inventory menus that the viewer has already been allowed to open through GCA or Carpet Org Addition.
+Extends player inventory menus already authorized by GCA or Carpet Org Addition. A compatible DDS Tweak client can display fake-player status, open the corresponding authorized Ender Chest and return to the parent inventory menu.
 
-This rule does **not** grant access to another player's inventory or Ender Chest, does not replace Provider permission checks, and does not make DDS Tweak mandatory. For compatible DT clients, GCA sneak-right-click is treated strictly as an Ender request: when GCA does not authorize that Ender access, DDS consumes the interaction instead of allowing GCA to fall through to its 9x3 controller menu. Ordinary non-sneak inventory access is unchanged. When disabled, Provider menus and the basic DT Provider UI continue to work without this extension metadata.
-
-On 1.19.4–26.3, the extension provides session metadata, authoritative fake-player state, strict canonical Ender reopening and parent-return structural operations when the Provider has already authorized the exact target and slots and the client has negotiated structural capabilities. The Provider's native permissions remain authoritative; no new access is granted by this rule. Independently of Extension, QCA can capture authorized Org/GCA inventory roots for nested shulker navigation; Provider menu validity and offline Org restrictions are retained.
-
-The extension binds authority to the current viewer connection, exact Menu object, container id, target UUID/live instance and canonical container size. Strict-capability clients additionally receive a session generation, state revision and explicit clear events so stale packets cannot revive an old menu session.
+- GCA sneak-right-click requests Ender Chest access. If that access is denied, the additional controller menu does not open instead. Ordinary non-sneak inventory access is unchanged.
+- This rule grants no new access to other players' inventories or Ender Chests. GCA and Carpet Org Addition permissions and offline-inventory restrictions still apply.
+- DT is not mandatory. Disabling this rule leaves the original mod menus and basic DT interfaces available. QCA can still open nested shulker boxes in authorized inventories.
 
 - Type: `boolean`
 - Default: `false`
@@ -650,13 +593,12 @@ The extension binds authority to the current viewer connection, exact Menu objec
 
 Sends item drops produced by player block breaking and DDS right-click harvesting directly into the player's inventory whenever space is available.
 
-The rule handles drops that belong to the same synchronous drop chain as the current player action, including:
+Supported drops include:
 
-- Drops produced directly by player block breaking;
-- Synchronous chain drops caused by bamboo, cactus, sugar cane, scaffolding, and similar blocks breaking or losing support;
-- Items released from broken container blocks;
-- Synchronous harvest drops produced by `rightClickHarvest`;
-- Vanilla interaction drops from ripe sweet berries, cave-vine glow berries, shearing beehives or pumpkins, and brushing suspicious sand/gravel when directly attributable to the player.
+- Player block breaking and immediate chain drops from bamboo, cactus, sugar cane, scaffolding and similar blocks losing support;
+- Items released from broken containers;
+- Crop drops from `rightClickHarvest`;
+- Direct player interactions such as harvesting ripe sweet berries and glow berries, shearing beehives or pumpkins, and brushing suspicious sand or gravel.
 
 Items are still generated according to vanilla drop and loot logic. This rule only changes where the resulting item entities are delivered.
 
@@ -664,7 +606,7 @@ When the player's inventory has enough space, the items are inserted directly in
 
 When the inventory is full or cannot accept all items, the remaining items continue to drop normally into the world.
 
-Scaffolding cascades may retain bounded attribution across game ticks when an accepted scheduled tick and its immediate scaffolding successors belong to the same player-triggered chain. Falling scaffolding entities keep only runtime session-local attribution. Unrelated scheduled ticks or item drops are never collected.
+Player-triggered scaffolding collapses can also collect drops from neighboring scaffolding across game ticks. Collection stops when the player disconnects, and unrelated drops are unaffected.
 
 - Type: `boolean`
 - Default: `false`
@@ -743,17 +685,17 @@ Enabling `noCameraSurvivalRestrictions` removes only the Survival-specific groun
 
 ### State Protection
 
-Entering Camera immediately writes an immutable world-owned Session v3 snapshot containing the original game mode, dimension, position, view, motion, fall distance, Elytra flight state and flight ticks, air supply (including negative drowning counters), remaining fire ticks, powder-snow frozen ticks, and the Creative flying flag, and the local/restricted-cross-server origin marker. Legacy v1/v2 sessions remain readable. Restricted sessions require a separate authorized exit, which is not yet exposed.
+Entering Camera saves the original game mode, dimension, position, view, motion, fall distance, Elytra flight state, air supply, remaining fire time, freezing progress and Creative flying state. Restricted cross-server Camera sessions cannot return to a non-Spectator mode through normal exits.
 
-Potion/status effects, health, hunger, experience, inventory, pose, item-use progress, and vehicle state are not snapshotted or rolled back. Status effects continue ticking normally while Camera is active.
+Potion/status effects, health, hunger, experience, inventory, pose, item-use progress and vehicle state are not rolled back. Status effects continue ticking normally.
 
-`/c back` and void auto-return are Camera-only recovery paths: they stop follow, keep Spectator, clear current spectator velocity, and never restore or rewrite the Survival snapshot. If the saved Y is below the dimension floor, only this Camera return uses `minBuildHeight + 1`; the immutable original Y is unchanged.
+`/c back` and automatic void return stop following, clear current spectator velocity and keep Spectator mode. If the original position is below the world floor, this return places the player one block above the floor without changing the originally saved position.
 
-`/c follow` preserves its target across supported dimension transitions and retries camera attachment after teleports. The End exit/credits transition may temporarily suspend following while the target entity is rebuilt, then resume by UUID instead of treating the target as offline.
+`/c follow` supports following across dimensions. Following may pause briefly while the target passes through the End exit or credits, then resume automatically.
 
-Only an explicit `/c` exit restores the exact original dimension, position, view, motion, and saved Survival state. Minecraft playerdata is force-saved before the DDS Session is deleted. Any failed restore or commit keeps the Session retryable and reasserts Spectator state on a later tick/login.
+Exiting with `/c` restores the original dimension, position, view, motion and saved mode state. Ordinary Creative Camera can also end in place through an authorized game-mode change. If restoration fails, the player remains in or returns to Spectator and can retry exiting.
 
-Disconnecting, stopping the server, exiting or crashing the client, switching servers, death/respawn, and external game-mode changes do not delete the Session. This prevents spectator movement from permanently relocating a Survival player while preserving recovery after abnormal exits.
+Disconnecting, stopping the server, a client crash, switching servers, death and respawn do not clear the saved Camera state. Ordinary Survival Camera cannot bypass the return restriction through external game-mode changes.
 
 - Type: `boolean`
 - Default: `false`
@@ -765,13 +707,13 @@ Disconnecting, stopping the server, exiting or crashing the client, switching se
 
 ## No Camera Survival Restrictions (noCameraSurvivalRestrictions)
 
-Keeps `commandCamera` itself unchanged while optionally removing its environmental entry restrictions.
+Allows Survival players to enter Camera without meeting certain environmental safety requirements.
 
 When this rule is `false`, Camera entry keeps the existing safety checks: the Survival player must be on the ground, have full air, and not be on fire.
 
 When this rule is `true`, a living Survival player may enter `/c` while airborne, flying or falling, underwater, on fire, or falling into the void before death. The alive, Survival-mode, and not-mounted checks still apply.
 
-This rule does not alter Camera session persistence, the immutable saved origin, `/c back`, follow state, disconnect/server-restart behavior, or the explicit `/c` exit flow. Existing Camera sessions continue to persist exactly as before.
+Other Camera features and exit restoration remain unchanged.
 
 - Type: `boolean`
 - Default: `false`
@@ -854,7 +796,7 @@ Explosion sources not listed by this rule retain their vanilla behavior.
 
 Prevents direct explosion damage from destroying item frames, glow item frames, paintings, armor stands, and cushions (Minecraft 26.3+).
 
-Explosion damage is ignored on supported versions. In Minecraft 1.21.2+, attached decorations skip the complete direct explosion interaction through `BlockAttachedEntity.ignoreExplosion`, while armor stands use their own `ArmorStand.ignoreExplosion` override. Both skip explosion callbacks and knockback. Other damage sources (player attacks, projectiles, fire) remain vanilla.
+Protected entities are not destroyed by direct explosion damage. On Minecraft 1.21.2+, they also ignore the corresponding explosion knockback. Player attacks, projectiles, fire and other damage sources retain vanilla behavior.
 
 Support and attachment checks are unchanged: item frames, paintings and cushions may still detach if their supporting blocks are destroyed or removed. Boats, rafts, minecarts, leash knots, mobs, drops and other functional entities remain unprotected.
 
@@ -906,7 +848,7 @@ Underwater mining and all other mining-speed modifiers remain vanilla.
 
 Allows deepslate to use every stonecutting recipe available to cobbled deepslate.
 
-The rule only expands valid stonecutter inputs for deepslate and does not change the vanilla output counts of those recipes. Minecraft 26.1 and later already provide this conversion in vanilla, so CDA no longer registers this rule or duplicates those recipes.
+Vanilla recipe output counts are unchanged. This feature is already available in vanilla Minecraft 26.1 and later, where the rule is not available.
 
 - Type: `boolean`
 - Default: `false`
@@ -918,9 +860,9 @@ The rule only expands valid stonecutter inputs for deepslate and does not change
 
 ## Stonecut Wood (stonecutterCutsWood)
 
-Adds DDS-generated stonecutter recipes for supported vanilla wood families.
+Allows supported vanilla wood families to be processed in a stonecutter.
 
-These recipes exist only while the rule is enabled. When the rule is disabled, DDS removes its generated wood stonecutting recipes from the server recipe manager.
+The additional stonecutting recipes are unavailable when the rule is disabled.
 
 Standard wood families support logs, wood, stripped logs and stripped wood. Nether wood families use stems, hyphae and their stripped variants. Bamboo uses bamboo blocks and stripped bamboo blocks.
 
@@ -992,7 +934,7 @@ Water physics, bee AI, and all other vanilla behavior remain unchanged.
 
 When a Survival player holds a damaged Mending item in the offhand, the item consumes stored player experience to repair itself.
 
-During normal repair, XP is deducted smoothly each game tick while durability is settled once every 10 ticks. At 20 TPS, the maximum repair rate is 100 durability per second, with each XP repairing up to 2 durability.
+During normal repair, XP is consumed continuously and durability is restored every 10 ticks. At 20 TPS, the maximum rate is 100 durability per second, with each XP restoring up to 2 durability.
 
 While sneaking, available XP is consumed immediately to repair the current offhand item as much as possible in a single operation.
 
@@ -1003,20 +945,6 @@ Experience-orb pickup sounds play periodically during continuous repair, and the
 - Suggested options: `true`, `false`
 - Categories: `feature`, `survival`
 
-### Crafter Recipe Lock
-
-`crafterRecipeLock`
-
-Allows an individual Crafter with a valid recipe to be locked using honeycomb. Locked recipe slots preserve their final template item, and the lock can be removed with an axe.
-
-While locked:
-- the Crafter cannot consume the final reserved item in each template slot;
-- hopper extraction and manual inventory interaction remain vanilla;
-- comparator output ignores template slots containing only their reserved item;
-- a lock indicator is displayed on both side faces of the Crafter;
-- unlock the Crafter before changing its recipe.
-
-Default: `false`
 
 ---
 
@@ -1041,8 +969,8 @@ Multiplies selected blocks' vanilla mining progress by **20** while preserving b
 Combine modes with commas, for example:
 
 ```mcfunction
-/carpet easyMining obsidian,crying_obsidian,deepslate,ores
-/carpet easyMining false
+/cda easyMining obsidian,crying_obsidian,deepslate,ores
+/cda easyMining false
 ```
 
 Modes take effect immediately. Unavailable blocks on older versions are ignored. Duplicate modes are harmless; surrounding whitespace is ignored. Use lowercase names. Unknown names, empty entries (including a trailing comma), and combinations containing `false` disable acceleration for the entire value.
@@ -1054,18 +982,18 @@ Modes take effect immediately. Unavailable blocks on older versions are ignored.
 
 After a real Survival player **actually consumes** an item through ordinary use or completed eating, the server can refill only that consumed main-hand or offhand slot when the remaining count meets the threshold. Merely moving items or having a low stack count never triggers restocking.
 
-The server searches for an identical item ID and item data (legacy NBT or modern data components), in this order:
+Restocking looks for the same item type and matching item data, such as enchantments and custom names, in this order:
 
 1. Loose stacks in the player's inventory (main inventory before other hotbar slots);
 2. Bundles in the player's inventory (where supported by Minecraft 1.20.5+);
-3. Shulker boxes carried in the player's inventory;
+3. Shulker boxes in the player's inventory;
 4. Bundles stored directly inside those shulker boxes (where supported);
 5. Loose stacks in the player's own Ender Chest;
 6. Bundles in the player's own Ender Chest (where supported);
 7. Shulker boxes in the player's own Ender Chest;
 8. Bundles stored directly inside those Ender Chest shulker boxes (where supported).
 
-Bundles support bounded nested-bundle extraction, but shulker boxes are inspected only one level deep. One consumption event draws from **at most one source stack**, never merges multiple sources, and transfers no more than the hand slot can hold. Partial refills are allowed. QCA source leases, AMS 27/54-slot capacity/overflow rules, and item-quantity conservation remain enforced.
+Bundles support limited nesting, while shulker boxes are searched only one level deep. Each consumption draws from at most one source stack, never combines multiple sources and never exceeds the hand slot's capacity. Partial refills are allowed. Sources currently in use by QCA are excluded; AMS 27/54-slot containers are supported.
 
 The Ender Chest need not be open, and QCA need not be enabled. This feature does **not** access other players', fake players' or nearby containers, and does not trigger DT Auto Eat without accessible food.
 
@@ -1077,7 +1005,7 @@ The Ender Chest need not be open, and QCA need not be enabled. This feature does
 
 Only items with a **maximum stack size greater than 1** can be restocked; non-stackable tools are not replaced.
 
-`always` works without DT and refills on depletion. `client` requires a compatible DT client, connection-scoped opt-in, item filters and threshold support for that Minecraft version. The former `shulkerRestock` setting was renamed `autoRestock`; rename legacy `carpet.conf` entries before migration if necessary.
+`off` disables restocking; `always` refills on depletion without DT; `client` requires a compatible DT client with restocking enabled and item filters and thresholds configured where supported.
 
 ---
 
@@ -1094,15 +1022,14 @@ When enabled, a vanilla Totem of Undying can also activate from head equipment, 
 
 ## Independent Fake-Player Chunk Distance (fakePlayerChunkDistanceControl)
 
-Allows a Carpet fake player's loading and simulation distances to be configured independently and retained by UUID. The effective value is capped by the current server setting; `server` inherits that setting dynamically. The rule defaults to `false`. Real players' settings must remain unaffected.
+Allows each Carpet fake player's chunk loading and simulation distances to be configured and saved independently. Values are capped by the corresponding server settings; `server` follows the server setting automatically. Real players' distances are unaffected.
 
 - Type: `boolean`
 - Default: `false`
 - Supported versions: `1.21.11–26.3`
 - Categories: `feature`, `optimization`
-- Native server Loading/Simulation hooks: MC 1.21.11, 26.1.2, 26.2 and 26.3 passed user native runtime acceptance. Earlier adapters are deferred and disabled for this release.
 
-On a recoverable runtime fault, CDA disables independent control for the current server instance and attempts one Vanilla rollback, preserving saved profiles. Inspect `/player <fake> distance capabilities` and server logs; `ATTEMPTED` is not proof that all native shared tickets have converged. An optional DT protocol and initial editor have been implemented in the feature branches; 26.2/26.3 paired runtime testing passed; 26.1.2 editor regression also passed; 1.21.11 paired editor regression also passed. The editor is available only when the server advertises verified native control and DT negotiates the feature.
+A compatible DDS Tweak client can edit distances and preview chunk ranges. Server `/player` distance commands are also available. If a runtime fault occurs, independent distance control is disabled and vanilla distances are restored where possible; saved settings are retained. Use `/player <fake> distance capabilities` to view the current feature status.
 
 ---
 
@@ -1111,8 +1038,8 @@ On a recoverable runtime fault, CDA disables independent control for the current
 Enables three ways to equip exactly one eligible item in the player's head slot: the `/hat` command, direct insertion into the player's own survival inventory head slot, and ordinary main-hand right-click in air. No DDS client mod is required for the command or right-click behavior.
 
 - **Command and right-click:** Survival and Adventure consume one held item; Creative copies one without consuming the held stack. Return the entire previous head-slot stack to inventory and drop only the uninserted remainder.
-- **Direct insertion:** preserve vanilla slot capacity, cursor handling, swapping and removal. Do not add shift-click auto-equip or access to other players' equipment. Dragging into the remote Creative inventory with an unmodified client is limited by client-side validation.
-- **Right-click:** only after vanilla returns PASS, with an empty offhand and any non-food item. Vanilla successful uses retain priority; food remains excluded even when it cannot currently be eaten. QCA-supported types never fall back to hat equipment while QCA is enabled, even if opening fails. Server-side target checks reject block/entity hits; debounce reduces repeated requests, but vanilla packets do not encode exact client crosshair or physical key release.
+- **Direct insertion:** preserves vanilla slot capacity, swapping and removal. This does not add shift-click auto-equipping or access to other players' equipment. Creative inventory dragging remains limited by vanilla client checks without a compatible client mod.
+- **Right-click:** right-click air with an empty offhand and a non-food main-hand item to equip it. Vanilla item uses and block/entity interactions take priority. While QCA is enabled, supported items are reserved for container access even if opening fails.
 - **Restrictions:** reject non-empty shulker boxes, empty source stacks and spectators. Binding Curse on the current head item blocks replacement outside Creative.
 
 Turning the rule off disables all three extra equipment entry points without removing existing equipment or interfering with vanilla use and QCA.

@@ -29,7 +29,7 @@ Carpet DDS Addition 使用多版本源码及构建结构。
 
 ## 规则管理
 
-CDA 规则使用独立的 `carpet-dds-addition` 管理器，推荐通过 `/cda` 命令查看和修改；原 `/carpet <CDA规则>` 命令继续兼容。规则持久配置位于世界目录的 `carpet-dds-addition.conf`，旧 `carpet.conf` 中的 CDA 规则项会在升级时迁移。
+CDA 规则使用独立的 `carpet-dds-addition` 管理器，推荐通过 `/cda` 命令查看和修改；原 `/carpet <CDA规则>` 命令继续兼容。规则持久配置位于世界目录的 `carpet-dds-addition.conf`，旧 `carpet.conf` 中的 CDA 规则项会在升级时迁移。 如果旧配置中仍使用 `shulkerRestock`，请先改为 `autoRestock`；已有独立配置中的对应值优先保留。
 
 ## 许可证
 
