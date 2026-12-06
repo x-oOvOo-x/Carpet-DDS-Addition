@@ -32,7 +32,7 @@ CDA rules belong to the dedicated `carpet-dds-addition` settings manager.
 Use `/cda` to view or change them; legacy `/carpet <CDA rule>`
 commands remain supported. Persistent CDA settings are stored in the world's
 `carpet-dds-addition.conf`; CDA migrates existing rule entries from
-`carpet.conf` when upgrading.
+`carpet.conf` when upgrading. If an older configuration still uses `shulkerRestock`, rename it to `autoRestock` before migration. Existing values in the separate CDA configuration take precedence.
 
 ## License
 
