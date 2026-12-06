@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Compensates for a pre-existing scheduled plant tick that vanilla deduplicates
  * when a player removes its support. Exact positions only, no global tick owner.
+ * 按精确位置补偿原版去重的植物计划刻。
  */
 public final class PendingDirectDropSupportCascade {
     private static final int MAX_HEIGHT = 32;

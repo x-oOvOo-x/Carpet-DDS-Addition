@@ -10,6 +10,8 @@ package carpetddsaddition.mixin.platform.minecraft.recipe;
 //$$ import org.spongepowered.asm.mixin.Mixin;
 //$$ import org.spongepowered.asm.mixin.gen.Invoker;
 //$$
+//$$ // Binds recipe holder values through the modern registry Mixin.
+//$$ // 通过新版注册表 Mixin 绑定配方持有者的值。
 //$$ @Mixin(Holder.Reference.class)
 //$$ public interface HolderReferenceInvoker {
 //$$     @Invoker("bindValue") void carpetDDSAddition$bindValue(Object value);

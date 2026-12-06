@@ -10,6 +10,10 @@ import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
+/**
+ * Exposes the legacy container slot index used by QCA.
+ * 提供 QCA 所需的旧版容器槽位索引。
+ */
 @Mixin(Slot.class)
 public interface SlotAccessor {
     //#if MC < 11701

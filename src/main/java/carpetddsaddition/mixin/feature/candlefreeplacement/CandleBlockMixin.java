@@ -17,6 +17,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 //#if MC >= 11700
+//$$ // Overrides candle survival only when the free-placement rule is enabled.
+//$$ // 仅在自由放置规则开启时调整蜡烛存活条件。
 //$$ @Mixin(CandleBlock.class)
 //#else
 @Pseudo

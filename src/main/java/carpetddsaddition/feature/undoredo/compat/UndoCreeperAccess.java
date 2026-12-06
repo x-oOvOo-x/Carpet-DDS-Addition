@@ -6,6 +6,10 @@
  */
 package carpetddsaddition.feature.undoredo.compat;
 
+/**
+ * Exposes creeper state needed by undo restoration.
+ * 提供撤销恢复所需的苦力怕状态。
+ */
 public interface UndoCreeperAccess {
     long dds$getUndoIgnitionOriginId();
 

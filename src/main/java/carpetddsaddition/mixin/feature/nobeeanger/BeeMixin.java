@@ -31,6 +31,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
+// Changes bee anger duration only when the matching rule is enabled.
+// 仅在规则开启时调整蜜蜂愤怒时长。
 //#if MC >= 11500
 @Mixin(Bee.class)
 //#else

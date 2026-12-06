@@ -12,6 +12,10 @@ package carpetddsaddition.integration.gca.fakeplayer;
 //$$ import net.minecraft.world.item.Items;
 //$$ import java.lang.reflect.Field;
 //$$
+//$$ /**
+//$$  * Reads optional GCA rules without authorizing unsupported menu fallbacks.
+//$$  * 读取可选 GCA 规则，不放宽菜单回退授权。
+//$$  */
 //$$ public final class DdsGcaFakePlayerBridge {
 //$$     private static final boolean GCA_LOADED = FabricLoader.getInstance().isModLoaded("gca");
 //$$     private static final boolean SAFE_DIRECT_INVENTORY = hasSafeDirectInventoryModel();
@@ -24,7 +28,10 @@ package carpetddsaddition.integration.gca.fakeplayer;
 //$$         return SAFE_DIRECT_INVENTORY && gcaEnderChestRuleAllows(viewer);
 //$$     }
 //$$
-//$$     /** Suppresses only the known GCA inventory-controller fallback after an Ender intent is denied. */
+//$$     /**
+//$$      * Suppresses only the known GCA inventory-controller fallback after an Ender intent is denied.
+//$$      * 末影箱操作被拒绝时，仅阻止对应 GCA 控制器回退。
+//$$      */
 //$$     public static boolean shouldSuppressSneakControllerFallback(ServerPlayer viewer) {
 //$$         return SAFE_DIRECT_INVENTORY
 //$$                 && OPEN_ENDER_CHEST_RULE_FIELD != null

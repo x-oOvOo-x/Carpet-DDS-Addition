@@ -44,6 +44,10 @@ package carpetddsaddition.feature.crafterrecipelock.compat;
 //$$ import org.joml.Vector3f;
 //#endif
 
+/**
+ * Handles crafter recipe locking across version-specific block APIs.
+ * 通过跨版本方块接口处理合成器配方锁定。
+ */
 public final class CrafterRecipeLockCompat {
     private CrafterRecipeLockCompat() {}
 

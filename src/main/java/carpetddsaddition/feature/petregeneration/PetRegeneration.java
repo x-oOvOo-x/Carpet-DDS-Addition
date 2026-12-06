@@ -10,7 +10,10 @@ import carpetddsaddition.feature.petregeneration.compat.PetRegenerationCompat;
 import carpetddsaddition.generated.DDSRules;
 import net.minecraft.world.entity.TamableAnimal;
 
-/** Vanilla horse-style regeneration: each tick has a 1/900 chance to heal 1 health point. */
+/**
+ * Vanilla horse-style regeneration: each tick has a 1/900 chance to heal 1 health point.
+ * 让符合条件的宠物按马匹式概率自然回血。
+ */
 public final class PetRegeneration {
     public static final int HEAL_CHANCE_DENOMINATOR = 900;
     public static final float HEAL_AMOUNT = 1.0F;

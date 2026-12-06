@@ -22,7 +22,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** One-way, idempotent migration of CDA keys out of the legacy carpet.conf. */
+/**
+ * One-way, idempotent migration of CDA keys out of the legacy carpet.conf.
+ * 幂等迁移旧 carpet.conf 中的 CDA 规则配置。
+ */
 final class DdsRuleConfigMigration {
     private static final Logger LOGGER = LogManager.getLogger("dds.rules.migration");
 

@@ -10,6 +10,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+/**
+ * Isolates Minecraft block identifiers used by Easy Mining.
+ * 封装简易挖掘所需的跨版本方块标识。
+ */
 public final class EasyMiningCompat {
     private EasyMiningCompat() {}
 

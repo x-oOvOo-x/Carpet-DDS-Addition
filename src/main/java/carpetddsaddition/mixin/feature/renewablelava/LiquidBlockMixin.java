@@ -16,6 +16,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+/**
+ * Delegates eligible lava spread events to renewable lava generation.
+ * 在符合条件的岩浆流动时触发可再生岩浆判定。
+ */
 @Mixin(LiquidBlock.class)
 public abstract class LiquidBlockMixin {
     //#if MC >= 11700

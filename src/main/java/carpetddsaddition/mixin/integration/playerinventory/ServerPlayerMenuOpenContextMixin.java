@@ -4,7 +4,7 @@
  */
 package carpetddsaddition.mixin.integration.playerinventory;
 
-//#if MC == 12111 || MC >= 260102 && MC <= 260300
+//#if MC >= 11904 && MC <= 260300
 //$$ import carpetddsaddition.integration.playerinventory.DdsPlayerInventorySessions;
 //$$ import net.minecraft.server.level.ServerPlayer;
 //$$ import net.minecraft.world.MenuProvider;
@@ -15,6 +15,8 @@ package carpetddsaddition.mixin.integration.playerinventory;
 //$$ import java.util.OptionalInt;
 //$$
 //$$ /** Captures the explicit viewer while a Provider creates a menu. */
+//$$ // Captures the opening viewer for the duration of Provider menu construction.
+//$$ // 在 Provider 创建菜单期间记录发起打开的玩家。
 //$$ @Mixin(ServerPlayer.class)
 //$$ public abstract class ServerPlayerMenuOpenContextMixin {
 //$$     @Inject(method = "openMenu(Lnet/minecraft/world/MenuProvider;)Ljava/util/OptionalInt;", at = @At("HEAD"))

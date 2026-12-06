@@ -15,8 +15,13 @@ package carpetddsaddition.mixin.integration.org;
 //$$ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //$$
 //$$ @Pseudo
+//$$ // Connects Org player-menu creation to DDS session metadata.
+//$$ // 将 Org 玩家菜单创建事件接入 DDS 会话元数据。
 //$$ @Mixin(targets = {
 //$$         "org.carpetorgaddition.wheel.screen.PlayerInventoryScreenHandler",
+//$$         "org.carpetorgaddition.util.screen.PlayerInventoryScreenHandler",
+//$$         "org.carpet_org_addition.util.fakeplayer.PlayerInventoryScreenHandler",
+//$$         "org.carpet_org_addition.util.fakeplayer.FakePlayerInventoryScreenHandler",
 //$$         "org.carpetorgaddition.wheel.screen.WithButtonPlayerInventoryScreenHandler",
 //$$         "org.carpetorgaddition.wheel.screen.PlayerEnderChestScreenHandler",
 //$$         "boat.carpetorgaddition.wheel.screen.PlayerInventoryScreenHandler",

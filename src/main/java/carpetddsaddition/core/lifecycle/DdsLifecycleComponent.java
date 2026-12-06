@@ -8,7 +8,10 @@ package carpetddsaddition.core.lifecycle;
 
 import net.minecraft.server.MinecraftServer;
 
-/** Minimal DDS-owned lifecycle surface; Carpet remains only the platform event source. */
+/**
+ * Minimal DDS-owned lifecycle surface; Carpet remains only the platform event source.
+ * 定义 DDS 组件需要实现的最小生命周期接口。
+ */
 public interface DdsLifecycleComponent {
     default void onServerLoaded(MinecraftServer server) {}
     default void onReload(MinecraftServer server) {}

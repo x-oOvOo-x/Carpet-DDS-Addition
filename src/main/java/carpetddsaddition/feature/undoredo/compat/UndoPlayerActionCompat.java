@@ -36,6 +36,10 @@ import carpetddsaddition.feature.undoredo.UndoCause;
 //$$ import net.minecraft.world.phys.BlockHitResult;
 //#endif
 
+/**
+ * Adapts player actions into undo recording across versions.
+ * 将跨版本玩家操作接入撤销记录。
+ */
 public final class UndoPlayerActionCompat {
 
     private UndoPlayerActionCompat() {

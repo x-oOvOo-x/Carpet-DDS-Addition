@@ -8,6 +8,7 @@ package carpetddsaddition.mixin.feature.undoredo;
 
 //#if MC >= 12109
 //$$ import carpetddsaddition.feature.undoredo.compat.UndoContext;
+//$$ import carpetddsaddition.feature.undoredo.compat.UndoEventTrace;
 //$$ import carpetddsaddition.feature.undoredo.compat.UndoHopperAccess;
 //$$ import carpetddsaddition.feature.undoredo.compat.UndoManager;
 //$$ import carpetddsaddition.feature.undoredo.compat.UndoAsyncOrigin;
@@ -37,6 +38,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Captures before/after block mutations at chunk write boundaries.
+//$$ // 在区块写入边界记录方块变化前后的状态。
 //$$ @Mixin(LevelChunk.class)
 //$$ public abstract class LevelChunkMixin {
 //$$     @Shadow @Final Level level;
@@ -44,8 +47,17 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$     @Inject(method = "setBlockState", at = @At("HEAD"))
 //$$     private void dds$captureBeforeBlockChange(BlockPos pos, BlockState newState, int flags,
 //$$                                               CallbackInfoReturnable<BlockState> cir) {
-//$$         if (UndoContext.current() == null || UndoManager.isRestoring() || !(level instanceof ServerLevel serverLevel)) return;
+//$$         if (!(level instanceof ServerLevel serverLevel)) return;
 //$$         BlockState oldState = level.getBlockState(pos);
+//$$         if (UndoEventTrace.enabled() && oldState.is(Blocks.TNT) && !newState.is(Blocks.TNT)) {
+//$$             String detail = "originRecord=" + UndoAsyncOrigin.captureOriginId()
+//$$                     + " dim=" + serverLevel.dimension().location() + " pos=" + pos
+//$$                     + " new=" + newState.getBlock() + " gameTime=" + serverLevel.getGameTime()
+//$$                     + " restoreNeighborSource=" + UndoEventTrace.neighborSource();
+//$$             if (UndoManager.isRestoring()) UndoEventTrace.tntRestore("tnt.block.restore.removed", detail, true);
+//$$             else UndoEventTrace.tnt("tnt.block.removed", detail);
+//$$         }
+//$$         if (UndoContext.current() == null || UndoManager.isRestoring()) return;
 //$$         if (oldState == newState || oldState.equals(newState)) return;
 //$$         UndoMutationRecorder.recordBlockBefore(serverLevel, pos);
 //$$         dds$armUnlockedHopper(serverLevel, pos, oldState, newState);
@@ -102,3 +114,4 @@ import org.spongepowered.asm.mixin.Pseudo;
 @Mixin(targets = "carpetddsaddition.disabled.UndoRedoLevelChunkTarget")
 public abstract class LevelChunkMixin {}
 //#endif
+

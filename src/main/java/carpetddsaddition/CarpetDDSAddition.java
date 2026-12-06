@@ -25,12 +25,17 @@ import carpetddsaddition.core.bootstrap.DdsRuntimeBootstrap;
 import carpetddsaddition.core.mixin.DdsMixinAudit;
 import carpetddsaddition.core.network.DdsProtocolBaselineAudit;
 import carpetddsaddition.network.DdsFakePlayerIdentitySync;
+import carpetddsaddition.feature.fakeplayerdistance.compat.FakePlayerDistanceSpawnFeedback;
 import net.minecraft.server.level.ServerPlayer;
 import carpetddsaddition.platform.carpet.CarpetExtensionCompat;
 import carpetddsaddition.platform.carpet.CarpetRuleCompat;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 
+/**
+ * Initializes the Carpet DDS Addition entry point and shared services.
+ * 初始化 CDA 入口与共享服务。
+ */
 public final class CarpetDDSAddition extends CarpetExtensionCompat implements ModInitializer {
     public static final String MOD_ID = "carpet-dds-addition";
     public static final String MOD_NAME = "Carpet DDS Addition";
@@ -51,7 +56,7 @@ public final class CarpetDDSAddition extends CarpetExtensionCompat implements Mo
     }
 
     @Override public void onGameStarted() { CarpetRuleCompat.registerRules(); }
-    @Override public void onPlayerLoggedIn(ServerPlayer player) { DdsFakePlayerIdentitySync.onPlayerJoined(player); }
+    @Override public void onPlayerLoggedIn(ServerPlayer player) { DdsFakePlayerIdentitySync.onPlayerJoined(player); FakePlayerDistanceSpawnFeedback.onPlayerJoined(player); }
     @Override public void onPlayerLoggedOut(ServerPlayer player) { DdsFakePlayerIdentitySync.onPlayerLeft(player); }
     public static String getVersion() { return version; }
     @Override public String version() { return version; }

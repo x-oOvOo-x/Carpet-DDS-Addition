@@ -11,23 +11,28 @@ package carpetddsaddition.feature.undoredo.compat;
 //$$ import java.util.Deque;
 //#endif
 
+/**
+ * Maintains the ordered Undo/Redo history for a player.
+ * 维护玩家有序的撤销重做历史。
+ */
 final class UndoHistoryStack {
 
     //#if MC >= 12109
     //$$
     //$$ static final long MAX_HISTORY_BYTES = 32L * 1024L * 1024L;
-    //$$ private static final int ASYNC_TRIM_INTERVAL = 8;
     //$$
     //$$ private final Deque<UndoRecord> undo = new ArrayDeque<>();
     //$$ private final Deque<UndoRecord> redo = new ArrayDeque<>();
-    //$$ private int asyncScopesUntilTrim = 1;
+    //$$ private long lastAsyncTrimTick = Long.MIN_VALUE;
     //$$
     //$$ void commit(UndoRecord record) {
     //$$     clearRedo();
     //$$     undo.addLast(record);
     //$$     trim();
-    //$$     resetAsyncTrimCounter();
     //$$ }
+    //$$
+    //$$ UndoRecord peekUndo() { return undo.peekLast(); }
+    //$$ UndoRecord peekRedo() { return redo.peekLast(); }
     //$$
     //$$ UndoRecord pollUndo() {
     //$$     return undo.pollLast();
@@ -35,7 +40,6 @@ final class UndoHistoryStack {
     //$$
     //$$ UndoRecord pollRedo() {
     //$$     UndoRecord record = redo.pollLast();
-    //$$     if (record != null) UndoAsyncFreeze.beginRedoAttempt(record.id());
     //$$     return record;
     //$$ }
     //$$
@@ -44,7 +48,6 @@ final class UndoHistoryStack {
     //$$     UndoAsyncFreeze.resume(record.id());
     //$$     undo.addLast(record);
     //$$     trim();
-    //$$     resetAsyncTrimCounter();
     //$$ }
     //$$
     //$$ void pushRedo(UndoRecord record) {
@@ -58,7 +61,7 @@ final class UndoHistoryStack {
     //$$     disposeAll(redo);
     //$$     undo.clear();
     //$$     redo.clear();
-    //$$     resetAsyncTrimCounter();
+    //$$     lastAsyncTrimTick = Long.MIN_VALUE;
     //$$ }
     //$$
     //$$ private void clearRedo() {
@@ -74,19 +77,37 @@ final class UndoHistoryStack {
     //$$ }
     //$$
     //$$ void trimAfterAsync() {
-    //$$     if (--asyncScopesUntilTrim > 0) return;
+    //$$     long tick = UndoAsyncFreeze.currentServerTick();
+    //$$     if (lastAsyncTrimTick == tick) return;
+    //$$     lastAsyncTrimTick = tick;
     //$$     trim();
-    //$$     asyncScopesUntilTrim = ASYNC_TRIM_INTERVAL;
     //$$ }
     //$$
     //$$ void trim() {
-    //$$     long bytes = estimatedBytes();
-    //$$     while (bytes > MAX_HISTORY_BYTES) {
-    //$$         UndoRecord removed = removeOldest();
-    //$$         if (removed == null) break;
-    //$$         long removedBytes = estimatedRecordBytes(removed);
-    //$$         disposeHistoricalRecord(removed);
-    //$$         bytes -= removedBytes;
+    //$$     long trimStarted = UndoPerfMetrics.beginHistoryTrim();
+    //$$     try {
+    //$$         long estimateStarted = UndoPerfMetrics.beginHistoryEstimate();
+    //$$         long bytes = estimatedBytes();
+    //$$         UndoPerfMetrics.endHistoryEstimate(estimateStarted, undo.size() + redo.size(), bytes);
+    //$$         while (bytes > MAX_HISTORY_BYTES) {
+    //$$             UndoRecord active = null;
+    //$$             for (UndoRecord candidate : undo) {
+    //$$                 if (candidate.isComplete() && UndoRuntimeState.hasAsyncOrigin(candidate.id())) { active = candidate; break; }
+    //$$             }
+    //$$             if (active != null) {
+    //$$                 long previous = estimatedRecordBytes(active);
+    //$$                 active.invalidate("history budget exceeded");
+    //$$                 bytes -= previous - estimatedRecordBytes(active);
+    //$$                 continue;
+    //$$             }
+    //$$             UndoRecord removed = removeOldest();
+    //$$             if (removed == null) break;
+    //$$             long removedBytes = estimatedRecordBytes(removed);
+    //$$             disposeHistoricalRecord(removed);
+    //$$             bytes -= removedBytes;
+    //$$         }
+    //$$     } finally {
+    //$$         UndoPerfMetrics.endHistoryTrim(trimStarted);
     //$$     }
     //$$ }
     //$$
@@ -108,9 +129,6 @@ final class UndoHistoryStack {
     //$$             + UndoRuntimeState.auxiliaryEstimatedBytes(record);
     //$$ }
     //$$
-    //$$ private void resetAsyncTrimCounter() {
-    //$$     asyncScopesUntilTrim = 1;
-    //$$ }
     //$$
     //#endif
 }

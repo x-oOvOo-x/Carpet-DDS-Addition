@@ -11,6 +11,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 //#endif
 
+/**
+ * Tracks active item leases to avoid conflicting container access.
+ * 跟踪物品租约，防止多个容器会话冲突。
+ */
 public final class QuickContainerAccessLease {
     private QuickContainerAccessLease() {}
     public static boolean isHeldByAnyone(
@@ -44,6 +48,31 @@ public final class QuickContainerAccessLease {
         return QuickContainerAccessSession.isLeasedByOther(player, stack);
         //#else
         //$$ return false;
+        //#endif
+    }
+
+    /**
+     * Returns the authoritative open shulker inventory owned by the dying player.
+     * This deliberately does not require player.isAlive(): a lethal damage check
+     * happens after health has reached zero, before vanilla totem restoration.
+     */
+    public static
+    //#if MC >= 11404 && MC <= 260300
+    net.minecraft.world.Container
+    //#else
+    //$$ Object
+    //#endif
+    openedOwnedShulker(
+            //#if MC >= 11404 && MC <= 260300
+            ServerPlayer player, ItemStack shulker
+            //#else
+            //$$ Object player, Object shulker
+            //#endif
+    ) {
+        //#if MC >= 11404 && MC <= 260300
+        return QuickContainerAccessSession.openedOwnedShulker(player, shulker);
+        //#else
+        //$$ return null;
         //#endif
     }
 }

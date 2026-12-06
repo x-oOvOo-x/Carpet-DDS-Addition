@@ -11,6 +11,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12004
+//$$ // Sets crafter recipe-label billboard and transformation properties.
+//$$ // 设置合成器配方标签的朝向与变换。
 //$$ @Mixin(Display.class)
 //$$ public interface CrafterRecipeLockDisplayAccessor {
 //$$     @Invoker("setBillboardConstraints")

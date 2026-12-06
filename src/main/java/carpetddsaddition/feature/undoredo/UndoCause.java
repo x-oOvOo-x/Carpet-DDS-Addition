@@ -6,6 +6,10 @@
  */
 package carpetddsaddition.feature.undoredo;
 
+/**
+ * Identifies the origin of a recorded undoable change.
+ * 标识可撤销变更的触发来源。
+ */
 public enum UndoCause {
     BREAK_BLOCK,
     USE_BLOCK,

@@ -33,6 +33,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 11904
+//$$ // Updates annotation display tracking at the server tick boundary.
+//$$ // 在服务端刻末更新方块注释显示状态。
 //$$ @Mixin(MinecraftServer.class)
 //#else
 @Pseudo

@@ -10,7 +10,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** One vanilla wood family and its DDS stonecutter recipes. */
+/**
+ * One vanilla wood family and its DDS stonecutter recipes.
+ * 描述木材族及其可生成的切石机产物。
+ */
 public final class WoodFamily {
     private final int minMc,sourceYield;
     private final String key,base,alternate,strippedBase,strippedAlternate,planks,button,stairs,slab,pressure,door,trapdoor,fence,gate,sign,shelf;

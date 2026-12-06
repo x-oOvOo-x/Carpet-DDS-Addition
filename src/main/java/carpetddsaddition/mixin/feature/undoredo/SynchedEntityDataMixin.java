@@ -27,6 +27,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Snapshots tracked entity data before undoable field updates.
+//$$ // 可撤销字段更新前保存实体同步数据。
 //$$ @Mixin(SynchedEntityData.class)
 //$$ public abstract class SynchedEntityDataMixin {
 //$$     @Shadow @Final private SyncedDataHolder entity;

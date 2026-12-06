@@ -39,6 +39,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+/**
+ * Gates natural passive spawning without rewriting other spawn pathways.
+ * 仅限制指定生物的自然生成，不重写其他生成途径。
+ */
 @Mixin(NaturalSpawner.class)
 public abstract class NaturalSpawnerMixin {
     //#if MC >= 11601

@@ -8,7 +8,10 @@ package carpetddsaddition.feature.undoredo.compat;
 
 import carpetddsaddition.feature.undoredo.UndoRedo;
 
-/** Propagates Undo/Redo causal record IDs through deferred work. */
+/**
+ * Propagates Undo/Redo causal record IDs through deferred work.
+ * 在延迟执行的任务间传递撤销记录来源。
+ */
 public final class UndoAsyncOrigin {
     private UndoAsyncOrigin() {}
 
@@ -21,6 +24,14 @@ public final class UndoAsyncOrigin {
         //$$ return record.id();
         //#else
         return 0L;
+        //#endif
+    }
+
+    public static boolean isRegistered(long recordId) {
+        //#if MC >= 12109
+        //$$ return UndoRuntimeState.record(recordId) != null;
+        //#else
+        return false;
         //#endif
     }
 
@@ -44,6 +55,15 @@ public final class UndoAsyncOrigin {
         //#endif
     }
 
+    /** Stop promising complete rollback when an active source loses its runtime identity.
+     *  活动来源丢失运行时身份时，明确停止承诺完整回滚。 */
+    public static void invalidate(long recordId, String reason) {
+        //#if MC >= 12109
+        //$$ UndoRecord record = UndoRuntimeState.record(recordId);
+        //$$ if (record != null) record.invalidate(reason);
+        //#endif
+    }
+
     static void onScopeClosed(UndoRecord record) {
         //#if MC >= 12109
         //$$ if (!UndoRuntimeState.isRegistered(record)) return;
@@ -52,3 +72,4 @@ public final class UndoAsyncOrigin {
         //#endif
     }
 }
+

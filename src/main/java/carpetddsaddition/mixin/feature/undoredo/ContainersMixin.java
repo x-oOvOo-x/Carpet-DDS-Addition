@@ -22,6 +22,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Suppresses duplicate container drops while undo state is being restored.
+//$$ // 撤销恢复期间阻止容器重复掉落物品。
 //$$ @Mixin(Containers.class)
 //$$ public abstract class ContainersMixin {
 //$$     @Inject(method = "dropContents(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/Entity;"

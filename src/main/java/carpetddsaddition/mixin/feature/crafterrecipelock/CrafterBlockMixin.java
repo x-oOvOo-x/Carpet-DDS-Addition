@@ -17,6 +17,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12004
+//$$ // Blocks crafting when a locked crafter recipe does not match.
+//$$ // 锁定配方不匹配时阻止合成器制作。
 //$$ @Mixin(CrafterBlock.class)
 //$$ public abstract class CrafterBlockMixin {
 //$$     @Inject(method = "dispenseFrom", at = @At("HEAD"), cancellable = true)

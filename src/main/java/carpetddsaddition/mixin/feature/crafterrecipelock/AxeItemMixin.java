@@ -21,6 +21,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12004 && MC < 260300
+//$$ // Unseals locked crafters with an axe on supported versions.
+//$$ // 在支持的版本用斧头解除合成器锁定。
 //$$ @Mixin(AxeItem.class)
 //$$ public abstract class AxeItemMixin {
 //$$     @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)

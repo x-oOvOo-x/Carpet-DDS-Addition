@@ -28,6 +28,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+// Applies Mending XP behavior during player ticks and clears state on death.
+// 玩家刻执行修补逻辑，死亡时清理状态。
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerMixin {
     @Inject(method = "tick", at = @At("HEAD"))

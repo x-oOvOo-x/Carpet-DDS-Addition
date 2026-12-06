@@ -8,6 +8,10 @@ package carpetddsaddition.feature.noairborneminingpenalty;
 
 import carpetddsaddition.generated.DDSRules;
 
+/**
+ * Exposes the airborne mining penalty rule state.
+ * 提供空中挖掘惩罚规则状态。
+ */
 public final class NoAirborneMiningPenalty {
     private NoAirborneMiningPenalty() {}
     public static boolean enabled() { return DDSRules.noAirborneMiningPenalty(); }

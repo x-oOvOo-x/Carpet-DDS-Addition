@@ -18,6 +18,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
+/**
+ * Disables only block interaction for selected explosions.
+ * 仅禁止指定爆炸破坏方块。
+ */
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelMixin {
     //#if MC >= 11903

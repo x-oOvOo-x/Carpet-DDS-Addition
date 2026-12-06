@@ -24,6 +24,7 @@ package carpetddsaddition.mixin.integration.carpet.gca;
 //$$  * Implements DDS reserved SWAP button 9 for GCA's native PlayerInventoryMenu.
 //$$  * GCA inherits clicked(...) from AbstractContainerMenu, so injection must target
 //$$  * the declaring class. The exact runtime-class guard keeps this GCA-only.
+//$$  * 仅对匹配的 GCA 玩家菜单处理保留交换槽位。
 //$$  */
 //$$ @Mixin(AbstractContainerMenu.class)
 //$$ public abstract class GcaPlayerInventoryScratchMixin {

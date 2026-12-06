@@ -27,6 +27,10 @@ package carpetddsaddition.integration.gca.fakeplayer;
 //#endif
 //$$ import java.util.UUID;
 //$$
+//$$ /**
+//$$  * Validates requested fake-player actions against the current authorized menu.
+//$$  * 根据当前已授权菜单校验假人操作请求。
+//$$  */
 //$$ public final class DdsFakePlayerActions {
 //$$     public static final int MODE_NONE = 0, MODE_INTERVAL = 1, MODE_CONTINUOUS = 2;
 //$$     public static final int DEFAULT_INTERVAL = 12, MIN_INTERVAL = 1, MAX_INTERVAL = Integer.MAX_VALUE;
@@ -35,7 +39,7 @@ package carpetddsaddition.integration.gca.fakeplayer;
 //$$     public static void handleRequest(ServerPlayer viewer, CompoundTag data) {
 //$$         AbstractContainerMenu current = viewer.containerMenu;
 //$$         if (current == null || !current.stillValid(viewer)) return;
-//#if MC == 12111 || MC >= 260102 && MC <= 260300
+//#if MC >= 11904 && MC <= 260300
 //#if MC >= 12105
 //$$         String actionName = data.getStringOr("action", ""); int value = data.getIntOr("value", 0);
 //#else
@@ -49,6 +53,9 @@ package carpetddsaddition.integration.gca.fakeplayer;
 //$$
 //$$     /** The old menu-only ACTION_C2S requests deliberately fail closed without a strict session. */
 //$$
+//$$     /** Validate a Provider action against its current menu and target identity.
+//$$      * 按当前菜单及目标身份校验 Provider 操作。
+//$$      */
 //$$     public static void handleProviderRequest(ServerPlayer viewer, CompoundTag data) {
 //$$         AbstractContainerMenu current = viewer.containerMenu;
 //$$         if (current == null || !current.stillValid(viewer)) return;
@@ -92,12 +99,18 @@ package carpetddsaddition.integration.gca.fakeplayer;
 //$$         if (viewer.containerMenu == current) current.broadcastChanges();
 //$$     }
 //$$
-//#if MC == 12111 || MC >= 260102 && MC <= 260300
+//#if MC >= 11904 && MC <= 260300
 //$$     private static boolean handleStrictSessionRequest(ServerPlayer viewer, AbstractContainerMenu current,
 //$$                                                       DdsFakePlayerAction action, int value, CompoundTag data) {
+//#if MC >= 12105
 //$$         int containerId = data.getIntOr("container_id", -1);
 //$$         String targetUuid = data.getStringOr("target_uuid", "");
 //$$         long generation = data.getLongOr("session_generation", -1L);
+//#else
+//$$         int containerId = data.contains("container_id") ? data.getInt("container_id") : -1;
+//$$         String targetUuid = data.getString("target_uuid");
+//$$         long generation = data.contains("session_generation") ? data.getLong("session_generation") : -1L;
+//#endif
 //$$         if (containerId != current.containerId || targetUuid.isEmpty() || generation <= 0L) return false;
 //$$         UUID expectedTarget;
 //$$         try { expectedTarget = UUID.fromString(targetUuid); }

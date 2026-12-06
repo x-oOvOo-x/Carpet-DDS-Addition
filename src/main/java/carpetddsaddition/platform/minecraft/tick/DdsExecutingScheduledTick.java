@@ -9,7 +9,10 @@ package carpetddsaddition.platform.minecraft.tick;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-/** Shares the exact vanilla tick object between the scheduler and feature hooks. */
+/**
+ * Shares the exact vanilla tick object between the scheduler and feature hooks.
+ * 向功能 Hook 提供当前执行的原始计划刻对象。
+ */
 public final class DdsExecutingScheduledTick {
     private static final ThreadLocal<Deque<Object>> CURRENT = new ThreadLocal<>();
 

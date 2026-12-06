@@ -8,7 +8,10 @@ package carpetddsaddition.feature.petregeneration.compat;
 
 import net.minecraft.world.entity.TamableAnimal;
 
-/** Version-sensitive helpers for petRegeneration. */
+/**
+ * Version-sensitive helpers for petRegeneration.
+ * 适配跨版本宠物所有权及客户端判断。
+ */
 public final class PetRegenerationCompat {
     private PetRegenerationCompat() {}
     public static boolean hasOwner(TamableAnimal pet) {

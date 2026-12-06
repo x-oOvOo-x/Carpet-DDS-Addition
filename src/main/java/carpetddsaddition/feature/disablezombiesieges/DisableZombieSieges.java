@@ -8,6 +8,10 @@ package carpetddsaddition.feature.disablezombiesieges;
 
 import carpetddsaddition.generated.DDSRules;
 
+/**
+ * Exposes the zombie siege suppression rule state.
+ * 提供僵尸围城禁用规则状态。
+ */
 public final class DisableZombieSieges {
     private DisableZombieSieges() {}
     public static boolean enabled() { return DDSRules.disableZombieSieges(); }

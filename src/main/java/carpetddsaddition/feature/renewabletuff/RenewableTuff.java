@@ -8,6 +8,10 @@ package carpetddsaddition.feature.renewabletuff;
 
 import carpetddsaddition.generated.DDSRules;
 
+/**
+ * Exposes the renewable tuff rule state.
+ * 提供可再生凝灰岩规则状态。
+ */
 public final class RenewableTuff {
     private RenewableTuff() {}
     public static boolean enabled() { return DDSRules.renewableTuff(); }

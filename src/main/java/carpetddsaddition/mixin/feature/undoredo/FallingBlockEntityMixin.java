@@ -25,6 +25,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Scopes falling-block ticks to their recorded undo origin.
+//$$ // 将下落方块刻限定在对应撤销来源作用域中。
 //$$ @Mixin(FallingBlockEntity.class)
 //$$ public abstract class FallingBlockEntityMixin implements UndoOriginAccess {
 //$$     @Unique private long dds$undoOriginId;

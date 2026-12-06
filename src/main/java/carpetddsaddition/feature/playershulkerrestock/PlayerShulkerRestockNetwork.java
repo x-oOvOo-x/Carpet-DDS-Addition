@@ -10,7 +10,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
-/** Stable feature facade; Minecraft-version-specific network code stays in compat. */
+/**
+ * Stable feature facade; Minecraft-version-specific network code stays in compat.
+ * 为潜影盒补货提供稳定的网络入口。
+ */
 public final class PlayerShulkerRestockNetwork {
     private PlayerShulkerRestockNetwork() {}
     public static void registerPackets() { PlayerShulkerRestockNetworkCompat.registerPackets(); }

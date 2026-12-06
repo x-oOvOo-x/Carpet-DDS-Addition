@@ -12,7 +12,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 
-/** Session-bound, non-persistent provenance for block update chains. */
+/**
+ * Session-bound, non-persistent provenance for block update chains.
+ * 临时跟踪方块更新因果链的玩家归属。
+ */
 public final class DirectDropAttribution {
     // A bounded cascade may span game ticks, but must not survive indefinitely.
     public static final long MAX_CHAIN_TICKS = 1200L;

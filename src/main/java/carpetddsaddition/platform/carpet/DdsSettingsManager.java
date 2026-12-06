@@ -20,7 +20,10 @@ import carpet.settings.SettingsManager;
 //$$ import net.minecraft.world.level.storage.LevelResource;
 //#endif
 
-/** CDA-owned Carpet settings domain. */
+/**
+ * CDA-owned Carpet settings domain.
+ * 管理 CDA 独立的 Carpet 规则配置域。
+ */
 public final class DdsSettingsManager extends SettingsManager {
     public static final String IDENTIFIER = "carpet-dds-addition";
     public static final String FANCY_NAME = "Carpet DDS Addition";

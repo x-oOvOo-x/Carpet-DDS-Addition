@@ -27,6 +27,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Harvests mature crops with right click while preserving replant rules.
+ * 右键收获成熟作物，并按规则处理补种。
+ */
 public final class RightClickHarvestCompat {
     private RightClickHarvestCompat() {}
 

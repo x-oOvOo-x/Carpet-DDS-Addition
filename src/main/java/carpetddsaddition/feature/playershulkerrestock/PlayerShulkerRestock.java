@@ -15,7 +15,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 
-/** Restocks only after a server-side vanilla use call demonstrably consumes a stack. */
+/**
+ * Restocks only after a server-side vanilla use call demonstrably consumes a stack.
+ * 仅在确认原版物品被消耗后触发补货。
+ */
 public final class PlayerShulkerRestock {
     private PlayerShulkerRestock() {}
     public enum Mode { OFF, ALWAYS, CLIENT }

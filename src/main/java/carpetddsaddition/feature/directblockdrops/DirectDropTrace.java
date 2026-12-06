@@ -6,7 +6,10 @@
  */
 package carpetddsaddition.feature.directblockdrops;
 
-/** Opt-in server-side diagnostics; never changes drop attribution. */
+/**
+ * Opt-in server-side diagnostics; never changes drop attribution.
+ * 提供可选诊断日志，不改变掉落归属。
+ */
 public final class DirectDropTrace {
     private static final boolean ENABLED = Boolean.getBoolean("dds.directBlockDrops.trace");
 

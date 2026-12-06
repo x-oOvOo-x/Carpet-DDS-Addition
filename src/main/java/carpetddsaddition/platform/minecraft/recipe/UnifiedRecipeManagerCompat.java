@@ -18,7 +18,10 @@ import net.minecraft.server.MinecraftServer;
 //$$ import java.util.List;
 //#endif
 
-/** 26.3 constructor-only caches are copied from a correctly built candidate manager. */
+/**
+ * 26.3 constructor-only caches are copied from a correctly built candidate manager.
+ * 从已正确构建的配方管理器复制版本专属缓存。
+ */
 public final class UnifiedRecipeManagerCompat {
     private UnifiedRecipeManagerCompat() {}
     //#if MC >= 260300

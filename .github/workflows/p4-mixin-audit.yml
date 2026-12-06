@@ -1,4 +1,4 @@
-name: P4 Four-Node Mixin Audit
+name: P4 Six-Node Mixin Audit
 
 on:
   workflow_dispatch:
@@ -97,6 +97,14 @@ jobs:
           [System.IO.File]::WriteAllText($properties, "org.gradle.java.installations.paths=$paths`norg.gradle.java.installations.auto-download=false`n", $encoding)
           Write-Host "Registered Azul JDKs: $paths"
 
+      - name: Audit 1.21.9 server and client Mixins
+        shell: cmd
+        run: gradlew.bat :1.21.9:runMixinAudit :1.21.9:runMixinAuditClient --stacktrace --no-parallel
+
+      - name: Audit 1.21.10 server and client Mixins
+        shell: cmd
+        run: gradlew.bat :1.21.10:runMixinAudit :1.21.10:runMixinAuditClient --stacktrace --no-parallel
+
       - name: Audit 1.21.11 server and client Mixins
         shell: cmd
         run: gradlew.bat :1.21.11:runMixinAudit :1.21.11:runMixinAuditClient --stacktrace --no-parallel
@@ -112,6 +120,10 @@ jobs:
       - name: Audit 26.3 server and client Mixins
         shell: cmd
         run: gradlew.bat :26.3:runMixinAudit :26.3:runMixinAuditClient --stacktrace --no-parallel
+
+      - name: Audit 26.3 server and client with Lithium
+        shell: cmd
+        run: gradlew.bat :26.3:runMixinAudit :26.3:runMixinAuditClient -PddsLithiumAudit=true --stacktrace --no-parallel
 
       - name: Stop Gradle daemons
         if: always()

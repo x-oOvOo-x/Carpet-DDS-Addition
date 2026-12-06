@@ -10,6 +10,10 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
+/**
+ * Scopes the player responsible for direct-drop processing.
+ * 限定直接掉落处理期间的责任玩家。
+ */
 public final class DirectDropContext {
     private static final ThreadLocal<Deque<ServerPlayer>> PLAYERS = new ThreadLocal<>();
     private DirectDropContext() {}

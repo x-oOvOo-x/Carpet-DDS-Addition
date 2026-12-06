@@ -21,6 +21,7 @@ import java.util.function.Supplier;
  *
  * <p>The physical value store is backend-specific: modern Carpet may use a DDS-owned
  * store while legacy Carpet bridges directly to the annotated static field.</p>
+ * 提供跨版本稳定的规则身份与业务读写入口。
  */
 public final class DdsRule<T> {
     private static final Logger LOGGER = LogManager.getLogger("dds.rules");
@@ -130,12 +131,18 @@ public final class DdsRule<T> {
         return this;
     }
 
-    /** Commits a DDS-owned value. Legacy Carpet should mutate its field then call captureBackendChange. */
+    /**
+     * Commits a DDS-owned value. Legacy Carpet should mutate its field then call captureBackendChange.
+     * 提交自有规则值；旧版 Carpet 应先修改字段，再捕获变化。
+     */
     public boolean set(T value, DdsRuleChange.Origin origin, MinecraftServer server) {
         return setInternal(value, origin, server, true);
     }
 
-    /** Mirrors Carpet's source-null config/reset path without emitting business callbacks. */
+    /**
+     * Mirrors Carpet's source-null config/reset path without emitting business callbacks.
+     * 配置重置时静默更新，不触发业务回调。
+     */
     public boolean setSilently(T value) {
         return setInternal(value, DdsRuleChange.Origin.INTERNAL, null, false);
     }
@@ -155,7 +162,10 @@ public final class DdsRule<T> {
         return true;
     }
 
-    /** Establishes a baseline without emitting a change. */
+    /**
+     * Establishes a baseline without emitting a change.
+     * 仅建立基线，不触发规则变更。
+     */
     public synchronized void captureCurrentState() {
         observedValue = store.get();
         captured = true;
@@ -164,6 +174,7 @@ public final class DdsRule<T> {
     /**
      * Detects a mutation performed by a legacy backend whose field is the physical store.
      * This method never writes a second copy of the value.
+     * 捕获旧版字段变更，不重复写入规则值。
      */
     public void captureBackendChange(DdsRuleChange.Origin origin, MinecraftServer server) {
         T current = store.get();

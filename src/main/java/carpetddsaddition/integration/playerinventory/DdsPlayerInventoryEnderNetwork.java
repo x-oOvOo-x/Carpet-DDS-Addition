@@ -8,7 +8,7 @@ import carpetddsaddition.feature.playerinventoryextension.PlayerInventoryExtensi
 import carpetddsaddition.integration.gca.fakeplayer.network.DdsFakePlayerPackets;
 import carpetddsaddition.network.DdsPacketRegistry;
 
-//#if MC >= 12111 && MC <= 260300
+//#if MC >= 11904 && MC <= 260300
 //$$ import carpetddsaddition.core.inventory.DdsReopenableMenu;
 //$$ import carpetddsaddition.integration.gca.fakeplayer.network.DdsFakePlayerServerNetwork;
 //$$ import carpetddsaddition.network.DdsServerNetwork;
@@ -25,7 +25,10 @@ import carpetddsaddition.network.DdsPacketRegistry;
 //$$ import java.util.UUID;
 //#endif
 
-/** Strict structural RPCs owned by PlayerInventoryExtension, independent from QCA transport/session state. */
+/**
+ * Strict structural RPCs owned by PlayerInventoryExtension, independent from QCA transport/session state.
+ * 独立于 QCA 会话处理严格的背包结构请求。
+ */
 public final class DdsPlayerInventoryEnderNetwork {
     private static final boolean TRACE = Boolean.getBoolean("dds.playerinventory.trace");
     private static final org.apache.logging.log4j.Logger TRACE_LOG =
@@ -36,7 +39,7 @@ public final class DdsPlayerInventoryEnderNetwork {
     private DdsPlayerInventoryEnderNetwork() {}
 
     public static void registerPackets() {
-        //#if MC >= 12111 && MC <= 260300
+        //#if MC >= 11904 && MC <= 260300
         //$$ DdsPacketRegistry.registerC2S(DdsFakePlayerPackets.CANONICAL_ENDER_C2S,
         //$$         DdsPlayerInventoryEnderNetwork::handleCanonicalEnder, true, false, false,
         //$$         player -> PlayerInventoryExtension.enabled());
@@ -47,7 +50,7 @@ public final class DdsPlayerInventoryEnderNetwork {
         //#endif
     }
 
-    //#if MC >= 12111 && MC <= 260300
+    //#if MC >= 11904 && MC <= 260300
     //$$ private static void handleCanonicalEnder(ServerPlayer viewer, CompoundTag data) {
     //$$     Request request = Request.parse(data);
     //$$     if (TRACE) TRACE_LOG.info("canonical_rx source="
@@ -222,10 +225,17 @@ public final class DdsPlayerInventoryEnderNetwork {
     //$$     }
     //$$     private static Request parse(CompoundTag data) {
     //$$         if (data == null) return null;
-    //$$         int containerId = data.getIntOr("container_id", -1);
-    //$$         String rawTarget = data.getStringOr("target_uuid", "");
-    //$$         long generation = data.getLongOr("session_generation", -1L);
-    //$$         long requestId = data.getLongOr("request_id", -1L);
+//#if MC >= 12105
+//$$             int containerId = data.getIntOr("container_id", -1);
+//$$             String rawTarget = data.getStringOr("target_uuid", "");
+//$$             long generation = data.getLongOr("session_generation", -1L);
+//$$             long requestId = data.getLongOr("request_id", -1L);
+//#else
+//$$             int containerId = data.contains("container_id", 99) ? data.getInt("container_id") : -1;
+//$$             String rawTarget = data.contains("target_uuid", 8) ? data.getString("target_uuid") : "";
+//$$             long generation = data.contains("session_generation", 99) ? data.getLong("session_generation") : -1L;
+//$$             long requestId = data.contains("request_id", 99) ? data.getLong("request_id") : -1L;
+//#endif
     //$$         UUID target;
     //$$         try { target = UUID.fromString(rawTarget); }
     //$$         catch (IllegalArgumentException ignored) { return null; }

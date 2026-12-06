@@ -6,7 +6,10 @@
  */
 package carpetddsaddition.feature.stonecuttercutswood;
 
-/** Version-agnostic one-input wood stonecutter recipe specification. */
+/**
+ * Version-agnostic one-input wood stonecutter recipe specification.
+ * 定义不依赖版本的木材切石配方输入和产出。
+ */
 public final class WoodRecipeSpec {
     private final String input,output;
     private final int count;

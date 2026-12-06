@@ -32,6 +32,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12004
+//$$ // Persists locked crafter recipes with the block-entity save data.
+//$$ // 在方块实体存档中保存合成器锁定的配方。
 //$$ @Mixin(CrafterBlockEntity.class)
 //$$ public abstract class CrafterBlockEntityMixin implements CrafterRecipeLockAccess {
 //$$     @Unique private static final String DDS_LOCKED = "dds_recipe_locked";

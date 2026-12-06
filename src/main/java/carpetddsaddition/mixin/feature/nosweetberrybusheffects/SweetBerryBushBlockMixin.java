@@ -13,6 +13,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/**
+ * Suppresses berry-bush contact effects only under the matching rule.
+ * 仅在对应规则下抑制甜浆果丛接触效果。
+ */
 @Mixin(SweetBerryBushBlock.class)
 public abstract class SweetBerryBushBlockMixin {
     @Inject(method = "entityInside", at = @At("HEAD"), cancellable = true)

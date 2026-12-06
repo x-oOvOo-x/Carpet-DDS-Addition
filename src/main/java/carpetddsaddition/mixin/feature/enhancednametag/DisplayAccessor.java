@@ -34,6 +34,10 @@ import org.spongepowered.asm.mixin.Pseudo;
 @Pseudo
 @Mixin(targets = "net.minecraft.world.entity.Display")
 //#endif
+/**
+ * Exposes display billboard and transform setters for annotation visuals.
+ * 向方块注释显示提供朝向与变换设置接口。
+ */
 public interface DisplayAccessor {
     //#if MC >= 11904
     //$$ @Invoker("setBillboardConstraints") void carpetDDSAddition$setBillboardConstraints(Display.BillboardConstraints constraints);

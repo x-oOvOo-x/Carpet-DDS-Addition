@@ -52,7 +52,10 @@ import net.minecraft.world.inventory.CartographyTableMenu;
 //#endif
 //#endif
 
-/** Constructs portable menus and resolves their client-visible titles; session ownership remains separate. */
+/**
+ * Constructs portable menus and resolves their client-visible titles; session ownership remains separate.
+ * 创建随身容器菜单，会话所有权由其他模块管理。
+ */
 final class QuickContainerAccessMenuFactory {
     private QuickContainerAccessMenuFactory() {}
 

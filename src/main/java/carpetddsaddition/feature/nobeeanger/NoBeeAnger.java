@@ -8,6 +8,10 @@ package carpetddsaddition.feature.nobeeanger;
 
 import carpetddsaddition.generated.DDSRules;
 
+/**
+ * Exposes the bee anger suppression rule.
+ * 提供蜜蜂愤怒抑制规则状态。
+ */
 public final class NoBeeAnger {
     private NoBeeAnger() {}
     public static boolean enabled() { return DDSRules.noBeeAnger(); }

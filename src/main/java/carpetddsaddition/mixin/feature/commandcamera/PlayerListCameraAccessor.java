@@ -17,6 +17,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 11601 && MC <= 260300
+//$$ // Invokes vanilla player saving for persistent camera sessions.
+//$$ // 为持久化相机会话调用原版玩家保存流程。
 //$$ @Mixin(PlayerList.class)
 //$$ public interface PlayerListCameraAccessor {
 //$$     @Invoker("save") void carpetDDSAddition$savePlayer(ServerPlayer player);

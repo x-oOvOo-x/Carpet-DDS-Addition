@@ -21,7 +21,10 @@ import org.spongepowered.asm.mixin.Mixin;
 //$$ import org.spongepowered.asm.mixin.gen.Accessor;
 //#endif
 
-/** Version boundary for mutating RecipeManager's loaded recipe map. */
+/**
+ * Version boundary for mutating RecipeManager's loaded recipe map.
+ * 隔离不同版本的运行时配方映射访问。
+ */
 @Mixin(RecipeManager.class)
 public abstract class RecipeManagerAccessor implements RecipeManagerBridge {
     //#if MC >= 260300

@@ -6,8 +6,17 @@
  */
 package carpetddsaddition.feature.undoredo.compat;
 
+/**
+ * Exposes scheduled-tick provenance for undo tracking.
+ * 提供计划刻的撤销因果来源接口。
+ */
 public interface UndoScheduledTickAccess {
     long dds$getUndoPauseBaseline();
 
     void dds$setUndoPauseBaseline(long pauseTicks);
+
+    UndoScheduledTickCausality.Trace dds$getUndoCausalTrace();
+
+    void dds$setUndoCausalTrace(UndoScheduledTickCausality.Trace trace);
 }
+

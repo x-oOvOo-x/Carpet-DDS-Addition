@@ -21,11 +21,44 @@ import java.util.function.BiConsumer;
 //$$ import java.util.List;
 //#endif
 
-/** Extract from one original bundle stack; never merge two source stacks or mutate an uncommitted source. */
+/**
+ * Extract from one original bundle stack; never merge two source stacks or mutate an uncommitted source.
+ * 仅从一个收纳袋取物，避免提前修改来源数据。
+ */
 public final class PlayerShulkerRestockBundleCompat {
     private PlayerShulkerRestockBundleCompat() {}
 
     private static final int MAX_BUNDLE_DEPTH = 16;
+
+
+    /** Find a matching bundle entry without changing source data. */
+    public static ItemStack findFirst(ItemStack bundle, java.util.function.Predicate<ItemStack> match) {
+        //#if MC >= 12005
+        //$$ return findFirst(bundle, match, 0);
+        //#else
+        return ItemStack.EMPTY;
+        //#endif
+    }
+
+    //#if MC >= 12005
+    //$$ private static ItemStack findFirst(ItemStack bundle, java.util.function.Predicate<ItemStack> match, int depth) {
+    //$$     if (depth >= MAX_BUNDLE_DEPTH || bundle.isEmpty() || bundle.getCount() != 1
+    //$$             || !(bundle.getItem() instanceof BundleItem)) return ItemStack.EMPTY;
+    //$$     BundleContents contents = bundle.get(DataComponents.BUNDLE_CONTENTS);
+    //$$     if (contents == null || contents.isEmpty()) return ItemStack.EMPTY;
+    //#if MC >= 260102
+    //$$     for (ItemStackTemplate template : contents.items()) {
+    //$$         ItemStack item = template.create();
+    //#else
+    //$$     for (ItemStack item : contents.items()) {
+    //#endif
+    //$$         if (!item.isEmpty() && match.test(item)) return item.copy();
+    //$$         ItemStack nested = findFirst(item, match, depth + 1);
+    //$$         if (!nested.isEmpty()) return nested;
+    //$$     }
+    //$$     return ItemStack.EMPTY;
+    //$$ }
+    //#endif
 
     public static boolean withdraw(ItemStack bundle, ItemStack expected, int room, BooleanSupplier valid,
                                    BiConsumer<ItemStack, Integer> apply) {

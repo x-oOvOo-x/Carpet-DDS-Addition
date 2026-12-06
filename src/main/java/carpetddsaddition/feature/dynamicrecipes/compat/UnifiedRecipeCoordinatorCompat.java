@@ -46,7 +46,10 @@ import carpetddsaddition.feature.stonecuttercutsdeepslate.StonecutterCutsDeepsla
 //#endif
 //#endif
 
-/** A single, original-snapshot-based commit path for DDS recipe rules. */
+/**
+ * A single, original-snapshot-based commit path for DDS recipe rules.
+ * 基于同一份原始快照统一提交动态配方变化。
+ */
 public final class UnifiedRecipeCoordinatorCompat {
     private UnifiedRecipeCoordinatorCompat() {}
 

@@ -21,6 +21,8 @@ package carpetddsaddition.mixin.feature.undoredo;
 //$$ import net.minecraft.server.level.ServerPlayer;
 //$$ import net.minecraft.world.entity.Entity;
 //$$ import net.minecraft.world.entity.MoverType;
+//$$ import net.minecraft.world.entity.item.PrimedTnt;
+//$$ import carpetddsaddition.feature.undoredo.compat.UndoEventTrace;
 //$$ import net.minecraft.world.level.portal.TeleportTransition;
 //$$ import net.minecraft.world.phys.Vec3;
 //$$ import org.spongepowered.asm.mixin.Mixin;
@@ -35,6 +37,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Attaches mutation, removal and teleport origins to entities.
+//$$ // 为实体的变化、移除与传送记录因果来源。
 //$$ @Mixin(Entity.class)
 //$$ public abstract class EntityMixin implements UndoOriginAccess, UndoMutationAccess, UndoRemovalOriginAccess,
 //$$         UndoSpawnOriginAccess, UndoBurnOriginAccess {
@@ -64,16 +68,30 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$     @Inject(method = "remove(Lnet/minecraft/world/entity/Entity$RemovalReason;)V", at = @At("HEAD"))
 //$$     private void dds$captureBeforeRemoval(Entity.RemovalReason reason, CallbackInfo ci) {
 //$$         Entity self = (Entity) (Object) this;
-//$$         if (!UndoManager.isRestoring() && UndoContext.current() == null && dds$undoRemovalOriginId != 0L) {
-//$$             UndoScope scope = UndoAsyncOrigin.enterRecord(dds$undoRemovalOriginId);
-//$$             if (scope.isActive()) dds$undoRemovalScope = scope;
+//$$         if (!UndoManager.isRestoring() && (reason == Entity.RemovalReason.UNLOADED_TO_CHUNK
+//$$                 || reason == Entity.RemovalReason.UNLOADED_WITH_PLAYER))
+//$$             UndoAsyncOrigin.invalidate(dds$undoOriginId, "causal entity unloaded");
+//$$         if (!UndoManager.isRestoring() && UndoContext.current() == null) {
+//$$             long removalRecord = dds$undoRemovalOriginId;
+//$$             // Vanilla primed TNT discards itself at fuse expiration before explode() is invoked.
+//$$             // Restore its record scope so the terminal removal updates the after snapshot.
+//$$             if (removalRecord == 0L && self instanceof PrimedTnt tnt && tnt.getFuse() <= 0)
+//$$                 removalRecord = dds$undoOriginId;
+//$$             if (removalRecord != 0L) {
+//$$                 UndoScope scope = UndoAsyncOrigin.enterRecord(removalRecord);
+//$$                 if (scope.isActive()) dds$undoRemovalScope = scope;
+//$$             }
 //$$         }
 //$$         UndoMutationRecorder.recordEntityBefore(self);
 //$$     }
 //$$
 //$$     @Inject(method = "remove(Lnet/minecraft/world/entity/Entity$RemovalReason;)V", at = @At("RETURN"))
 //$$     private void dds$captureAfterRemoval(Entity.RemovalReason reason, CallbackInfo ci) {
-//$$         UndoMutationRecorder.recordEntityRemoved((Entity) (Object) this);
+//$$         Entity self = (Entity) (Object) this;
+//$$         UndoMutationRecorder.recordEntityRemoved(self);
+//$$         if (dds$undoRemovalScope != null && self instanceof PrimedTnt tnt && UndoEventTrace.enabled())
+//$$             UndoEventTrace.tnt("tnt.entity.terminal.removed", "record=" + dds$undoOriginId
+//$$                     + " id=" + tnt.getUUID() + " fuse=" + tnt.getFuse() + " reason=" + reason);
 //$$         dds$undoRemovalOriginId = dds$undoSpawnOriginId = dds$undoBurnOriginId = 0L;
 //$$         UndoScope scope = dds$undoRemovalScope;
 //$$         dds$undoRemovalScope = null;
@@ -138,3 +156,4 @@ import org.spongepowered.asm.mixin.Pseudo;
 @Mixin(targets = "carpetddsaddition.disabled.UndoRedoEntityTarget")
 public abstract class EntityMixin {}
 //#endif
+

@@ -18,6 +18,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Stores transient player origin on scheduled ticks for direct drops.
+//$$ // 在计划刻上临时保存直接掉落的玩家来源。
 //$$ @Mixin(ScheduledTick.class)
 //$$ public abstract class DirectDropScheduledTickMixin implements DirectDropScheduledTickOwner {
 //$$     @Unique private ServerPlayer dds$directDropPlayer;

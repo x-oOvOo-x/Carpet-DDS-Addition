@@ -6,7 +6,7 @@ package carpetddsaddition.integration.playerinventory;
 
 import carpetddsaddition.core.inventory.DdsReopenableMenu;
 
-//#if MC == 12111 || MC >= 260102 && MC <= 260300
+//#if MC >= 11904 && MC <= 260300
 //$$ import carpet.CarpetServer;
 //$$ import carpetddsaddition.core.inventory.DdsInventoryOwnerView;
 //$$ import carpetddsaddition.core.inventory.DdsRemotePlayerOwnerResolver;
@@ -23,13 +23,19 @@ import carpetddsaddition.core.inventory.DdsReopenableMenu;
 //$$ import net.minecraft.world.inventory.AbstractContainerMenu;
 //$$ import java.lang.reflect.Constructor;
 //$$
-//$$ /** Reopens only the exact Provider menu that authorized the nested storage path. */
+//$$ /**
+//$$  * Reopens only the exact Provider menu that authorized the nested storage path.
+//$$  * 只恢复授权嵌套 QCA 导航的原始 Provider 菜单。
+//$$  */
 //$$ public final class DdsPlayerInventoryReopenCompat {
 //$$     private static final boolean TRACE = Boolean.getBoolean("dds.playerinventory.trace");
 //$$     private static final org.apache.logging.log4j.Logger TRACE_LOG =
 //$$             org.apache.logging.log4j.LogManager.getLogger("dds.playerinventory.qca");
 //$$     private DdsPlayerInventoryReopenCompat() {}
 //$$
+//$$     /** Reopen only when viewer, owner, source and current menu still match.
+//$$      * 仅当查看者、目标、来源与当前菜单一致时允许恢复。
+//$$      */
 //$$     public static DdsReopenableMenu forInventory(ServerPlayer viewer, AbstractContainerMenu menu,
 //$$                                                   ServerPlayer owner, Container source) {
 //$$         if (viewer == null || menu == null || owner == null || owner == viewer || source == null
@@ -62,7 +68,8 @@ import carpetddsaddition.core.inventory.DdsReopenableMenu;
 //$$                 && sourceName.endsWith(".PlayerEnderChestContainer");
 //$$         boolean orgControls = menuName.endsWith(".WithButtonPlayerInventoryScreenHandler");
 //$$         boolean org = (session == null || "org".equals(session.providerId()))
-//$$                 && (menuName.endsWith(".PlayerInventoryScreenHandler") || orgControls)
+//$$                 && (menuName.endsWith(".PlayerInventoryScreenHandler")
+//$$                     || menuName.endsWith(".FakePlayerInventoryScreenHandler") || orgControls)
 //$$                 && DdsRemotePlayerOwnerResolver.owner(menu) == owner;
 //$$         if (!gcaInventory && !gcaEnder && !org) {
 //$$             if (TRACE) TRACE_LOG.info("qca_parent_reopen reject=provider id=" + menu.containerId

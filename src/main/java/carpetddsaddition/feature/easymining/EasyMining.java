@@ -12,6 +12,10 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Objects;
 
+/**
+ * Evaluates the configured mining mode and eligible block state.
+ * 根据配置模式判定方块是否适用简易挖掘。
+ */
 public final class EasyMining {
     private static final float MULTIPLIER = 20.0F;
     private static final int OBSIDIAN = 1, CRYING_OBSIDIAN = 2, DEEPSLATE = 4, ORES = 8, ALL = 16;

@@ -33,6 +33,10 @@ import org.spongepowered.asm.mixin.Pseudo;
 
 //#if MC >= 12109
 //$$ // String target is intentional: VibrationUser is an inaccessible protected nested class.
+//$$ /**
+//$$  * Tracks sculk sensor vibration callbacks under the correct undo origin.
+//$$  * 将幽匿感测体振动回调归入对应撤销因果链。
+//$$  */
 //$$ @Mixin(targets = "net.minecraft.world.level.block.entity.SculkSensorBlockEntity$VibrationUser")
 //$$ public abstract class SculkSensorVibrationUserMixin {
 //$$     @Shadow @Final protected BlockPos blockPos;

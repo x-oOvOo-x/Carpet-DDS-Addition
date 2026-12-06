@@ -6,6 +6,10 @@
  */
 package carpetddsaddition.feature.undoredo.compat;
 
+/**
+ * Exposes TNT minecart state required by undo tracking.
+ * 提供 TNT 矿车撤销记录所需的状态。
+ */
 public interface UndoTntMinecartAccess {
     void dds$armUndoFromActivator(long recordId);
 

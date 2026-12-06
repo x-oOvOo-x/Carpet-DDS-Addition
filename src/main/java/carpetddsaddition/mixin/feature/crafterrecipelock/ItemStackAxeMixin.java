@@ -17,6 +17,8 @@ package carpetddsaddition.mixin.feature.crafterrecipelock;
 //$$ import org.spongepowered.asm.mixin.injection.Inject;
 //$$ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 //$$
+//$$ // Handles crafter unlock gestures through item stacks on newer versions.
+//$$ // 在新版本通过斧头物品栈处理合成器解锁。
 //$$ @Mixin(ItemStack.class)
 //$$ public abstract class ItemStackAxeMixin {
 //$$     @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)

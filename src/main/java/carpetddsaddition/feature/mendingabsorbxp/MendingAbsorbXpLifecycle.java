@@ -9,7 +9,10 @@ package carpetddsaddition.feature.mendingabsorbxp;
 import carpetddsaddition.core.lifecycle.DdsLifecycleComponent;
 import net.minecraft.server.MinecraftServer;
 
-/** Clears stale process-local mending escrow before a new server session. */
+/**
+ * Clears stale process-local mending escrow before a new server session.
+ * 服务端生命周期变化时清理待处理的修补状态。
+ */
 public final class MendingAbsorbXpLifecycle implements DdsLifecycleComponent {
     public static final MendingAbsorbXpLifecycle INSTANCE = new MendingAbsorbXpLifecycle();
     private MendingAbsorbXpLifecycle() {}

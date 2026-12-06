@@ -17,6 +17,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Stores the originating undo record on moving piston block entities.
+//$$ // 在移动活塞方块实体中保存撤销来源。
 //$$ @Mixin(PistonMovingBlockEntity.class)
 //$$ public abstract class PistonMovingBlockEntityMixin implements UndoOriginAccess {
 //$$     @Unique private long dds$undoOriginId;

@@ -6,6 +6,10 @@
  */
 package carpetddsaddition.feature.undoredo.compat;
 
+/**
+ * Keeps one player's undo/redo stacks and active context.
+ * 维护单个玩家的撤销重做历史与当前上下文。
+ */
 final class PlayerUndoHistory {
     //#if MC >= 12109
     //$$ private final UndoHistoryStack history = new UndoHistoryStack();
@@ -14,6 +18,8 @@ final class PlayerUndoHistory {
     //$$ UndoRecord pendingContainerRecord;
     //$$
     //$$ void commit(UndoRecord record) { history.commit(record); }
+    //$$ UndoRecord peekUndo() { return history.peekUndo(); }
+    //$$ UndoRecord peekRedo() { return history.peekRedo(); }
     //$$ UndoRecord pollUndo() { return history.pollUndo(); }
     //$$ UndoRecord pollRedo() { return history.pollRedo(); }
     //$$ void pushUndo(UndoRecord record) { history.pushUndo(record); }
@@ -36,3 +42,4 @@ final class PlayerUndoHistory {
     //$$ }
     //#endif
 }
+

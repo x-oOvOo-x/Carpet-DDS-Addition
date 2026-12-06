@@ -26,7 +26,10 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 //#endif
 
-/** Block annotations remain readable/cleanable while rule-off only disables new edits. */
+/**
+ * Block annotations remain readable/cleanable while rule-off only disables new edits.
+ * 规则关闭时仍可读取和清理注释，只禁止新编辑。
+ */
 //#if MC >= 11904
 //$$ @Mixin(ServerPlayerGameMode.class)
 //#else

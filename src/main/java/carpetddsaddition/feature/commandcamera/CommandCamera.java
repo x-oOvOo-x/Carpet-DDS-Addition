@@ -18,7 +18,10 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.UUID;
 
-/** Persistent DDS Camera sessions plus process-local follow/protection state. */
+/**
+ * Persistent DDS Camera sessions plus process-local follow/protection state.
+ * 管理命令相机状态、跟随目标与会话清理。
+ */
 public final class CommandCamera {
     private static final String HEADER = "Carpet DDS Addition Camera sessions";
     private static final double MAX_POSITION = 3.2E7D, MAX_MOTION = 1.0E5D;
@@ -217,12 +220,13 @@ public final class CommandCamera {
 
     static String encode(CameraState state) {
         validate(state);
-        return String.join("\t", "2", state.gameModeId(), state.dimensionId(), Double.toString(state.x()),
+        return String.join("\t", "3", state.gameModeId(), state.dimensionId(), Double.toString(state.x()),
                 Double.toString(state.y()), Double.toString(state.z()), Float.toString(state.yaw()),
                 Float.toString(state.pitch()), Double.toString(state.motionX()), Double.toString(state.motionY()),
                 Double.toString(state.motionZ()), Float.toString(state.fallDistance()), Boolean.toString(state.fallFlying()),
                 Integer.toString(state.airSupply()), Integer.toString(state.remainingFireTicks()),
-                Integer.toString(state.frozenTicks()), Integer.toString(state.fallFlyingTicks()));
+                Integer.toString(state.frozenTicks()), Integer.toString(state.fallFlyingTicks()),
+                Boolean.toString(state.creativeFlying()), state.kind().name());
     }
 
     static CameraState decode(String value) {
@@ -234,19 +238,23 @@ public final class CommandCamera {
                     parseDouble(f[4], "z"), parseFloat(f[5], "yaw"), parseFloat(f[6], "pitch"),
                     parseDouble(f[7], "motionX"), parseDouble(f[8], "motionY"), parseDouble(f[9], "motionZ"));
         } else {
-            if (f.length != 17) throw new IllegalArgumentException("Expected 10-field v1 or 17-field v2 session");
-            if (!"2".equals(f[0])) throw new IllegalArgumentException("Unsupported Camera session version: " + f[0]);
+            if (f.length != 17 && f.length != 19) throw new IllegalArgumentException("Expected 10-field v1, 17-field v2, or 19-field v3 session");
+            if (!(f.length == 17 && "2".equals(f[0]) || f.length == 19 && "3".equals(f[0])))
+                throw new IllegalArgumentException("Unsupported Camera session version: " + f[0]);
             state = new CameraState(f[1], f[2], parseDouble(f[3], "x"), parseDouble(f[4], "y"),
                     parseDouble(f[5], "z"), parseFloat(f[6], "yaw"), parseFloat(f[7], "pitch"),
                     parseDouble(f[8], "motionX"), parseDouble(f[9], "motionY"), parseDouble(f[10], "motionZ"),
                     parseFloat(f[11], "fallDistance"), parseBoolean(f[12], "fallFlying"), parseInt(f[13], "airSupply"),
-                    parseInt(f[14], "remainingFireTicks"), parseInt(f[15], "frozenTicks"), parseInt(f[16], "fallFlyingTicks"));
+                    parseInt(f[14], "remainingFireTicks"), parseInt(f[15], "frozenTicks"), parseInt(f[16], "fallFlyingTicks"),
+                    f.length == 19 && parseBoolean(f[17], "creativeFlying"),
+                    f.length == 19 ? parseKind(f[18]) : CameraState.Kind.LOCAL);
         }
         validate(state);
         return state;
     }
 
     private static void validate(CameraState s) {
+        if (s.kind() == null) throw new IllegalArgumentException("Invalid session kind");
         if (!("survival".equals(s.gameModeId()) || "creative".equals(s.gameModeId())
                 || "adventure".equals(s.gameModeId()) || "spectator".equals(s.gameModeId())))
             throw new IllegalArgumentException("Invalid game mode: " + s.gameModeId());
@@ -288,6 +296,11 @@ public final class CommandCamera {
         try { return Integer.parseInt(value); }
         catch (NumberFormatException e) { throw new IllegalArgumentException("Invalid " + name, e); }
     }
+    private static CameraState.Kind parseKind(String value) {
+        try { return CameraState.Kind.valueOf(value); }
+        catch (IllegalArgumentException e) { throw new IllegalArgumentException("Invalid Camera session kind", e); }
+    }
+
     private static boolean parseBoolean(String value, String name) {
         if ("true".equals(value)) return true;
         if ("false".equals(value)) return false;

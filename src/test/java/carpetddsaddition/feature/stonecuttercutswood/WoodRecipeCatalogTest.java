@@ -48,6 +48,31 @@ final class WoodRecipeCatalogTest {
 
     @Test void respectsFamilyIntroductionVersions(){assertFalse(keys(11904).contains("cherry")); assertTrue(keys(12001).contains("cherry")); assertFalse(keys(12103).contains("pale_oak")); assertTrue(keys(12104).contains("pale_oak"));}
 
+    @Test void addsPoplarWoodRecipesOnlyIn263(){
+        assertFalse(keys(260200).contains("poplar"));
+        assertEquals(12,WoodRecipeCatalog.families(260200).size());
+        assertTrue(WoodRecipeCatalog.recipes(260200).stream().noneMatch(r->r.input().contains("poplar")||r.output().contains("poplar")));
+        assertTrue(keys(260300).contains("poplar"));
+        assertEquals(13,WoodRecipeCatalog.families(260300).size());
+        List<WoodRecipeSpec> poplar=WoodRecipeCatalog.recipes(260300).stream()
+                .filter(r->r.input().startsWith("poplar_")||r.input().startsWith("stripped_poplar_")).toList();
+        assertEquals(52,poplar.size());
+        assertSpec(260300,"poplar_log","stripped_poplar_log",1);
+        assertSpec(260300,"poplar_wood","stripped_poplar_wood",1);
+        assertSpec(260300,"poplar_log","poplar_planks",4);
+        assertSpec(260300,"stripped_poplar_log","poplar_fence",4);
+        assertSpec(260300,"stripped_poplar_wood","poplar_shelf",1);
+        assertSpec(260300,"poplar_planks","poplar_stairs",1);
+        assertSpec(260300,"poplar_stairs","poplar_slab",1);
+        Set<String> ids=new HashSet<String>();
+        for(WoodRecipeSpec spec:WoodRecipeCatalog.recipes(260300))
+            assertTrue(ids.add(spec.input()+"->"+spec.output()),"duplicate "+spec.input()+" -> "+spec.output());
+    }
+
+    private static void assertSpec(int mc,String input,String output,int count){
+        assertTrue(WoodRecipeCatalog.recipes(mc).stream().anyMatch(r->r.input().equals(input)&&r.output().equals(output)&&r.count()==count),input+" -> "+output+" x"+count);
+    }
+
     private static void assertSpec(String input,String output,int count){assertTrue(WoodRecipeCatalog.recipes(12111).stream().anyMatch(r->r.input().equals(input)&&r.output().equals(output)&&r.count()==count),input+" -> "+output+" x"+count);}
     private static Set<String> keys(int mc){Set<String> out=new HashSet<String>(); for(WoodFamily family:WoodRecipeCatalog.families(mc))out.add(family.key()); return out;}
 }

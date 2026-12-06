@@ -14,6 +14,10 @@ package carpetddsaddition.feature.undoredo.compat;
 //$$ import java.util.Set;
 //#endif
 
+/**
+ * Tracks entity lifecycle changes during undoable actions.
+ * 跟踪可撤销操作中的实体生命周期变化。
+ */
 public final class UndoEntityLifecycle {
     private UndoEntityLifecycle() {
     }

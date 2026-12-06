@@ -28,7 +28,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 //#endif
 
-/** Self-only, connection-bound client preferences. Never accepts client inventory movements. */
+/**
+ * Self-only, connection-bound client preferences. Never accepts client inventory movements.
+ * 仅接收连接级补货偏好，不信任客户端物品移动。
+ */
 public final class PlayerShulkerRestockNetworkCompat {
     public static final String PREFERENCES_C2S = "shulker_restock_preferences_c2s";
     public static final String STATUS_S2C = "shulker_restock_status_s2c";

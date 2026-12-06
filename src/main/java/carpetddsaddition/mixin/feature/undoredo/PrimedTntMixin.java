@@ -8,7 +8,9 @@ package carpetddsaddition.mixin.feature.undoredo;
 
 //#if MC >= 12109
 //$$ import carpetddsaddition.feature.undoredo.compat.UndoAsyncOrigin;
+//$$ import carpetddsaddition.feature.undoredo.compat.UndoEventTrace;
 //$$ import carpetddsaddition.feature.undoredo.compat.UndoOriginAccess;
+//$$ import carpetddsaddition.feature.undoredo.compat.UndoManager;
 //$$ import carpetddsaddition.feature.undoredo.compat.UndoScope;
 //$$ import net.minecraft.world.damagesource.DamageSource;
 //$$ import net.minecraft.world.entity.Entity;
@@ -24,6 +26,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Runs primed TNT explosions under the associated undo origin.
+//$$ // 让已点燃 TNT 爆炸沿用对应撤销来源。
 //$$ @Mixin(PrimedTnt.class)
 //$$ public abstract class PrimedTntMixin {
 //$$     @Redirect(method = "explode()V", at = @At(value = "INVOKE", target =
@@ -36,6 +40,14 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$                                            double z, float power, boolean fire,
 //$$                                            Level.ExplosionInteraction interaction) {
 //$$         long recordId = ((UndoOriginAccess) (Object) this).dds$getUndoOriginId();
+//$$         if (UndoEventTrace.enabled()) {
+//$$             PrimedTnt tnt = (PrimedTnt) (Object) this;
+//$$             String detail = "originRecord=" + recordId + " id=" + tnt.getUUID()
+//$$                     + " fuse=" + tnt.getFuse() + " dim=" + level.dimension().location()
+//$$                     + " gameTime=" + level.getGameTime() + " x=" + x + " y=" + y + " z=" + z;
+//$$             if (UndoManager.isRestoring()) UndoEventTrace.tntRestore("tnt.entity.restore.explode", detail);
+//$$             else UndoEventTrace.tnt("tnt.entity.explode", detail);
+//$$         }
 //$$         try (UndoScope ignored = UndoAsyncOrigin.enterRecord(recordId)) {
 //$$             level.explode(source, damageSource, damageCalculator, x, y, z, power, fire, interaction);
 //$$         }
@@ -46,3 +58,4 @@ import org.spongepowered.asm.mixin.Pseudo;
 @Mixin(targets = "carpetddsaddition.disabled.UndoRedoPrimedTntTarget")
 public abstract class PrimedTntMixin {}
 //#endif
+

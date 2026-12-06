@@ -8,7 +8,10 @@ package carpetddsaddition.network;
 
 import java.util.Set;
 
-/** Pure server-side DDS route/capability policy. */
+/**
+ * Pure server-side DDS route/capability policy.
+ * 以纯策略判定服务端消息是否允许分发。
+ */
 final class DdsServerRoutePolicy {
     private DdsServerRoutePolicy() {}
 

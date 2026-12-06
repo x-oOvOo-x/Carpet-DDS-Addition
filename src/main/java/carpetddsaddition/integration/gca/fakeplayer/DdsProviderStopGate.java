@@ -4,7 +4,10 @@
  */
 package carpetddsaddition.integration.gca.fakeplayer;
 
-/** Exact compatibility gate for the historical Provider stop transport. */
+/**
+ * Exact compatibility gate for the historical Provider stop transport.
+ * 限定旧版 Provider 停止请求的兼容范围。
+ */
 final class DdsProviderStopGate {
     private DdsProviderStopGate() {}
 

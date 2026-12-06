@@ -6,7 +6,9 @@ package carpetddsaddition.platform.carpet;
 
 import carpetddsaddition.core.rules.DdsRule;
 import carpetddsaddition.generated.DDSRules;
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -22,7 +24,10 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.CompletableFuture;
 
-/** Adds /cda and literal-only legacy /carpet entry points without registering a second rule. */
+/**
+ * Adds /cda and literal-only legacy /carpet entry points without registering a second rule.
+ * 提供 /cda 和旧版 /carpet 兼容入口，不重复注册规则。
+ */
 final class DdsRuleCommandCompat {
     private static final Set<Object> REGISTERED =
             Collections.newSetFromMap(new WeakHashMap<Object, Boolean>());
@@ -83,8 +88,17 @@ final class DdsRuleCommandCompat {
         LiteralArgumentBuilder<CommandSourceStack> carpet =
                 LiteralArgumentBuilder.literal("carpet");
 
+        // Keep Carpet's existing /carpet list executor; only append the CDA-owned view.
+        // 保留 Carpet 原有列表执行逻辑，仅追加 CDA 独立规则的展示。
+        CommandNode<CommandSourceStack> carpetNode = dispatcher.getRoot().getChild("carpet");
+        CommandNode<CommandSourceStack> listNode = carpetNode == null ? null : carpetNode.getChild("list");
+        Command<CommandSourceStack> originalList = listNode == null ? null : listNode.getCommand();
+
         LiteralArgumentBuilder<CommandSourceStack> list =
                 LiteralArgumentBuilder.literal("list");
+        if (originalList != null) {
+            list.executes(c -> originalList.run(c) + DdsRuleBrowseCompat.showAll(c.getSource()));
+        }
         list.then(LiteralArgumentBuilder.<CommandSourceStack>literal("DDS")
                 .executes(c -> forward(dispatcher, c.getSource(), "list")));
         list.then(LiteralArgumentBuilder.<CommandSourceStack>literal("dds")

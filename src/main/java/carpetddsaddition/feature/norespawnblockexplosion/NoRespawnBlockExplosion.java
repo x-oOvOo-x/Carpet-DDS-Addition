@@ -8,6 +8,10 @@ package carpetddsaddition.feature.norespawnblockexplosion;
 
 import carpetddsaddition.generated.DDSRules;
 
+/**
+ * Exposes the bed and respawn-anchor explosion protection rule.
+ * 提供床与重生锚的爆炸保护规则状态。
+ */
 public final class NoRespawnBlockExplosion {
     private NoRespawnBlockExplosion() {}
     public static boolean enabled() { return DDSRules.noRespawnBlockExplosion(); }

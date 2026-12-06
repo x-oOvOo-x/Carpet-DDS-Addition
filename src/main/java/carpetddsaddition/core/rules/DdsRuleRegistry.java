@@ -11,7 +11,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Low-frequency control-plane registry for generated DDS rule identities. */
+/**
+ * Low-frequency control-plane registry for generated DDS rule identities.
+ * 集中维护生成的规则身份与注册冻结状态。
+ */
 public final class DdsRuleRegistry {
     private final Map<String, DdsRule<?>> rules = new LinkedHashMap<String, DdsRule<?>>();
     private boolean frozen;

@@ -24,6 +24,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Restores chunk block state through the low-level undo path.
+//$$ // 通过底层区块接口恢复撤销方块状态。
 //$$ @Mixin(ChunkAccess.class)
 //$$ public abstract class ChunkAccessMixin implements UndoChunkAccess {
 //$$     @Shadow @Final protected LevelChunkSection[] sections;

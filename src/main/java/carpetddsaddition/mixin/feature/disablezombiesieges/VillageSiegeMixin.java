@@ -26,6 +26,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
+/**
+ * Blocks zombie siege spawning through the selected rule.
+ * 按规则阻止村庄僵尸围城生成。
+ */
 @Mixin(VillageSiege.class)
 public abstract class VillageSiegeMixin {
     @ModifyVariable(

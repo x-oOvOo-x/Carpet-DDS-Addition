@@ -7,7 +7,10 @@ package carpetddsaddition.feature.quickcontaineraccess.compat;
 import carpetddsaddition.core.inventory.DdsRemotePlayerOwnerResolver;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Optional ownership bridge for Carpet Org Addition remote player menus. */
+/**
+ * Optional ownership bridge for Carpet Org Addition remote player menus.
+ * 解析可选 Carpet Org 远程背包的所属玩家。
+ */
 final class QuickContainerAccessOrgCompat {
     private QuickContainerAccessOrgCompat() {}
 

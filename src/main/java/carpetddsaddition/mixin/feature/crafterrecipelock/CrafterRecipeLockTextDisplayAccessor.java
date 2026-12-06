@@ -11,6 +11,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12004
+//$$ // Updates the virtual crafter recipe label's text and appearance.
+//$$ // 更新虚拟合成器配方标签的文字与外观。
 //$$ @Mixin(Display.TextDisplay.class)
 //$$ public interface CrafterRecipeLockTextDisplayAccessor {
 //$$     @Invoker("setText") void dds$setText(Component text);

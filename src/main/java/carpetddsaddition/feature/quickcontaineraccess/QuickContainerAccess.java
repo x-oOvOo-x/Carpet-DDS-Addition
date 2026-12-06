@@ -9,6 +9,10 @@ package carpetddsaddition.feature.quickcontaineraccess;
 import carpetddsaddition.feature.quickcontaineraccess.compat.QuickContainerAccessCompat;
 import carpetddsaddition.generated.DDSRules;
 
+/**
+ * Controls QCA rule enablement and lifecycle refresh.
+ * 管理 QCA 规则开关及状态刷新。
+ */
 public final class QuickContainerAccess {
     private QuickContainerAccess() {}
     public static boolean enabled() { return DDSRules.quickContainerAccess(); }

@@ -25,6 +25,7 @@ import java.util.function.Consumer;
  * <p>The handler deliberately reuses PlayerCommand.manipulation so commandPlayer,
  * target lookup and cantManipulate semantics remain Carpet-owned. start(type, null)
  * removes only the selected action and runs Carpet's normal stop cleanup.</p>
+ * 补充精确停止指令，仍由 Carpet 校验权限。
  */
 @Mixin(value = PlayerCommand.class, remap = false)
 public abstract class PlayerCommandMixin {

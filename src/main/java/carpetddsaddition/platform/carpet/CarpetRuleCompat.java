@@ -11,6 +11,10 @@ import carpetddsaddition.generated.CarpetDDSAdditionSettings;
 import carpetddsaddition.generated.DDSRules;
 
 @SuppressWarnings({"deprecation", "removal"})
+/**
+ * Bridges generated DDS rules to supported Carpet backends.
+ * 将生成的 DDS 规则适配至各版本 Carpet 后端。
+ */
 public final class CarpetRuleCompat {
     private static DdsSettingsManager settingsManager;
     private static Object registeredManager;

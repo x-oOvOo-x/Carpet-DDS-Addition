@@ -6,6 +6,10 @@
  */
 package carpetddsaddition.feature.undoredo.compat;
 
+/**
+ * Exposes hopper-related causal origin to undo tracking.
+ * 向撤销系统提供漏斗操作的因果来源。
+ */
 public interface UndoHopperAccess extends UndoOriginAccess {
     long IDLE_GRACE_TICKS = 16L;
 

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:moss_block",
+    {
+      "id": "minecraft:pale_moss_block",
+      "required": false
+    }
+  ]
+}

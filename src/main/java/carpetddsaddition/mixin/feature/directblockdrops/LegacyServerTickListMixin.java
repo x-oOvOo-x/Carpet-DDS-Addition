@@ -22,6 +22,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //#endif
 
+// Carries direct-drop tick origins through the legacy scheduled-tick list.
+// 在旧版计划刻列表中传递直接掉落来源。
 //#if MC < 11800
 @Pseudo
 @Mixin(targets = "net.minecraft.world.level.ServerTickList")

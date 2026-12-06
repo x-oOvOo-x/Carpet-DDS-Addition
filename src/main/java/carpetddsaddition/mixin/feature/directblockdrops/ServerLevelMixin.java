@@ -37,6 +37,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+/**
+ * Attributes direct block drops to the responsible player at entity creation.
+ * 在实体生成时将直接掉落关联到责任玩家。
+ */
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelMixin {
     // Only a fully inserted stack cancels vanilla world spawning.

@@ -20,6 +20,7 @@ package carpetddsaddition.mixin.integration.carpet.gca;
 //$$  * protocol and publishes its Provider Context. The click implementation lives
 //$$  * on AbstractContainerMenu because PlayerInventoryMenu inherits clicked(...)
 //$$  * rather than declaring an override.
+//$$  * 提供 GCA 菜单上下文，不接管原版点击权限。
 //$$  */
 //$$ @Pseudo
 //$$ @Mixin(targets = "dev.dubhe.gugle.carpet.tools.player.PlayerInventoryMenu", remap = false)

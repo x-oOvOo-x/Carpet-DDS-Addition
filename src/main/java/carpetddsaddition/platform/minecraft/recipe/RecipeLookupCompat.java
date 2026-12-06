@@ -21,7 +21,10 @@ package carpetddsaddition.platform.minecraft.recipe;
 //$$ import java.util.stream.Stream;
 //#endif
 
-/** Preserves Fabric's RecipeMap.create post-processing for 26.3 runtime recipes. */
+/**
+ * Preserves Fabric's RecipeMap.create post-processing for 26.3 runtime recipes.
+ * 保留运行时配方的 Fabric RecipeMap 后处理。
+ */
 public final class RecipeLookupCompat {
     private RecipeLookupCompat(){}
 

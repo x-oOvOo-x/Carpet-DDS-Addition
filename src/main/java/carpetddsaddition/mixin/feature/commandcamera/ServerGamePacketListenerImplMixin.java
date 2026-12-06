@@ -15,6 +15,9 @@ package carpetddsaddition.mixin.feature.commandcamera;
 //#if MC >= 11902 && MC <= 12004
 //$$ import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 //#endif
+//#if MC >= 12106
+//$$ import net.minecraft.network.protocol.game.ServerboundChangeGameModePacket;
+//#endif
 //#if MC <= 12101
 //$$ import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 //#else
@@ -31,6 +34,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 11601 && MC <= 260300
+//$$ // Handles camera commands and input in the active camera session.
+//$$ // 处理相机会话中的相关命令与输入。
 //$$ @Mixin(ServerGamePacketListenerImpl.class)
 //$$ public abstract class ServerGamePacketListenerImplMixin {
 //$$     @Shadow public ServerPlayer player;
@@ -50,6 +55,38 @@ import org.spongepowered.asm.mixin.Pseudo;
     //$$     carpetDDSAddition$handleCameraSelfTeleport(command, ci);
     //$$ }
     //#endif
+//$$
+    //#if MC <= 11802
+    //$$ @Inject(method = "handleCommand", at = @At("TAIL"))
+    //$$ private void carpetDDSAddition$completeCreativeSwitchLegacy(String command, CallbackInfo ci) {
+    //$$     carpetDDSAddition$finishCreativeSwitchFromCommand(command);
+    //$$ }
+    //#elseif MC <= 12004
+    //$$ @Inject(method = "handleChatCommand", at = @At("TAIL"))
+    //$$ private void carpetDDSAddition$completeCreativeSwitchPacket(ServerboundChatCommandPacket packet, CallbackInfo ci) {
+    //$$     carpetDDSAddition$finishCreativeSwitchFromCommand(packet.command());
+    //$$ }
+    //#else
+    //$$ @Inject(method = "performUnsignedChatCommand", at = @At("TAIL"))
+    //$$ private void carpetDDSAddition$completeCreativeSwitchUnsigned(String command, CallbackInfo ci) {
+    //$$     carpetDDSAddition$finishCreativeSwitchFromCommand(command);
+    //$$ }
+    //#endif
+    //#if MC >= 12106
+    //$$ @Inject(method = "handleChangeGameMode", at = @At("TAIL"))
+    //$$ private void carpetDDSAddition$completeCreativeSwitchPacketMode(ServerboundChangeGameModePacket packet, CallbackInfo ci) {
+    //$$     CommandCameraCompat.finishRequestedCreativeModeChange(player);
+    //$$ }
+    //#endif
+//$$
+//$$     // Trust vanilla to execute/authorize the mode command before ending a local Creative Camera.
+//$$     // 等待原版执行并鉴权后再原地结束本服创造 Camera。
+//$$     private void carpetDDSAddition$finishCreativeSwitchFromCommand(String command) {
+//$$         if (command == null) return;
+//$$         String normalized = command.startsWith("/") ? command.substring(1) : command;
+//$$         if (!normalized.startsWith("gamemode ")) return;
+//$$         CommandCameraCompat.finishRequestedCreativeModeChange(player);
+//$$     }
 //$$
 //$$     private void carpetDDSAddition$handleCameraSelfTeleport(String command, CallbackInfo ci) {
 //$$         if (CommandCameraMapTeleportCompat.tryHandle(player, command)) ci.cancel();

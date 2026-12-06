@@ -4,7 +4,10 @@ import carpetddsaddition.core.lifecycle.DdsLifecycleComponent;
 import carpetddsaddition.integration.gca.fakeplayer.network.DdsFakePlayerServerNetwork;
 import net.minecraft.server.MinecraftServer;
 
-/** Maintains negotiated player-inventory session metadata and authoritative fake-player state. */
+/**
+ * Maintains negotiated player-inventory session metadata and authoritative fake-player state.
+ * 维护背包会话元数据及服务端假人状态。
+ */
 public final class DdsPlayerInventorySessionLifecycle implements DdsLifecycleComponent {
     public static final DdsPlayerInventorySessionLifecycle INSTANCE=new DdsPlayerInventorySessionLifecycle();
     private DdsPlayerInventorySessionLifecycle(){}

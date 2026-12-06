@@ -34,6 +34,10 @@ import org.spongepowered.asm.mixin.Pseudo;
 @Pseudo
 @Mixin(targets = "net.minecraft.world.entity.Display$TextDisplay")
 //#endif
+/**
+ * Exposes text, background and flag setters for virtual annotation labels.
+ * 向虚拟注释标签提供文字、背景和标志设置接口。
+ */
 public interface TextDisplayAccessor {
     //#if MC >= 11904
     //$$ @Invoker("setText") void carpetDDSAddition$setText(Component text);

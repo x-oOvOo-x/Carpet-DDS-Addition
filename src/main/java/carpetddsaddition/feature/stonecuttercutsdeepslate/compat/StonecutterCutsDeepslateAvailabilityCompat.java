@@ -13,7 +13,10 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import carpetddsaddition.generated.DDSRules;
 //#endif
 
-/** Keeps retired-version checks in compat, outside feature and bootstrap code. */
+/**
+ * Keeps retired-version checks in compat, outside feature and bootstrap code.
+ * 隔离已退役版本的配方可用性判定。
+ */
 public final class StonecutterCutsDeepslateAvailabilityCompat {
     private StonecutterCutsDeepslateAvailabilityCompat() {}
 

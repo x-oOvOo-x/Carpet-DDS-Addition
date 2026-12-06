@@ -21,7 +21,10 @@ import org.spongepowered.asm.mixin.Mixin;
 //#endif
 //#endif
 
-/** Exactly one recipe-load hook, regardless of how many DDS recipe rules exist. */
+/**
+ * Exactly one recipe-load hook, regardless of how many DDS recipe rules exist.
+ * 无论开启多少 DDS 配方规则，均只使用一个配方加载入口。
+ */
 @Mixin(RecipeManager.class)
 public abstract class RecipeManagerMixin {
     //#if MC >= 260300

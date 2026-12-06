@@ -10,6 +10,10 @@ package carpetddsaddition.feature.undoredo.compat;
 //$$ import net.minecraft.server.level.ServerPlayer;
 //#endif
 
+/**
+ * Provides internal access to the Undo/Redo runtime state.
+ * 封装撤销重做运行时状态的内部入口。
+ */
 final class UndoRuntime {
     private UndoRuntime() {}
 

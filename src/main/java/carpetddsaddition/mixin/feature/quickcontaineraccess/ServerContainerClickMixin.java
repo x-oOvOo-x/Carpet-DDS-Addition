@@ -20,6 +20,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 //#endif
 
+/**
+ * Validates QCA container clicks before and after vanilla handling.
+ * 在原版处理前后校验 QCA 容器点击。
+ */
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerContainerClickMixin {
     //#if MC >= 11404 && MC <= 260300

@@ -36,12 +36,17 @@ package carpetddsaddition.feature.undoredo.network;
 //$$     }
 //$$ }
 //#else
+/**
+ * Handles client Undo/Redo requests on supported server versions.
+ * 处理受支持服务端版本的撤销重做请求。
+ */
 public final class UndoRedoServerNetwork {
     private UndoRedoServerNetwork() {
     }
 
     public static void registerPackets() {
         // Undo/Redo networking starts at Minecraft 1.21.9.
+        // 撤销重做网络能力从 Minecraft 1.21.9 起支持。
     }
 }
 //#endif

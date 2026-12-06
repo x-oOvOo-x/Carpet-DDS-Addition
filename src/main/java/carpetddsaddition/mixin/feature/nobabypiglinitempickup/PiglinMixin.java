@@ -32,6 +32,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 //#if MC >= 11601
+//$$ // Prevents baby piglin pickups when configured.
+//$$ // 按规则阻止幼年猪灵拾取物品。
 //$$ @Mixin(Piglin.class)
 //#else
 @Pseudo

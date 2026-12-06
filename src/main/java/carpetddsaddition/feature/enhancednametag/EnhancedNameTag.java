@@ -21,6 +21,10 @@ package carpetddsaddition.feature.enhancednametag;
 
 import carpetddsaddition.generated.DDSRules;
 
+/**
+ * Exposes the rule controlling enhanced name-tag editing.
+ * 提供增强命名牌编辑功能的规则入口。
+ */
 public final class EnhancedNameTag {
     public static final double TARGET_DISTANCE = 16.0D, LABEL_Y_OFFSET = 1.15D;
     public static final int TRACK_INTERVAL_TICKS = 2;

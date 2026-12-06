@@ -23,6 +23,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Tracks player attacks as one undoable entity interaction.
+//$$ // 将玩家攻击实体记录为一次可撤销操作。
 //$$ @Mixin(Player.class)
 //$$ public abstract class ServerPlayerEntityMixin {
 //$$     @Inject(method = "attack(Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"))

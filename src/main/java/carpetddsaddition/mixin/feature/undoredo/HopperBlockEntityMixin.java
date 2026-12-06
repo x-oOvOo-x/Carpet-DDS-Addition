@@ -36,6 +36,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Tracks hopper transfer origins and container mutations.
+//$$ // 追踪漏斗传输来源及容器变化。
 //$$ @Mixin(HopperBlockEntity.class)
 //$$ public abstract class HopperBlockEntityMixin implements UndoHopperAccess {
 //$$     @Unique private static final ThreadLocal<UndoScope> dds$undoTransferScope = new ThreadLocal<>();
@@ -118,6 +120,15 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$         UndoContainerCompat.captureBefore(source);
 //$$         if (hopper instanceof Container destination) UndoContainerCompat.captureBefore(destination);
 //$$     }
+//$$     // Lithium calls this check before removing a source slot, bypassing tryTakeInItemFromSlot.
+//$$     // Lithium 绕过逐槽原版转移方法，但仍在取出物品前执行此检查。
+//$$     @Inject(method = "canTakeItemFromContainer", at = @At("RETURN"))
+//$$     private static void dds$beforeApprovedExtraction(Container destination, Container source, ItemStack stack,
+//$$                                                        int slot, Direction direction, CallbackInfoReturnable<Boolean> cir) {
+//$$         if (!cir.getReturnValue()) return;
+//$$         UndoContainerCompat.captureBefore(source);
+//$$         UndoContainerCompat.captureBefore(destination);
+//$$     }
 //$$     @Inject(method = "tryTakeInItemFromSlot", at = @At("RETURN"))
 //$$     private static void dds$afterTakeFromContainer(Hopper hopper, Container source, int slot, Direction direction,
 //$$                                                    CallbackInfoReturnable<Boolean> cir) {
@@ -163,3 +174,4 @@ import org.spongepowered.asm.mixin.Pseudo;
 @Mixin(targets = "carpetddsaddition.disabled.UndoRedoHopperBlockEntityTarget")
 public abstract class HopperBlockEntityMixin {}
 //#endif
+

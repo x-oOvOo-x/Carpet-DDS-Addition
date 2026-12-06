@@ -13,10 +13,14 @@ package carpetddsaddition.mixin.feature.undoredo;
 //$$ import carpetddsaddition.feature.undoredo.compat.UndoAsyncOrigin;
 //$$ import carpetddsaddition.feature.undoredo.compat.UndoMutationRecorder;
 //$$ import carpetddsaddition.feature.undoredo.compat.UndoScope;
+//$$ import carpetddsaddition.feature.undoredo.compat.UndoItemMerge;
+//$$ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+//$$ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 //$$ import net.minecraft.server.level.ServerLevel;
 //$$ import net.minecraft.world.damagesource.DamageSource;
 //$$ import net.minecraft.world.damagesource.DamageTypes;
 //$$ import net.minecraft.world.entity.item.ItemEntity;
+//$$ import net.minecraft.world.item.ItemStack;
 //$$ import org.spongepowered.asm.mixin.Mixin;
 //$$ import org.spongepowered.asm.mixin.Unique;
 //$$ import org.spongepowered.asm.mixin.injection.At;
@@ -28,8 +32,17 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Captures item fire damage under the matching undo origin.
+//$$ // 按匹配的撤销来源记录掉落物的火焰伤害。
 //$$ @Mixin(ItemEntity.class)
 //$$ public abstract class ItemEntityMixin {
+//$$     @WrapMethod(method = "merge(Lnet/minecraft/world/entity/item/ItemEntity;Lnet/minecraft/world/item/ItemStack;"
+//$$             + "Lnet/minecraft/world/entity/item/ItemEntity;Lnet/minecraft/world/item/ItemStack;)V")
+//$$     private static void dds$recordSameSourceMerge(ItemEntity target, ItemStack targetStack,
+//$$                                                   ItemEntity source, ItemStack sourceStack, Operation<Void> original) {
+//$$         UndoItemMerge.run(target, source, () -> original.call(target, targetStack, source, sourceStack));
+//$$     }
+//$$
 //$$     @Unique private UndoScope dds$undoFireDamageScope;
 //$$     @Inject(method = "hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z",
 //$$             at = @At("HEAD"))
@@ -64,3 +77,4 @@ import org.spongepowered.asm.mixin.Pseudo;
 @Mixin(targets = "carpetddsaddition.disabled.UndoRedoItemEntityTarget")
 public abstract class ItemEntityMixin {}
 //#endif
+

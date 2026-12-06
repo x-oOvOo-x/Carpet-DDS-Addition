@@ -25,6 +25,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Captures block-entity mutations initiated by data commands.
+//$$ // 记录数据命令触发的方块实体变化。
 //$$ @Mixin(BlockDataAccessor.class)
 //$$ public abstract class BlockDataAccessorMixin {
 //$$     @Shadow @Final private BlockEntity entity;

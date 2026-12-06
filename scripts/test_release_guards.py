@@ -15,12 +15,17 @@ IS_PUBLIC_EXPORT = (ROOT / '.cda-publish-source.json').is_file()
 
 
 class ReleaseWiringTest(unittest.TestCase):
-    def test_release_candidate_is_versioned_and_documented_as_1_8_0(self):
-        properties = (ROOT / 'gradle.properties').read_text()
-        self.assertIn('mod_version=1.8.0', properties)
-        notes = ROOT / 'docs/release-notes/v1.8.0.md'
-        self.assertTrue(notes.is_file(), '1.8.0 release notes are required')
-        self.assertIn('1.8.0', notes.read_text())
+    def test_version_is_valid_and_release_notes_exist_when_required(self):
+        from audit_release_artifacts import properties
+
+        version = properties(ROOT / 'gradle.properties')['mod_version']
+        self.assertRegex(version, r'^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$')
+        # Temporary Dev prereleases do not require formal release notes.
+        # Stable versions and all Public snapshots retain the release-notes gate.
+        if IS_PUBLIC_EXPORT or '-' not in version:
+            notes = ROOT / f'docs/release-notes/v{version}.md'
+            self.assertTrue(notes.is_file(), f'{version} release notes are required')
+            self.assertIn(version, notes.read_text(encoding='utf-8'))
 
     def test_both_build_modes_validate_final_jars_without_phase_tests(self):
         workflow = (ROOT / '.github/workflows/build.yml').read_text()
@@ -71,6 +76,13 @@ class ReleaseWiringTest(unittest.TestCase):
         self.assertNotIn("|| 'ci-main'", workflow)
         upload_step = workflow.split('- name: Publish temporary CI PR release', 1)[1].split('- name: Stop Gradle daemons', 1)[0]
         self.assertIn("github.repository == 'x-oOvOo-x/Carpet-DDS-Addition-Dev'", upload_step)
+        main_step = workflow.split('- name: Publish temporary CI main release', 1)[1].split('- name: Stop Gradle daemons', 1)[0]
+        self.assertIn("github.repository == 'x-oOvOo-x/Carpet-DDS-Addition-Dev'", main_step)
+        self.assertIn("github.ref == 'refs/heads/main'", main_step)
+        self.assertIn("github.event_name == 'push'", main_step)
+        self.assertIn("github.event_name == 'workflow_dispatch'", main_step)
+        self.assertIn('CI_TAG: ci-main', main_step)
+        self.assertIn('scripts/publish-ci-pr-release.ps1', main_step)
         if IS_PUBLIC_EXPORT:
             self.assertFalse((ROOT / '.gitattributes').exists(),
                              'Dev export policy must be absent in Public')
@@ -87,7 +99,11 @@ class ReleaseWiringTest(unittest.TestCase):
             return
         self.assertTrue(path.is_file(), 'PR prerelease publisher is required')
         script = path.read_text()
-        self.assertIn("$env:GITHUB_EVENT_NAME -ne 'pull_request'", script)
+        self.assertIn("$env:GITHUB_EVENT_NAME -eq 'pull_request'", script)
+        self.assertIn("$env:GITHUB_REF -eq 'refs/heads/main'", script)
+        self.assertIn("$tag -ne 'ci-main'", script)
+        self.assertIn("'build/ci-main-manifest.json'", script)
+        self.assertIn("'DEV_MAIN_TEST_ARTIFACTS'", script)
         self.assertIn('carpet-dds-addition-v$modVersion-mc$mc.jar', script)
         self.assertLess(script.index('Expected exactly'), script.index('https://api.github.com'))
         self.assertIn('draft = $true', script)

@@ -22,7 +22,10 @@ import net.minecraft.world.inventory.CartographyTableMenu;
 //$$ import net.minecraft.world.inventory.SmithingMenu;
 //#endif
 
-/** Keeps QCA out of workstation-owned input/output slots while leaving player inventory slots untouched. */
+/**
+ * Keeps QCA out of workstation-owned input/output slots while leaving player inventory slots untouched.
+ * 排除工作站自身的输入输出槽位。
+ */
 public final class QuickContainerAccessWorkstations {
     private QuickContainerAccessWorkstations() {}
 

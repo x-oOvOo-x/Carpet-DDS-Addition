@@ -23,6 +23,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+// Intercepts sneaking iron-trapdoor interactions while preserving ordinary use.
+// 仅接管潜行操作铁活板门，保留普通交互。
 @Mixin(TrapDoorBlock.class)
 public abstract class TrapDoorBlockMixin {
     @Shadow protected abstract void playSound(Player player, Level level, BlockPos pos, boolean opening);

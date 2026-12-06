@@ -22,6 +22,10 @@ package carpetddsaddition.integration.gca.fakeplayer;
 //$$ import java.lang.reflect.InvocationTargetException;
 //$$ import java.lang.reflect.Method;
 //$$
+//$$ /**
+//$$  * Isolates Carpet fake-player access differences across supported versions.
+//$$  * 隔离不同版本 Carpet 假人的访问接口差异。
+//$$  */
 //$$ final class DdsFakePlayerCarpetCompat {
 //$$     private DdsFakePlayerCarpetCompat() {}
 //$$

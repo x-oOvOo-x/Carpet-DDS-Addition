@@ -6,7 +6,10 @@
  */
 package carpetddsaddition.core.inventory;
 
-/** Marks backing-container slots that may be mutated directly by DDS inventory features. */
+/**
+ * Marks backing-container slots that may be mutated directly by DDS inventory features.
+ * 标记允许 DDS 直接修改底层容器槽位的接口。
+ */
 public interface DdsDirectSlotAccess {
     boolean ddsAllowsDirectSlotAccess(int slot);
 }

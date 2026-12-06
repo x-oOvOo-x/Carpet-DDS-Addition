@@ -26,6 +26,19 @@ class NaturalPassiveSpawningTest {
         assertFalse(NaturalPassiveSpawning.prevents(mask, Group.AXOLOTL));
         assertFalse(NaturalPassiveSpawning.prevents(mask, Group.BAT));
         assertFalse(NaturalPassiveSpawning.prevents(mask, Group.DOLPHIN));
+        assertFalse(NaturalPassiveSpawning.prevents(mask, Group.NAUTILUS));
+    }
+
+    @Test void nautilusCanBeControlledIndependently() {
+        int onlyNautilus = NaturalPassiveSpawning.parse("nautilus");
+        assertTrue(NaturalPassiveSpawning.prevents(onlyNautilus, Group.NAUTILUS));
+        assertFalse(NaturalPassiveSpawning.prevents(onlyNautilus, Group.SQUID));
+        assertFalse(NaturalPassiveSpawning.prevents(onlyNautilus, Group.DOLPHIN));
+
+        int otherWaterCreatures = NaturalPassiveSpawning.parse("squid,dolphin");
+        assertTrue(NaturalPassiveSpawning.prevents(otherWaterCreatures, Group.SQUID));
+        assertTrue(NaturalPassiveSpawning.prevents(otherWaterCreatures, Group.DOLPHIN));
+        assertFalse(NaturalPassiveSpawning.prevents(otherWaterCreatures, Group.NAUTILUS));
     }
 
     @Test void invalidValuesFailSafeToVanilla() {

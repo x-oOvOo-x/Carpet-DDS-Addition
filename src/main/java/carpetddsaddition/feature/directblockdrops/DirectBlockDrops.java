@@ -8,6 +8,10 @@ package carpetddsaddition.feature.directblockdrops;
 
 import carpetddsaddition.generated.DDSRules;
 
+/**
+ * Controls direct-block-drop enablement and runtime reset.
+ * 管理直接方块掉落规则及运行时状态清理。
+ */
 public final class DirectBlockDrops {
     private DirectBlockDrops() {}
     public static boolean enabled() { return DDSRules.directBlockDrops(); }

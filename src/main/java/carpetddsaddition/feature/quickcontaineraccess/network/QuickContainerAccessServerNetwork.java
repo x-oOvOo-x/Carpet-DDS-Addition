@@ -17,6 +17,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 
+/**
+ * Validates and dispatches QCA client requests on the server.
+ * 在服务端验证并分发 QCA 客户端请求。
+ */
 public final class QuickContainerAccessServerNetwork {
     private static final boolean TRACE = Boolean.getBoolean("dds.playerinventory.trace");
     private static final boolean DRAG_TRACE = Boolean.getBoolean("dds.qca.drag.trace");

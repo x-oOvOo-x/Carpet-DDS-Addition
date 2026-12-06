@@ -17,6 +17,7 @@ package carpetddsaddition.mixin.integration.playerinventory;
 //$$ /**
 //$$  * Provider-neutral ChestMenu hook. Provider resolution stays in
 //$$  * DdsPlayerInventorySessions; Org offline menus remain under native ownership.
+//$$  * 将新建箱子菜单绑定到已授权的 Provider 查看者。
 //$$  */
 //$$ @Mixin(ChestMenu.class)
 //$$ public abstract class PlayerInventoryChestMenuContextMixin {

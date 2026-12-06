@@ -13,7 +13,10 @@ package carpetddsaddition.platform.minecraft.recipe;
 //$$ import net.minecraft.core.HolderLookup;
 //#endif
 
-/** Duck interface implemented by the RecipeManager accessor Mixin. */
+/**
+ * Duck interface implemented by the RecipeManager accessor Mixin.
+ * 通过窄范围 Mixin 接口访问配方管理器状态。
+ */
 public interface RecipeManagerBridge {
     //#if MC >= 12103
     //$$ void carpetDDSAddition$setRecipes(RecipeMap recipes);

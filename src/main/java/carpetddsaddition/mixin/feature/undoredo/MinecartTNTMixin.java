@@ -32,6 +32,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Tracks primed TNT minecart explosions for undo restoration.
+//$$ // 追踪已激活 TNT 矿车爆炸的撤销状态。
 //$$ @Mixin(MinecartTNT.class)
 //$$ public abstract class MinecartTNTMixin implements UndoTntMinecartAccess {
 //$$     @Unique private static final byte DDS_ARM_NONE = 0, DDS_ARM_ACTIVATOR = 1, DDS_ARM_SUPPORT = 2;

@@ -23,6 +23,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Captures entity-data mutations initiated by data commands.
+//$$ // 记录数据命令触发的实体数据变化。
 //$$ @Mixin(EntityDataAccessor.class)
 //$$ public abstract class EntityDataAccessorMixin {
 //$$     @Shadow @Final private Entity entity;

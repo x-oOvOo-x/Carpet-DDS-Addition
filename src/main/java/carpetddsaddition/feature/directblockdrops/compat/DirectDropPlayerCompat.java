@@ -9,7 +9,10 @@ package carpetddsaddition.feature.directblockdrops.compat;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Only the version-dependent server-level accessor belongs in compat. */
+/**
+ * Only the version-dependent server-level accessor belongs in compat.
+ * 适配玩家所在服务端世界的跨版本接口。
+ */
 public final class DirectDropPlayerCompat {
     private DirectDropPlayerCompat() {}
 

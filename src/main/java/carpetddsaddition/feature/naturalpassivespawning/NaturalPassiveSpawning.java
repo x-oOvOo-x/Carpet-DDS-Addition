@@ -9,14 +9,18 @@ package carpetddsaddition.feature.naturalpassivespawning;
 import carpetddsaddition.generated.DDSRules;
 import java.util.Locale;
 
+/**
+ * Parses rule-selected passive mob groups for natural spawning restrictions.
+ * 解析规则指定的被动生物组，限制其自然生成。
+ */
 public final class NaturalPassiveSpawning {
     public enum Group {
-        LAND(1 << 0), FISH(1 << 1), SQUID(1 << 2), AXOLOTL(1 << 3), BAT(1 << 4), DOLPHIN(1 << 5);
+        LAND(1 << 0), FISH(1 << 1), SQUID(1 << 2), AXOLOTL(1 << 3), BAT(1 << 4), DOLPHIN(1 << 5), NAUTILUS(1 << 6);
         private final int bit;
         Group(int bit) { this.bit = bit; }
     }
 
-    private static final int ALL_MASK = Group.LAND.bit | Group.FISH.bit | Group.SQUID.bit | Group.AXOLOTL.bit | Group.BAT.bit | Group.DOLPHIN.bit;
+    private static final int ALL_MASK = Group.LAND.bit | Group.FISH.bit | Group.SQUID.bit | Group.AXOLOTL.bit | Group.BAT.bit | Group.DOLPHIN.bit | Group.NAUTILUS.bit;
     private static volatile String cachedRaw;
     private static volatile int cachedMask;
     private NaturalPassiveSpawning() {}
@@ -53,6 +57,7 @@ public final class NaturalPassiveSpawning {
                 case "axolotl": mask |= Group.AXOLOTL.bit; break;
                 case "bat": mask |= Group.BAT.bit; break;
                 case "dolphin": mask |= Group.DOLPHIN.bit; break;
+                case "nautilus": mask |= Group.NAUTILUS.bit; break;
                 default: return 0; // Invalid input fails safe to vanilla spawning.
             }
         }

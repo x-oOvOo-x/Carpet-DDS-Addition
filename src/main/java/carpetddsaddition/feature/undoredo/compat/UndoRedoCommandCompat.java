@@ -13,6 +13,10 @@ package carpetddsaddition.feature.undoredo.compat;
 //$$ import net.minecraft.server.level.ServerPlayer;
 //#endif
 
+/**
+ * Registers version-compatible undo and redo commands.
+ * 注册与 Minecraft 版本兼容的撤销重做命令。
+ */
 public final class UndoRedoCommandCompat {
     private UndoRedoCommandCompat() {
     }

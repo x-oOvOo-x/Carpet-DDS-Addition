@@ -24,6 +24,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Registers undo and redo command entries in the server dispatcher.
+//$$ // 在服务端命令树注册撤销与重做指令。
 //$$ @Mixin(Commands.class)
 //$$ public abstract class CommandsMixin {
 //$$     @Shadow @Final private CommandDispatcher<CommandSourceStack> dispatcher;

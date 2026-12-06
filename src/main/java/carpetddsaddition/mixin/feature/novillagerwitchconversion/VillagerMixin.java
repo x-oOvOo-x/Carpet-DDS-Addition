@@ -29,6 +29,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+// Prevents rule-selected lightning conversion of villagers to witches.
+// 按规则阻止村民被雷击转化为女巫。
 @Mixin(Villager.class)
 public abstract class VillagerMixin extends AbstractVillager {
     protected VillagerMixin(EntityType<? extends AbstractVillager> entityType, Level level) { super(entityType, level); }

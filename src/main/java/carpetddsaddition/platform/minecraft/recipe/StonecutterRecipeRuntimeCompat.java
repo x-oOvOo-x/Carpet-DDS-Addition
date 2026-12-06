@@ -31,7 +31,10 @@ import net.minecraft.world.item.crafting.Recipe;
 //#endif
 import java.util.List;
 
-/** Shared Minecraft-version boundary for replacing stonecutter recipes. */
+/**
+ * Shared Minecraft-version boundary for replacing stonecutter recipes.
+ * 跨版本同步切石机配方更新。
+ */
 public final class StonecutterRecipeRuntimeCompat {
     private StonecutterRecipeRuntimeCompat(){}
 

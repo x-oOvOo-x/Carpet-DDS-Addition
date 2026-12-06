@@ -12,7 +12,10 @@ import net.minecraft.world.Container;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 //#endif
 
-/** QCA adapter for the shared validated Provider inventory reopener. */
+/**
+ * QCA adapter for the shared validated Provider inventory reopener.
+ * 对接经过校验的 Provider 菜单恢复器。
+ */
 final class QuickContainerAccessReopenCompat {
     private QuickContainerAccessReopenCompat() {}
 

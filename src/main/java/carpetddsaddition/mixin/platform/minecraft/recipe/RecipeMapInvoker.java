@@ -17,6 +17,8 @@ package carpetddsaddition.mixin.platform.minecraft.recipe;
 //$$ import org.spongepowered.asm.mixin.gen.Invoker;
 //$$ import java.util.Map;
 //$$
+//$$ // Constructs updated recipe maps through the version-specific Mixin.
+//$$ // 通过跨版本 Mixin 构建更新后的配方映射。
 //$$ @Mixin(RecipeMap.class)
 //$$ public interface RecipeMapInvoker {
 //$$     @Invoker("<init>")

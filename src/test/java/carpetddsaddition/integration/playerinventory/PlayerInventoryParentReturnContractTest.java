@@ -29,6 +29,46 @@ final class PlayerInventoryParentReturnContractTest {
         assertTrue(qcaReopen.contains("DdsPlayerInventoryReopenCompat.forInventory"));
     }
 
+    @Test void canonicalEnderAndParentReturnCompileFrom11904() throws IOException {
+        String canonical = read("carpetddsaddition/integration/playerinventory/DdsPlayerInventoryCanonicalEnderMenu.java");
+        String network = read("carpetddsaddition/integration/playerinventory/DdsPlayerInventoryEnderNetwork.java");
+        String root = read("carpetddsaddition/integration/playerinventory/DdsPlayerInventoryRootReturns.java");
+        String sessions = read("carpetddsaddition/integration/playerinventory/DdsPlayerInventorySessions.java");
+        String qca = read("carpetddsaddition/feature/quickcontaineraccess/compat/QuickContainerAccessSession.java");
+        assertTrue(canonical.contains("//#if MC >= 11904 && MC <= 260300"));
+        assertTrue(network.contains("//#if MC >= 11904 && MC <= 260300"));
+        assertTrue(root.contains("//#if MC >= 11904 && MC <= 260300"));
+        assertTrue(sessions.contains("resolveCanonical(AbstractContainerMenu menu) {"));
+        assertTrue(qca.contains("//$$ if (factory == null && authorizedEnderSize == actualRemoteEnderSize(owner))"));
+        assertTrue(canonical.contains("//$$         MinecraftServer server ="));
+        assertTrue(network.contains("//$$             int containerId = data.contains("));
+        assertTrue(network.contains("//$$             int containerId = data.getIntOr("));
+        assertTrue(network.contains("DdsPlayerInventoryStructureRequestGuard.canonicalEnderCapacityMatches"));
+        assertTrue(network.contains("DdsPlayerInventoryRootReturns.peek"));
+        assertTrue(network.contains("DdsServerNetwork.doesClientSupportS2C"));
+        assertTrue(network.contains("data.contains("));
+    }
+
+    @Test void legacyOrgRemoteShulkerCapturesProviderRootWithoutDistanceFallback() throws IOException {
+        String reopen = read("carpetddsaddition/integration/playerinventory/DdsPlayerInventoryReopenCompat.java");
+        String resolver = read("carpetddsaddition/core/inventory/DdsRemotePlayerOwnerResolver.java");
+        String sessions = read("carpetddsaddition/integration/playerinventory/DdsPlayerInventorySessions.java");
+        String navigation = read("carpetddsaddition/feature/quickcontaineraccess/compat/QuickContainerAccessNavigation.java");
+        String orgMixin = read("carpetddsaddition/mixin/integration/org/OrgPlayerMenuContextMixin.java");
+
+        assertTrue(reopen.contains("//#if MC >= 11904 && MC <= 260300"));
+        assertTrue(reopen.contains("menu.stillValid(candidate)"));
+        assertTrue(reopen.contains("candidate.connection != connection"));
+        assertTrue(reopen.contains("DdsRemotePlayerOwnerResolver.owner(menu) == owner"));
+        assertTrue(reopen.contains("menuName.endsWith(\".FakePlayerInventoryScreenHandler\")"));
+        assertTrue(resolver.contains("\"fakePlayer\" : \"player\""));
+        assertTrue(sessions.contains("menuName.contains(\".carpet_org_addition.\")"));
+        assertTrue(orgMixin.contains("org.carpetorgaddition.util.screen.PlayerInventoryScreenHandler"));
+        assertTrue(orgMixin.contains("org.carpet_org_addition.util.fakeplayer.FakePlayerInventoryScreenHandler"));
+        assertTrue(navigation.contains("if (root != null) return root.ddsCanReopen(viewer)"));
+        assertTrue(navigation.contains("viewer.distanceToSqr(owner) <= 64.0D"));
+    }
+
     @Test void offlineOrgMenusCannotDetachTheQcaSourceGuardOrReopen() throws IOException {
         String session=read("carpetddsaddition/feature/quickcontaineraccess/compat/QuickContainerAccessSession.java");
         String compat=read("carpetddsaddition/feature/quickcontaineraccess/compat/QuickContainerAccessCompat.java");

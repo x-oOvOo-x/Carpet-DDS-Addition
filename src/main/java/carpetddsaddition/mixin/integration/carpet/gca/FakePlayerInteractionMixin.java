@@ -22,6 +22,8 @@ package carpetddsaddition.mixin.integration.carpet.gca;
 //$$ import org.spongepowered.asm.mixin.injection.Inject;
 //$$ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 //$$
+//$$ // Rejects denied fake-player Ender interactions before GCA fallback.
+//$$ // 在 GCA 回退前拒绝未授权的假人末影箱交互。
 //$$ @Mixin(value = Player.class, priority = 1100)
 //$$ public abstract class FakePlayerInteractionMixin {
 //$$     @Inject(method = "interactOn", at = @At("HEAD"), cancellable = true)

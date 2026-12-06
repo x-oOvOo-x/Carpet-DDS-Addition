@@ -12,6 +12,7 @@ package carpetddsaddition.core.inventory;
  *
  * Backing-container direct access is not sufficient: client automation may
  * predict this operation only when the current server menu implements it too.
+ * 仅当服务端菜单支持专用交换语义时，客户端才能预测该操作。
  */
 public interface DdsCarriedScratchSwap {
 }

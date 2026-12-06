@@ -19,6 +19,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 //#endif
 
+/**
+ * Sends server-authoritative open, close and workstation sounds.
+ * 按服务端操作结果发送容器及工作站音效。
+ */
 final class QuickContainerAccessSounds {
     private QuickContainerAccessSounds() {}
 

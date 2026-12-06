@@ -7,7 +7,10 @@ package carpetddsaddition.integration.playerinventory;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/** Pure identity/replay guards shared by strict PlayerInventory structural requests. */
+/**
+ * Pure identity/replay guards shared by strict PlayerInventory structural requests.
+ * 校验结构请求身份、代次及防重放条件。
+ */
 final class DdsPlayerInventoryStructureRequestGuard {
     private DdsPlayerInventoryStructureRequestGuard() {}
 

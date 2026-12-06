@@ -11,7 +11,10 @@ import net.minecraft.world.inventory.Slot;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
-/** Resolves the authoritative remote player behind optional provider inventory views. */
+/**
+ * Resolves the authoritative remote player behind optional provider inventory views.
+ * 解析第三方背包视图中真正的远程玩家所有者。
+ */
 public final class DdsRemotePlayerOwnerResolver {
     private DdsRemotePlayerOwnerResolver() {}
 
@@ -43,6 +46,7 @@ public final class DdsRemotePlayerOwnerResolver {
         if (value == null) return null;
         String name = value.getClass().getName();
         if (name.endsWith(".PlayerInventoryScreenHandler")
+                || name.endsWith(".FakePlayerInventoryScreenHandler")
                 || name.endsWith(".WithButtonPlayerInventoryScreenHandler"))
             return orgOwner(value);
         return null;
@@ -53,8 +57,10 @@ public final class DdsRemotePlayerOwnerResolver {
         String name = value.getClass().getName();
         try {
             if (name.endsWith(".PlayerInventoryScreenHandler")
+                    || name.endsWith(".FakePlayerInventoryScreenHandler")
                     || name.endsWith(".PlayerEnderChestScreenHandler")) {
-                Field field = findField(value.getClass(), "player");
+                Field field = findField(value.getClass(),
+                        name.endsWith(".FakePlayerInventoryScreenHandler") ? "fakePlayer" : "player");
                 if (field == null) return null;
                 field.setAccessible(true);
                 Object owner = field.get(value);

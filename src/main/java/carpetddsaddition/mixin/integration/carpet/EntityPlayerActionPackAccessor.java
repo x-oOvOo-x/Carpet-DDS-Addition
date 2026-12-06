@@ -12,6 +12,8 @@ package carpetddsaddition.mixin.integration.carpet;
 //$$ import org.spongepowered.asm.mixin.gen.Accessor;
 //$$ import java.util.Map;
 //$$
+//$$ // Exposes Carpet action entries for targeted fake-player controls.
+//$$ // 暴露 Carpet 动作条目，供假人操作精确控制。
 //$$ @Mixin(value = EntityPlayerActionPack.class, remap = false)
 //$$ public interface EntityPlayerActionPackAccessor {
 //$$     @Accessor("actions")

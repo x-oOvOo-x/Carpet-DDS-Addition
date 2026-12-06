@@ -11,6 +11,10 @@ package carpetddsaddition.feature.undoredo.compat;
 //$$ import java.util.Deque;
 //#endif
 
+/**
+ * Exposes the current Undo/Redo recording context.
+ * 提供当前撤销重做记录上下文。
+ */
 public final class UndoContext {
     private UndoContext() {
     }
@@ -41,9 +45,8 @@ public final class UndoContext {
     //$$         stack.clear();
     //$$     }
     //$$
-    //$$     if (stack.isEmpty()) {
-    //$$         STACK.remove();
-    //$$     }
+    //$$     // Keep the empty deque for the next tick; pollLast/clear release all record references.
+    //$$     // 复用空栈；pollLast/clear 已释放全部记录引用，生命周期结束时由 clear() 移除。
     //$$ }
     //$$
     //$$ static void clear() {
@@ -54,3 +57,4 @@ public final class UndoContext {
     }
     //#endif
 }
+

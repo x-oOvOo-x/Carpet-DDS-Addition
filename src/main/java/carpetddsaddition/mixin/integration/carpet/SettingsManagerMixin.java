@@ -26,6 +26,7 @@ import carpet.utils.Messenger;
 import carpet.utils.Translations;
 //#endif
 import carpetddsaddition.CarpetDDSAddition;
+import carpetddsaddition.platform.carpet.DdsRuleBrowseCompat;
 import net.minecraft.commands.CommandSourceStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -35,6 +36,7 @@ import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 //#if MC >= 11901
@@ -42,6 +44,8 @@ import java.util.List;
 //#else
 import carpet.settings.SettingsManager;
 //#endif
+// Keeps the DDS rule browse entry separate from Carpet's own rule registry.
+// 保留 DDS 规则入口，同时避免在 Carpet 中重复注册。
 
 @Mixin(SettingsManager.class)
 public abstract class SettingsManagerMixin {
@@ -75,6 +79,15 @@ public abstract class SettingsManagerMixin {
         }
         if (!hasDds) categories.add("DDS");
         return categories;
+    }
+
+    // Reuse Carpet's own translated/sorted rule rows instead of printing a second CDA list.
+    // 复用 Carpet 原生规则列表，避免重复标题和英文原始规则名。
+    @Inject(method = "getNonDefault", at = @At("RETURN"), cancellable = true, remap = false)
+    private void carpetDDSAddition$mergeNonDefault(
+            CallbackInfoReturnable<Collection<?>> cir) {
+        if ((SettingsManager) (Object) this != CarpetServer.settingsManager) return;
+        cir.setReturnValue(DdsRuleBrowseCompat.mergeNonDefault(cir.getReturnValue()));
     }
 
     @Inject(

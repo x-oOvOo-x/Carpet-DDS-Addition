@@ -11,7 +11,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.GameType;
 
-/** Keep Minecraft-version details out of the restock policy and transaction. */
+/**
+ * Keep Minecraft-version details out of the restock policy and transaction.
+ * 隔离补货事务所需的跨版本接口差异。
+ */
 public final class PlayerShulkerRestockCompat {
     private PlayerShulkerRestockCompat() {}
     public static boolean supported() {

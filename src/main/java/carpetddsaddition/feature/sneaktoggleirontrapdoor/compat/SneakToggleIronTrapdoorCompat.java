@@ -15,7 +15,10 @@ import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 
-/** Feature-local Minecraft boundary for iron trapdoor interaction. */
+/**
+ * Feature-local Minecraft boundary for iron trapdoor interaction.
+ * 处理跨版本潜行切换铁活板门操作。
+ */
 public final class SneakToggleIronTrapdoorCompat {
     private SneakToggleIronTrapdoorCompat() {}
 
