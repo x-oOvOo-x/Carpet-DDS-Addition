@@ -16,7 +16,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 //#endif
 
-/** Shared, side-safe classification of vanilla quick-container targets. */
+/**
+ * Shared, side-safe classification of vanilla quick-container targets.
+ * 识别支持快速容器访问的物品类型。
+ */
 public final class QuickContainerAccessItems {
     private QuickContainerAccessItems() {}
 

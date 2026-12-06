@@ -11,7 +11,10 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 //#endif
 
-/** Legacy custom-payload packet bridge shared by packet/network mixins. */
+/**
+ * Legacy custom-payload packet bridge shared by packet/network mixins.
+ * 向 DDS 网络 Hook 提供旧版数据包标识及内容。
+ */
 public interface ServerboundCustomPayloadPacketAccess {
     //#if MC >= 11404 && MC <= 11605
     ResourceLocation dds$getIdentifier();

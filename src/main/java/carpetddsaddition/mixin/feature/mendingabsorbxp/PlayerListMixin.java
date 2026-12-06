@@ -14,6 +14,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/**
+ * Settles Mending experience state before player removal.
+ * 玩家移除前结算经验修补状态。
+ */
 @Mixin(PlayerList.class)
 public abstract class PlayerListMixin {
     @Inject(method = "remove", at = @At("HEAD"))

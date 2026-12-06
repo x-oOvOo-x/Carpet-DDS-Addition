@@ -35,7 +35,10 @@ import net.minecraft.world.level.block.CauldronBlock;
 //#endif
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Minecraft-version adapter and interaction implementation for icePlaceWater. */
+/**
+ * Minecraft-version adapter and interaction implementation for icePlaceWater.
+ * 实现跨版本冰放水及炼药锅交互。
+ */
 @SuppressWarnings("deprecation")
 public final class IcePlaceWaterCompat {
     private IcePlaceWaterCompat() {}

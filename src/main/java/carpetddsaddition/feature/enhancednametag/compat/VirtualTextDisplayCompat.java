@@ -46,7 +46,10 @@ import java.util.UUID;
 //$$ import java.util.Map;
 //#endif
 
-/** Packet-only client TextDisplay; each player owns one reusable virtual entity ID. */
+/**
+ * Packet-only client TextDisplay; each player owns one reusable virtual entity ID.
+ * 通过网络消息维护虚拟文字显示，并复用玩家专属实体 ID。
+ */
 public final class VirtualTextDisplayCompat {
     //#if MC >= 11904
     //$$ private static final int FIRST_VIRTUAL_ENTITY_ID = 2_000_000_000;

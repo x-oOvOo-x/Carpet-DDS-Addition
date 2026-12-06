@@ -19,6 +19,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.Slot;
 //#endif
 
+/**
+ * Adapts quick container access to player and inventory operations.
+ * 适配玩家和背包场景下的快速容器访问。
+ */
 public final class QuickContainerAccessCompat {
     private QuickContainerAccessCompat() {}
 

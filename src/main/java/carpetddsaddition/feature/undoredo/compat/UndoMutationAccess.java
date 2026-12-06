@@ -6,6 +6,10 @@
  */
 package carpetddsaddition.feature.undoredo.compat;
 
+/**
+ * Exposes mutation record identifiers for undo provenance.
+ * 暴露实体或对象的撤销变更记录标识。
+ */
 public interface UndoMutationAccess {
     long dds$getUndoMutationId();
 

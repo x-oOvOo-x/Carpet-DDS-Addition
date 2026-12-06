@@ -16,6 +16,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 11601 && MC <= 260300
+//$$ // Reads and restores fall-flying ticks during camera transitions.
+//$$ // 相机状态切换时读取并恢复鞘翅飞行刻数。
 //$$ @Mixin(LivingEntity.class)
 //$$ public interface LivingEntityCameraAccessor {
 //$$     @Accessor("fallFlyTicks") int carpetDDSAddition$getFallFlyingTicks();

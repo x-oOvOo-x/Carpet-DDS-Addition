@@ -10,7 +10,10 @@ import carpetddsaddition.core.lifecycle.DdsLifecycleComponent;
 import carpetddsaddition.feature.quickcontaineraccess.compat.QuickContainerAccessCompat;
 import net.minecraft.server.MinecraftServer;
 
-/** Owns QCA process-local menu/session lifecycle state. */
+/**
+ * Owns QCA process-local menu/session lifecycle state.
+ * 维护 QCA 菜单与会话的进程内状态。
+ */
 public final class QuickContainerAccessLifecycle implements DdsLifecycleComponent {
     public static final QuickContainerAccessLifecycle INSTANCE = new QuickContainerAccessLifecycle();
     private QuickContainerAccessLifecycle() {}

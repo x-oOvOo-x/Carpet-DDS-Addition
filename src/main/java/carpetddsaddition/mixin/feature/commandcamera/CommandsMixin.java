@@ -26,6 +26,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 11601 && MC <= 260300
+//$$ // Registers camera commands through version-specific command constructors.
+//$$ // 通过跨版本命令构造入口注册相机命令。
 //$$ @Mixin(Commands.class)
 //$$ public abstract class CommandsMixin {
 //$$     @Shadow @Final private CommandDispatcher<CommandSourceStack> dispatcher;

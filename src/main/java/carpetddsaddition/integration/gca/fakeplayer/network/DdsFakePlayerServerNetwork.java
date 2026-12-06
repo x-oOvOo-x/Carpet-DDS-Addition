@@ -26,6 +26,10 @@ package carpetddsaddition.integration.gca.fakeplayer.network;
 //$$ import java.util.UUID;
 //$$ import java.util.WeakHashMap;
 //$$
+//$$ /**
+//$$  * Binds fake-player network actions to live provider sessions and connection state.
+//$$  * 将假人网络操作绑定到有效的 Provider 会话和连接状态。
+//$$  */
 //$$ public final class DdsFakePlayerServerNetwork {
 //$$     private static final boolean TRACE = Boolean.getBoolean("dds.playerinventory.trace");
 //$$     private static final org.apache.logging.log4j.Logger TRACE_LOG =
@@ -44,7 +48,10 @@ package carpetddsaddition.integration.gca.fakeplayer.network;
 //$$         DdsPacketRegistry.registerS2C(DdsFakePlayerPackets.SESSION_V3_CAPABILITY_S2C, false);
 //$$     }
 //$$
-//$$     /** Called from Provider menu constructors while ServerPlayer.openMenu has an explicit viewer scope. */
+//$$     /**
+//$$      * Called from Provider menu constructors while ServerPlayer.openMenu has an explicit viewer scope.
+//$$      * 仅在打开菜单的查看者作用域内发送 Provider 上下文。
+//$$      */
 //$$     public static void sendContextFromMenu(ServerPlayer viewer, AbstractContainerMenu menu) {
 //$$         boolean gcaEnder = TRACE && menu != null && menu.slots.stream()
 //$$                 .anyMatch(slot -> slot.container != null

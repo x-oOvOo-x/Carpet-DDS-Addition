@@ -17,6 +17,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Carries undo provenance on queued block events.
+//$$ // 在排队的方块事件中保存撤销来源。
 //$$ @Mixin(BlockEventData.class)
 //$$ public abstract class BlockEventDataMixin implements UndoOriginAccess {
 //$$     @Unique private long dds$undoOriginId;

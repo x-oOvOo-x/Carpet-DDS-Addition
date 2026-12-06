@@ -11,6 +11,10 @@ import carpetddsaddition.feature.stonecuttercutswood.compat.StonecutterCutsWoodC
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.crafting.RecipeManager;
 
+/**
+ * Coordinates dynamic wood stonecutter recipes and rule refreshes.
+ * 协调木材切石机配方生成与规则刷新。
+ */
 public final class StonecutterCutsWood {
     private StonecutterCutsWood() {}
     public static DdsRuleEvents.Observer ruleObserver(){return StonecutterCutsWoodCompat.ruleObserver();}

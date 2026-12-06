@@ -13,7 +13,10 @@ package carpetddsaddition.feature.commandcamera.compat;
 //$$ import net.minecraft.world.phys.Vec3;
 //#endif
 
-/** Handles map-mod self teleports for active DDS Camera sessions under the vanilla spectator chunk policy. */
+/**
+ * Handles map-mod self teleports for active DDS Camera sessions under the vanilla spectator chunk policy.
+ * 按原版旁观者区块规则处理地图模组的相机传送。
+ */
 public final class CommandCameraMapTeleportCompat {
     private CommandCameraMapTeleportCompat() {}
 

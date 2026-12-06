@@ -9,7 +9,10 @@ package carpetddsaddition.feature.directblockdrops.compat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 
-/** Position mapping shared by old and modern Minecraft entity APIs. */
+/**
+ * Position mapping shared by old and modern Minecraft entity APIs.
+ * 适配不同版本的实体位置读取接口。
+ */
 public final class DirectDropEntityCompat {
     private DirectDropEntityCompat() {}
 

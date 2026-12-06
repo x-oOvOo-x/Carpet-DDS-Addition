@@ -10,6 +10,10 @@ import carpetddsaddition.feature.stonecuttercutsdeepslate.compat.StonecutterCuts
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.crafting.RecipeManager;
 
+/**
+ * Coordinates deepslate stonecutter recipes and availability.
+ * 管理深板岩切石机配方及其可用性。
+ */
 public final class StonecutterCutsDeepslate {
     private StonecutterCutsDeepslate() {}
     public static boolean enabled(){return StonecutterCutsDeepslateAvailabilityCompat.enabled();}

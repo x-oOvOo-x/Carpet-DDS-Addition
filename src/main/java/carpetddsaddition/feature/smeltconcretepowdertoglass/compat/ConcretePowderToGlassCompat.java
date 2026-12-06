@@ -48,7 +48,10 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/** Synthetic furnace recipes; vanilla lookup always takes priority. */
+/**
+ * Synthetic furnace recipes; vanilla lookup always takes priority.
+ * 补充合成熔炉配方，同时优先采用原版匹配。
+ */
 public final class ConcretePowderToGlassCompat {
     private static final float EXPERIENCE = 0.1F;
     private static final int COOKING_TIME = 200;

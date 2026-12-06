@@ -18,6 +18,8 @@ import carpetddsaddition.network.ServerboundCustomPayloadPacketAccess;
 import carpetddsaddition.generated.DDSRules;
 import carpetddsaddition.network.DdsProtocol;
 import carpetddsaddition.network.DdsServerNetwork;
+import carpetddsaddition.network.XtpServerNetwork;
+import carpetddsaddition.network.XtpTransport;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -27,6 +29,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
 //#endif
 //#endif
+// Dispatches DDS serverbound payloads while leaving unrelated packets alone.
+// 分发 DDS 服务端入站消息，不影响其他数据包。
 
 @Mixin(
         //#if MC >= 12002 && MC < 12005
@@ -47,6 +51,35 @@ public abstract class ServerCustomPayloadMixin {
             at = @At("HEAD"), cancellable = true
     )
     private void dds$handleCustomPayload(ServerboundCustomPayloadPacket packet, CallbackInfo ci) {
+        // Separate authenticated proxy traffic from the client DDS C2S handshake.
+        // 代理 XTP 使用独立签名认证，不接受普通客户端协商替代授权。
+        //#if MC >= 11601
+        //#if MC >= 12002
+        //$$ if (packet.payload() instanceof XtpTransport.Payload) {
+        //$$     Object self = this;
+        //$$     if (!(self instanceof ServerGamePacketListenerImpl)) return;
+        //$$     ci.cancel();
+        //$$     XtpServerNetwork.handle((ServerGamePacketListenerImpl) self, ((XtpTransport.Payload) packet.payload()).bytes());
+        //$$     return;
+        //$$ }
+        //#elseif MC >= 11701
+        //$$ if (XtpTransport.CHANNEL.equals(packet.getIdentifier())) {
+        //$$     ci.cancel();
+        //$$     XtpTransport.Payload xtp = new XtpTransport.Payload(packet.getData());
+        //$$     XtpServerNetwork.handle((ServerGamePacketListenerImpl) (Object) this, xtp.bytes());
+        //$$     return;
+        //$$ }
+        //#else
+        //$$ if (XtpTransport.CHANNEL.equals(((ServerboundCustomPayloadPacketAccess) (Object) packet).dds$getIdentifier())) {
+        //$$     ci.cancel();
+        //$$     XtpTransport.Payload xtp = new XtpTransport.Payload(
+        //$$             ((ServerboundCustomPayloadPacketAccess) (Object) packet).dds$getData());
+        //$$     XtpServerNetwork.handle((ServerGamePacketListenerImpl) (Object) this, xtp.bytes());
+        //$$     return;
+        //$$ }
+        //#endif
+        //#endif
+
         //#if MC >= 12002
         //$$ if (!(packet.payload() instanceof DdsProtocol.Payload)) return;
         //$$ DdsProtocol.Payload payload = (DdsProtocol.Payload) packet.payload();

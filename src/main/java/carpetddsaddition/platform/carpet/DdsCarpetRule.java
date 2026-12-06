@@ -16,7 +16,10 @@
 //$$ import java.util.Collections;
 //$$ import java.util.List;
 //$$
-//$$ /** Public-API Carpet view of one DDS-owned modern rule. */
+//$$ /**
+//$$  * Public-API Carpet view of one DDS-owned modern rule.
+//$$  * 将 DDS 自有规则适配为 Carpet 公共规则接口。
+//$$  */
 //$$ final class DdsCarpetRule<T> implements CarpetRule<T> {
 //$$     private final DdsSettingsManager manager;
 //$$     private final DdsRule<T> rule;
@@ -36,6 +39,11 @@
 //$$     @Override public Class<T> type() { return rule.type(); }
 //$$     @Override public T defaultValue() { return rule.defaultValue(); }
 //$$     @Override public boolean strict() { return rule.strict(); }
+//$$
+//$$     @Override
+//$$     public String toString() {
+//$$         return rule.name() + ": " + rule.serialize(rule.value());
+//$$     }
 //$$
 //$$     @Override
 //$$     public void set(CommandSourceStack source, String value) throws InvalidRuleValueException {

@@ -47,6 +47,22 @@ Candles keep their normal upright form, stacking, lighting, extinguishing, and o
 
 ---
 
+## Sniffer Egg Hatching Restriction (snifferEggHatchingRestriction)
+
+When enabled, sniffer eggs only hatch when the block directly below is in `#carpetddsaddition:sniffer_egg_hatchable`. The tag contains `minecraft:moss_block` and `minecraft:pale_moss_block` by default; datapacks can add or replace allowed blocks.
+
+Eggs on other blocks remain placeable and retain their current crack stage without progressing. When the base becomes valid again, hatching resumes automatically after a short scheduled recheck (approximately 5–7 seconds at 20 TPS). This freezes **hatch stages**, not the exact remaining time until the next stage. The vanilla moss speed bonus is unchanged: ordinary moss takes about 10 minutes, pale moss about 20 minutes. Disabling the rule restores vanilla behavior.
+
+The block tag is under `data/carpetddsaddition/tags/blocks/` in 1.20.x and `data/carpetddsaddition/tags/block/` in 1.21+; reload datapacks with `/reload`. The feature runs on the server without a DDS client mod.
+
+- Type: `boolean`
+- Default: `false`
+- Suggested options: `true`, `false`
+- Supported versions: `1.20.1+`
+- Categories: `feature`, `survival`
+
+---
+
 ## No Normal Campfire Damage (noCampfireDamage)
 
 Prevents lit normal campfires from damaging living entities.
@@ -114,8 +130,9 @@ Available groups:
 - `axolotl`: axolotls
 - `bat`: bats
 - `dolphin`: dolphins
+- `nautilus`: regular nautiluses (Minecraft 1.21.11+; excludes zombie nautiluses)
 
-`none` disables no groups and therefore keeps vanilla passive spawning. `all` blocks every group listed above. Multiple groups can be combined with commas.
+`none` disables no groups and therefore keeps vanilla passive spawning. `all` blocks every group listed above where applicable to the Minecraft version. Multiple groups can be combined with commas.
 
 Selecting `land` also blocks the initial creature spawning pass in newly generated chunks.
 
@@ -143,11 +160,11 @@ Blocks land passive mobs and fish while leaving the other controlled groups unch
 /carpet naturalPassiveSpawning squid,dolphin
 ```
 
-Blocks squid and dolphins while leaving the other controlled groups unchanged.
+Blocks squid and dolphins while leaving other controlled groups, including nautiluses in 1.21.11+, unchanged.
 
 - Type: `String`
 - Default: `none`
-- Suggested options: `none`, `all`, `land`, `fish`, `squid`, `axolotl`, `bat`, `dolphin`
+- Suggested options: `none`, `all`, `land`, `fish`, `squid`, `axolotl`, `bat`, `dolphin`, `nautilus`
 - Categories: `optimization`, `survival`
 
 ---
@@ -617,12 +634,14 @@ Adds negotiated server-side Session, Context and authoritative state metadata to
 
 This rule does **not** grant access to another player's inventory or Ender Chest, does not replace Provider permission checks, and does not make DDS Tweak mandatory. For compatible DT clients, GCA sneak-right-click is treated strictly as an Ender request: when GCA does not authorize that Ender access, DDS consumes the interaction instead of allowing GCA to fall through to its 9x3 controller menu. Ordinary non-sneak inventory access is unchanged. When disabled, Provider menus and the basic DT Provider UI continue to work without this extension metadata.
 
+On 1.19.4–26.3, the extension provides session metadata, authoritative fake-player state, strict canonical Ender reopening and parent-return structural operations when the Provider has already authorized the exact target and slots and the client has negotiated structural capabilities. The Provider's native permissions remain authoritative; no new access is granted by this rule. Independently of Extension, QCA can capture authorized Org/GCA inventory roots for nested shulker navigation; Provider menu validity and offline Org restrictions are retained.
+
 The extension binds authority to the current viewer connection, exact Menu object, container id, target UUID/live instance and canonical container size. Strict-capability clients additionally receive a session generation, state revision and explicit clear events so stale packets cannot revive an old menu session.
 
 - Type: `boolean`
 - Default: `false`
 - Suggested options: `true`, `false`
-- Supported versions: `1.21.11–26.3`
+- Supported versions: `1.19.4–26.3`
 - Categories: `feature`, `survival`
 
 ---
@@ -656,7 +675,7 @@ Scaffolding cascades may retain bounded attribution across game ticks when an ac
 
 ## Safe Spectator Camera (commandCamera)
 
-Allows eligible Survival-mode players to temporarily enter a protected spectator Camera mode.
+Allows eligible Survival or Creative players to temporarily enter a protected spectator Camera mode. Survival entry retains the existing safety checks.
 
 ### Basic Commands
 
@@ -668,7 +687,7 @@ Enters Camera mode.
 
 When already in Camera mode, executing `/c` again exits Camera mode.
 
-When leaving Camera mode, the player is first returned to the position saved when Camera mode was entered, and is then restored to Survival mode.
+Using /c to exit returns to the saved position and original mode (Survival or Creative). A normal Creative Camera may also end **in place**, without returning to its origin, when a player with existing permission selects a non-Spectator mode using F3+F4 or its equivalent mode command. Selecting Spectator or cancelling does not exit.
 
 ```text
 /c back
@@ -714,17 +733,17 @@ The player's state is checked before Camera mode can be entered.
 By default the player must:
 
 - Be alive;
-- Be in Survival mode;
-- Be on the ground;
-- Not be in a suffocating or air-depleted state;
-- Not be on fire;
+- Be in Survival or Creative mode;
+- Be on the ground when in Survival;
+- Have normal air when in Survival;
+- Not be on fire when in Survival;
 - Not be riding a vehicle or mount.
 
-Enabling `noCameraSurvivalRestrictions` removes only the ground, full-air and not-on-fire requirements. The player must still be alive, in Survival mode, and not mounted.
+Enabling `noCameraSurvivalRestrictions` removes only the Survival-specific ground, full-air and not-on-fire requirements. The player must still be alive, in Survival or Creative, and not mounted. Creative players already bypass these three environmental requirements.
 
 ### State Protection
 
-Entering Camera immediately writes an immutable world-owned Session v2 snapshot containing the original game mode, dimension, position, view, motion, fall distance, Elytra flight state and flight ticks, air supply (including negative drowning counters), remaining fire ticks, and powder-snow frozen ticks. Legacy v1 sessions remain readable.
+Entering Camera immediately writes an immutable world-owned Session v3 snapshot containing the original game mode, dimension, position, view, motion, fall distance, Elytra flight state and flight ticks, air supply (including negative drowning counters), remaining fire ticks, powder-snow frozen ticks, and the Creative flying flag, and the local/restricted-cross-server origin marker. Legacy v1/v2 sessions remain readable. Restricted sessions require a separate authorized exit, which is not yet exposed.
 
 Potion/status effects, health, hunger, experience, inventory, pose, item-use progress, and vehicle state are not snapshotted or rolled back. Status effects continue ticking normally while Camera is active.
 
@@ -787,7 +806,10 @@ Supported explosion types:
 - `end_crystal`: End Crystal explosions;
 - `ghast`: Ghast fireball explosions;
 - `wither`: Wither-related explosions;
-- `wither_skull`: Wither Skull explosions.
+- `wither_skull`: Wither Skull explosions;
+- `bed`: beds exploding in dimensions where beds cannot be used for sleep;
+- `respawn_anchor`: respawn anchors exploding in dimensions where they cannot set spawn;
+- `sulfur_cube`: Sulfur Cubes exploding with absorbed TNT (26.2+ only).
 
 The rule can be set to:
 
@@ -801,7 +823,7 @@ All explosions retain vanilla block-destruction behavior.
 all
 ```
 
-Prevents all explosion types supported by this rule from destroying blocks.
+Prevents the listed explosion types supported by the current Minecraft version from destroying blocks. `sulfur_cube` has no effect before 26.2.
 
 Multiple types can also be combined using commas, for example:
 
@@ -817,11 +839,28 @@ tnt,tnt_minecart,end_crystal
 
 Only TNT, TNT Minecart, and End Crystal explosions are prevented from destroying blocks.
 
+Beds and respawn anchors still consume their source block, but their explosions do not destroy surrounding blocks; damage, knockback, sounds, and particles remain vanilla. When `noRespawnBlockExplosion` is also enabled, it takes precedence and prevents the explosion itself.
+
 Explosion sources not listed by this rule retain their vanilla behavior.
 
 - Type: `String`
 - Default: `none`
-- Suggested options: `none`, `all`, `creeper`, `tnt`, `tnt_minecart`, `end_crystal`, `ghast`, `wither`, `wither_skull`
+- Suggested options: `none`, `all`, `creeper`, `tnt`, `tnt_minecart`, `end_crystal`, `ghast`, `wither`, `wither_skull`, `bed`, `respawn_anchor`, `sulfur_cube`
+- Categories: `feature`, `survival`
+
+---
+
+## Explosion-Protected Decorations (explosionProtectDecorations)
+
+Prevents direct explosion damage from destroying item frames, glow item frames, paintings, armor stands, and cushions (Minecraft 26.3+).
+
+Explosion damage is ignored on supported versions. In Minecraft 1.21.2+, attached decorations skip the complete direct explosion interaction through `BlockAttachedEntity.ignoreExplosion`, while armor stands use their own `ArmorStand.ignoreExplosion` override. Both skip explosion callbacks and knockback. Other damage sources (player attacks, projectiles, fire) remain vanilla.
+
+Support and attachment checks are unchanged: item frames, paintings and cushions may still detach if their supporting blocks are destroyed or removed. Boats, rafts, minecarts, leash knots, mobs, drops and other functional entities remain unprotected.
+
+- Type: `boolean`
+- Default: `false`
+- Suggested options: `true`, `false`
 - Categories: `feature`, `survival`
 
 ---
@@ -912,7 +951,7 @@ For example, oak supports:
 
 Wood, stripped logs and stripped wood use the same direct-processing outputs as their corresponding log family.
 
-Equivalent recipes are generated for other supported vanilla wood families when the corresponding vanilla items exist.
+Equivalent recipes are generated for other supported vanilla wood families when the corresponding vanilla items exist. The poplar wood family is supported starting in Minecraft 26.3; older versions do not generate poplar recipes.
 
 - Type: `boolean`
 - Default: `false`
@@ -1039,3 +1078,70 @@ The Ender Chest need not be open, and QCA need not be enabled. This feature does
 Only items with a **maximum stack size greater than 1** can be restocked; non-stackable tools are not replaced.
 
 `always` works without DT and refills on depletion. `client` requires a compatible DT client, connection-scoped opt-in, item filters and threshold support for that Minecraft version. The former `shulkerRestock` setting was renamed `autoRestock`; rename legacy `carpet.conf` entries before migration if necessary.
+
+---
+
+## Better Totem of Undying (betterTotemOfUndying)
+
+When enabled, a vanilla Totem of Undying can also activate from head equipment, loose inventory, bundles, shulker boxes and their bundles, and the player's Ender Chest and its nested supported storage. Vanilla hand priority and bypass-damage rules are preserved. Stored totems are consumed exactly once on activation.
+
+- Type: `boolean`
+- Default: `false`
+- Supported versions: `1.14.4–26.3`
+- Categories: `feature`, `survival`
+
+---
+
+## Independent Fake-Player Chunk Distance (fakePlayerChunkDistanceControl)
+
+Allows a Carpet fake player's loading and simulation distances to be configured independently and retained by UUID. The effective value is capped by the current server setting; `server` inherits that setting dynamically. The rule defaults to `false`. Real players' settings must remain unaffected.
+
+- Type: `boolean`
+- Default: `false`
+- Supported versions: `1.21.11–26.3`
+- Categories: `feature`, `optimization`
+- Native server Loading/Simulation hooks: MC 1.21.11, 26.1.2, 26.2 and 26.3 passed user native runtime acceptance. Earlier adapters are deferred and disabled for this release.
+
+On a recoverable runtime fault, CDA disables independent control for the current server instance and attempts one Vanilla rollback, preserving saved profiles. Inspect `/player <fake> distance capabilities` and server logs; `ATTEMPTED` is not proof that all native shared tickets have converged. An optional DT protocol and initial editor have been implemented in the feature branches; 26.2/26.3 paired runtime testing passed; 26.1.2 editor regression also passed; 1.21.11 paired editor regression also passed. The editor is available only when the server advertises verified native control and DT negotiates the feature.
+
+---
+
+## Hat (hat)
+
+Enables three ways to equip exactly one eligible item in the player's head slot: the `/hat` command, direct insertion into the player's own survival inventory head slot, and ordinary main-hand right-click in air. No DDS client mod is required for the command or right-click behavior.
+
+- **Command and right-click:** Survival and Adventure consume one held item; Creative copies one without consuming the held stack. Return the entire previous head-slot stack to inventory and drop only the uninserted remainder.
+- **Direct insertion:** preserve vanilla slot capacity, cursor handling, swapping and removal. Do not add shift-click auto-equip or access to other players' equipment. Dragging into the remote Creative inventory with an unmodified client is limited by client-side validation.
+- **Right-click:** only after vanilla returns PASS, with an empty offhand and any non-food item. Vanilla successful uses retain priority; food remains excluded even when it cannot currently be eaten. QCA-supported types never fall back to hat equipment while QCA is enabled, even if opening fails. Server-side target checks reject block/entity hits; debounce reduces repeated requests, but vanilla packets do not encode exact client crosshair or physical key release.
+- **Restrictions:** reject non-empty shulker boxes, empty source stacks and spectators. Binding Curse on the current head item blocks replacement outside Creative.
+
+Turning the rule off disables all three extra equipment entry points without removing existing equipment or interfering with vanilla use and QCA.
+
+- Type: `boolean`
+- Default: `false`
+- Suggested options: `true`, `false`
+- Categories: `feature`, `survival`
+
+---
+
+## Beacon Chunk Range (beaconChunkRange)
+
+Changes an active beacon's effect area from the vanilla distance-based box to a chunk-aligned horizontal area centered on the chunk containing the beacon.
+
+The base horizontal area grows with beacon level and extends 8 additional blocks beyond every side:
+
+| Beacon level | Base chunk area | Final horizontal area |
+| --- | --- | --- |
+| 1 | `1×1` chunks | `32×32` blocks |
+| 2 | `3×3` chunks | `64×64` blocks |
+| 3 | `5×5` chunks | `96×96` blocks |
+| 4 | `7×7` chunks | `128×128` blocks |
+
+The effect area covers the full world height. Its horizontal bounds depend on the beacon's chunk, not its position within that chunk.
+
+Beacon pyramid validation, activation, selected effects, effect strength, effect duration, and all other vanilla beacon behavior remain unchanged.
+
+- Type: `boolean`
+- Default: `false`
+- Suggested options: `true`, `false`
+- Categories: `feature`, `survival`

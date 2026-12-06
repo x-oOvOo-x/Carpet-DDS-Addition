@@ -13,6 +13,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/**
+ * Runs eligible pet regeneration after animal AI ticks.
+ * 动物 AI 刻结束后处理符合条件的宠物回血。
+ */
 @Mixin(Animal.class)
 public abstract class AnimalMixin {
     @Inject(method = "aiStep", at = @At("TAIL"))

@@ -24,7 +24,10 @@ import net.minecraft.world.ContainerHelper;
 //#endif
 //#endif
 
-/** Quick-storage mechanics and item-backed shulker persistence. */
+/**
+ * Quick-storage mechanics and item-backed shulker persistence.
+ * 处理物品容器存储及随身潜影盒数据持久化。
+ */
 final class QuickContainerAccessStorage {
     private QuickContainerAccessStorage() {}
 

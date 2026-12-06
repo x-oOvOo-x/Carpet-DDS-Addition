@@ -25,6 +25,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Drops causal ownership when scheduled-tick containers unload.
+//$$ // 计划刻容器卸载时清理直接掉落来源。
 //$$ @Mixin(LevelTicks.class)
 //$$ public abstract class DirectDropLevelTicksUnloadMixin<T> {
 //$$     @Shadow @Final private Long2ObjectMap<LevelChunkTicks<T>> allContainers;

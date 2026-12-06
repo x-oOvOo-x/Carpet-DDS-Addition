@@ -8,6 +8,7 @@ package carpetddsaddition.feature.undoredo.network;
 
 /**
  * Stable DDS Protocol v1 packet ids owned by undoRedo.
+ * 定义撤销重做请求的网络消息标识。
  */
 public final class UndoRedoPackets {
 

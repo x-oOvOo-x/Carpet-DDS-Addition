@@ -2,6 +2,11 @@ name: Build Carpet DDS Addition
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_downloads:
+        description: 'Publish verified main build to internal DDS download site'
+        type: boolean
+        default: false
   push:
     branches: [ main ]
     paths:
@@ -38,7 +43,7 @@ on:
 
 concurrency:
   group: build-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-self-hosted:
@@ -53,7 +58,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           path: source-build
-          clean: false
+          clean: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_downloads == true }}
 
       - name: Configure persistent short Gradle home
         shell: powershell
@@ -154,6 +159,43 @@ jobs:
           CI_TAG: ci-pr-${{ github.event.pull_request.number }}
         run: ./scripts/publish-ci-pr-release.ps1
 
+      - name: Publish temporary CI main release (no Artifact quota)
+        if: ${{ github.repository == 'x-oOvOo-x/Carpet-DDS-Addition-Dev' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          BUILD_SHA: ${{ github.sha }}
+          CI_TAG: ci-main
+        run: ./scripts/publish-ci-pr-release.ps1
+
+      - name: Verify internal download package without R2
+        if: ${{ github.repository == 'x-oOvOo-x/Carpet-DDS-Addition-Dev' }}
+        shell: powershell
+        run: |
+          py -3 scripts/publish_dev_downloads.py --verify-only
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install internal download publishing dependencies
+        if: ${{ github.repository == 'x-oOvOo-x/Carpet-DDS-Addition-Dev' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish_downloads == true }}
+        shell: powershell
+        run: |
+          py -3 -m venv build/r2-publish-venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & build/r2-publish-venv/Scripts/python.exe -m pip install --disable-pip-version-check -r scripts/requirements-dev-downloads.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publish internal download package to R2
+        if: ${{ github.repository == 'x-oOvOo-x/Carpet-DDS-Addition-Dev' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish_downloads == true }}
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DDS_DOWNLOADS_PUBLISH: ${{ inputs.publish_downloads }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: '& build/r2-publish-venv/Scripts/python.exe scripts/publish_dev_downloads.py'
+
       - name: Stop Gradle daemons
         if: always()
         continue-on-error: true
@@ -198,3 +240,23 @@ jobs:
       - name: Audit final runtime JARs and retired client boundaries
         shell: bash
         run: python3 scripts/audit_release_artifacts.py --directory build/releases
+
+      - name: Verify internal download package without R2
+        if: ${{ github.repository == 'x-oOvOo-x/Carpet-DDS-Addition-Dev' }}
+        run: python3 scripts/publish_dev_downloads.py --verify-only
+
+      - name: Install internal download publishing dependencies
+        if: ${{ github.repository == 'x-oOvOo-x/Carpet-DDS-Addition-Dev' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish_downloads == true }}
+        run: |
+          python3 -m venv build/r2-publish-venv
+          build/r2-publish-venv/bin/python -m pip install --disable-pip-version-check -r scripts/requirements-dev-downloads.txt
+
+      - name: Publish internal download package to R2
+        if: ${{ github.repository == 'x-oOvOo-x/Carpet-DDS-Addition-Dev' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish_downloads == true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DDS_DOWNLOADS_PUBLISH: ${{ inputs.publish_downloads }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: build/r2-publish-venv/bin/python scripts/publish_dev_downloads.py

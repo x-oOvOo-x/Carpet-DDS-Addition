@@ -6,7 +6,10 @@
  */
 package carpetddsaddition.feature.quickcontaineraccess.network;
 
-/** Stable DDS Protocol v1 packet ids owned by quickContainerAccess. */
+/**
+ * Stable DDS Protocol v1 packet ids owned by quickContainerAccess.
+ * 定义 QCA 的 v1 协议消息标识。
+ */
 public final class QuickContainerAccessPackets {
     public static final String OPEN_SLOT_C2S = "qca_open_slot_c2s";
     public static final String OPEN_INVENTORY_SLOT_C2S = "qca_open_inventory_slot_c2s";

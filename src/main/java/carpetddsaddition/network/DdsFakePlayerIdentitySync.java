@@ -11,7 +11,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 //#endif
 
-/** Optional protocol capability: all online Carpet fakes, independent of inventory rules. */
+/**
+ * Optional protocol capability: all online Carpet fakes, independent of inventory rules.
+ * 独立于背包规则同步在线 Carpet 假人身份。
+ */
 public final class DdsFakePlayerIdentitySync {
     public static final String SNAPSHOT_S2C = "fake_player_identity_s2c";
     private DdsFakePlayerIdentitySync() {}

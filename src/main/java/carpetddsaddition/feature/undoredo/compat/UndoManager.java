@@ -10,6 +10,10 @@ package carpetddsaddition.feature.undoredo.compat;
 //$$ import net.minecraft.server.level.ServerPlayer;
 //#endif
 
+/**
+ * Provides the entry point for clearing Undo/Redo runtime state.
+ * 统一提供撤销重做运行时状态清理入口。
+ */
 public final class UndoManager {
     private UndoManager() {}
 

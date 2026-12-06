@@ -29,6 +29,10 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ /**
+//$$  * Tracks crafter block-entity changes and their causal undo origin.
+//$$  * 追踪合成器方块实体变化及其撤销来源。
+//$$  */
 //$$ @Mixin(CrafterBlockEntity.class)
 //$$ public abstract class CrafterBlockEntityMixin implements UndoOriginAccess {
 //$$     @Unique private long dds$undoOriginId;

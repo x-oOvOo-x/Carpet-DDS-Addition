@@ -32,6 +32,10 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ /**
+//$$  * Carries undo provenance through delayed vibration handling.
+//$$  * 在延迟振动处理中传递撤销来源。
+//$$  */
 //$$ @Mixin(VibrationSystem.Listener.class)
 //$$ public abstract class VibrationSystemListenerMixin {
 //$$     @Shadow @Final private VibrationSystem system;

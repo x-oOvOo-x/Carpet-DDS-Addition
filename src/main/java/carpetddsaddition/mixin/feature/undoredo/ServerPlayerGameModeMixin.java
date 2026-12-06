@@ -28,6 +28,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Marks player block-breaking boundaries for undo recording.
+//$$ // 标记玩家破坏方块的撤销记录边界。
 //$$ @Mixin(ServerPlayerGameMode.class)
 //$$ public abstract class ServerPlayerGameModeMixin {
 //$$     @Shadow @Final protected ServerPlayer player;

@@ -14,7 +14,10 @@ import carpetddsaddition.feature.undoredo.UndoRedo;
 //$$ import net.minecraft.server.level.ServerPlayer;
 //#endif
 
-/** Owns the lifecycle of player-originated Undo/Redo recording scopes. */
+/**
+ * Owns the lifecycle of player-originated Undo/Redo recording scopes.
+ * 跟踪可撤销变更的操作边界。
+ */
 public final class UndoActionRecorder {
     private UndoActionRecorder() {}
 
@@ -31,6 +34,7 @@ public final class UndoActionRecorder {
     //$$         }
     //$$         discardDanglingActiveRecord(history);
     //$$     }
+    //$$     UndoSourceDiagnostics.arm(player.blockPosition().getX(), player.blockPosition().getY(), player.blockPosition().getZ());
     //$$     beginRecord(history, new UndoRecord(UndoRuntimeState.nextRecordId(), player.getUUID(), cause));
     //$$ }
     //$$ public static void endPlayerAction(ServerPlayer player) {
@@ -133,3 +137,4 @@ public final class UndoActionRecorder {
         //#endif
     }
 }
+

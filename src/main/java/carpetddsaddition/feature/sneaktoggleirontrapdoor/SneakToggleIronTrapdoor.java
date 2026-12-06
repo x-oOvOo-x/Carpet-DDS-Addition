@@ -8,6 +8,10 @@ package carpetddsaddition.feature.sneaktoggleirontrapdoor;
 
 import carpetddsaddition.generated.DDSRules;
 
+/**
+ * Exposes the sneak-to-toggle iron trapdoor rule.
+ * 提供潜行切换铁活板门规则状态。
+ */
 public final class SneakToggleIronTrapdoor {
     private SneakToggleIronTrapdoor() {}
     public static boolean enabled() { return DDSRules.sneakToggleIronTrapdoor(); }

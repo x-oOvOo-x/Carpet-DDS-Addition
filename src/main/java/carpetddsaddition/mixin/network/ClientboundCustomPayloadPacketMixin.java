@@ -9,6 +9,7 @@ package carpetddsaddition.mixin.network;
 import org.spongepowered.asm.mixin.Mixin;
 //#if MC >= 12002
 //$$ import carpetddsaddition.network.DdsProtocol;
+//$$ import carpetddsaddition.network.XtpTransport;
 //$$ import net.minecraft.network.FriendlyByteBuf;
 //$$ import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 //$$ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -35,6 +36,8 @@ import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
 //$$ import java.util.Collections;
 //$$ import java.util.List;
 //#endif
+// Registers DDS clientbound decoders without replacing other codecs.
+// 注册 DDS 客户端入站解码器，不替换其他协议。
 
 @Mixin(ClientboundCustomPayloadPacket.class)
 public abstract class ClientboundCustomPayloadPacketMixin {
@@ -46,6 +49,7 @@ public abstract class ClientboundCustomPayloadPacketMixin {
     //$$ private static void dds$registerClientboundReader(CallbackInfo ci) {
     //$$     Map<ResourceLocation, FriendlyByteBuf.Reader<? extends CustomPacketPayload>> copy = new LinkedHashMap<>(KNOWN_TYPES);
     //$$     copy.put(DdsProtocol.CHANNEL, DdsProtocol.Payload::new);
+    //$$     copy.put(XtpTransport.CHANNEL, XtpTransport.Payload::new);
     //$$     KNOWN_TYPES = Collections.unmodifiableMap(copy);
     //$$ }
     //#endif
@@ -60,6 +64,7 @@ public abstract class ClientboundCustomPayloadPacketMixin {
     //$$ private static List<?> dds$registerClientboundCodec(List<CustomPacketPayload.TypeAndCodec<?, ?>> codecs) {
     //$$     List<CustomPacketPayload.TypeAndCodec<?, ?>> copy = new ArrayList<>(codecs);
     //$$     copy.add(new CustomPacketPayload.TypeAndCodec<>(DdsProtocol.Payload.TYPE, DdsProtocol.Payload.CODEC));
+    //$$     copy.add(new CustomPacketPayload.TypeAndCodec<>(XtpTransport.Payload.TYPE, XtpTransport.Payload.CODEC));
     //$$     return Collections.unmodifiableList(copy);
     //$$ }
     //#endif

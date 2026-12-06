@@ -18,7 +18,10 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 //#endif
 
-/** QCA back navigation follows only an actual captured parent/root; direct remote Ender opens have none. */
+/**
+ * QCA back navigation follows only an actual captured parent/root; direct remote Ender opens have none.
+ * 仅在存在有效上级菜单记录时允许返回。
+ */
 final class QuickContainerAccessNavigation {
     private QuickContainerAccessNavigation() {}
 

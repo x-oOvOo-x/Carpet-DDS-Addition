@@ -8,6 +8,10 @@ package carpetddsaddition.feature.renewablecalcite;
 
 import carpetddsaddition.generated.DDSRules;
 
+/**
+ * Exposes the renewable calcite rule state.
+ * 提供可再生方解石规则状态。
+ */
 public final class RenewableCalcite {
     private RenewableCalcite() {}
     public static boolean enabled() { return DDSRules.renewableCalcite(); }

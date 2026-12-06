@@ -8,6 +8,10 @@ package carpetddsaddition.feature.novillagerwitchconversion;
 
 import carpetddsaddition.generated.DDSRules;
 
+/**
+ * Exposes the villager lightning-conversion protection rule.
+ * 提供村民防雷击变女巫的规则状态。
+ */
 public final class NoVillagerWitchConversion {
     private NoVillagerWitchConversion() {}
     public static boolean enabled() { return DDSRules.noVillagerWitchConversion(); }

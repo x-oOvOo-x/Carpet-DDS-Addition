@@ -15,7 +15,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Repairs a damaged Mending offhand item from a Survival player's stored XP. */
+/**
+ * Repairs a damaged Mending offhand item from a Survival player's stored XP.
+ * 消耗生存玩家已有经验修复副手经验修补物品。
+ */
 public final class MendingAbsorbXp {
     private static final int REPAIR_INTERVAL_TICKS = 10, DURABILITY_PER_XP = 2, FEEDBACK_INTERVAL_TICKS = 50;
     private static final Map<UUID, PendingRepair> PENDING = new HashMap<>();

@@ -27,7 +27,10 @@ import net.minecraft.server.MinecraftServer;
 //$$ import java.util.UUID;
 //#endif
 
-/** Tracks at most one client-only block label per player; visibility remains active when editing is disabled. */
+/**
+ * Tracks at most one client-only block label per player; visibility remains active when editing is disabled.
+ * 按玩家更新虚拟方块标签，显示不依赖编辑模式。
+ */
 public final class BlockAnnotationTracker {
     //#if MC >= 11904
     //$$ private static MinecraftServer boundServer;

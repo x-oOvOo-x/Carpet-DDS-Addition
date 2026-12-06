@@ -8,7 +8,10 @@ package carpetddsaddition.feature.playershulkerrestock;
 import carpetddsaddition.core.lifecycle.DdsLifecycleComponent;
 import net.minecraft.server.MinecraftServer;
 
-/** Never carry opted-in preferences across server/world instances. */
+/**
+ * Never carry opted-in preferences across server/world instances.
+ * 服务端或世界切换时清理补货偏好。
+ */
 public final class PlayerShulkerRestockLifecycle implements DdsLifecycleComponent {
     public static final PlayerShulkerRestockLifecycle INSTANCE = new PlayerShulkerRestockLifecycle();
     private PlayerShulkerRestockLifecycle() {}

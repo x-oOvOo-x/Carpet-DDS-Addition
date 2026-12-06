@@ -17,6 +17,8 @@ package carpetddsaddition.mixin.integration.carpet.gca;
 //$$ import org.spongepowered.asm.mixin.Shadow;
 //$$
 //$$ @Pseudo
+//$$ // Exposes GCA container ownership and canonical slots to DDS.
+//$$ // 向 DDS 暴露 GCA 容器所有者及标准槽位。
 //$$ @Mixin(targets = "dev.dubhe.gugle.carpet.tools.player.PlayerContainer", remap = false)
 //$$ public abstract class GcaPlayerContainerContextMixin implements DdsInventoryOwnerView, DdsDirectSlotAccess, DdsCanonicalSlotMapping {
 //$$     @Shadow protected ServerPlayer player;

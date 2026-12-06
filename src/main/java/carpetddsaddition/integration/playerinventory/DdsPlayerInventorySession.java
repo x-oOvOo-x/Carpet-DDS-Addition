@@ -13,7 +13,10 @@ package carpetddsaddition.integration.playerinventory;
 //$$ import net.minecraft.world.inventory.AbstractContainerMenu;
 //$$ import java.util.UUID;
 //$$
-//$$ /** Immutable provider-neutral identity for one already-authorized remote player menu. */
+//$$ /**
+//$$  * Immutable provider-neutral identity for one already-authorized remote player menu.
+//$$  * 保存单个已授权远程菜单的身份及连接代次。
+//$$  */
 //$$ public final class DdsPlayerInventorySession {
 //$$     public enum TargetType {
 //$$         LIVE_FAKE("fake"), LIVE_PLAYER("live_player"), OFFLINE_PLAYER("offline_player");

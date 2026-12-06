@@ -8,7 +8,10 @@ package carpetddsaddition.feature.playershulkerrestock;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
 
-/** Shared one-source quantity transfer, used by both loose and box-backed storage. */
+/**
+ * Shared one-source quantity transfer, used by both loose and box-backed storage.
+ * 仅在校验通过后执行单一来源的补货转移。
+ */
 public final class AutoRestockTransfer {
     private AutoRestockTransfer() {}
 

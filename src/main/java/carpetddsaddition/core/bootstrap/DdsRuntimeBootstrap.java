@@ -15,6 +15,9 @@ import carpetddsaddition.feature.commandcamera.CommandCameraLifecycle;
 import carpetddsaddition.feature.directblockdrops.DirectBlockDrops;
 import carpetddsaddition.feature.directblockdrops.DirectBlockDropsLifecycle;
 import carpetddsaddition.feature.enhancednametag.EnhancedNameTagLifecycle;
+import carpetddsaddition.feature.fakeplayerdistance.FakePlayerDistanceLifecycle;
+import carpetddsaddition.feature.fakeplayerdistance.network.FakePlayerDistanceServerNetwork;
+import carpetddsaddition.feature.fakeplayerdistance.compat.FakePlayerDistanceCompat;
 import carpetddsaddition.feature.mendingabsorbxp.MendingAbsorbXpLifecycle;
 import carpetddsaddition.feature.playershulkerrestock.PlayerShulkerRestock;
 import carpetddsaddition.feature.playershulkerrestock.PlayerShulkerRestockLifecycle;
@@ -29,8 +32,12 @@ import carpetddsaddition.generated.DDSRules;
 import carpetddsaddition.integration.playerinventory.DdsPlayerInventorySessionLifecycle;
 import carpetddsaddition.network.DdsNetworkLifecycle;
 import carpetddsaddition.network.DdsServerNetwork;
+import carpetddsaddition.network.CarpetRuleMetadataSyncLifecycle;
 
-/** Composition root for DDS runtime lifecycle components and rule-change observers. */
+/**
+ * Composition root for DDS runtime lifecycle components and rule-change observers.
+ * 统一组装运行时生命周期与规则变更监听。
+ */
 public final class DdsRuntimeBootstrap {
     private static boolean initialized;
     private DdsRuntimeBootstrap() {}
@@ -38,8 +45,10 @@ public final class DdsRuntimeBootstrap {
     public static synchronized void initialize() {
         if (initialized) return;
         DdsLifecycle.configure(
-                DdsRuleEventsLifecycle.INSTANCE,DdsNetworkLifecycle.INSTANCE,DirectBlockDropsLifecycle.INSTANCE,
+                DdsRuleEventsLifecycle.INSTANCE,DdsNetworkLifecycle.INSTANCE,
+                CarpetRuleMetadataSyncLifecycle.INSTANCE,DirectBlockDropsLifecycle.INSTANCE,
                 MendingAbsorbXpLifecycle.INSTANCE,QuickContainerAccessLifecycle.INSTANCE,CommandCameraLifecycle.INSTANCE,
+                FakePlayerDistanceLifecycle.INSTANCE,
                 EnhancedNameTagLifecycle.INSTANCE,
                 StonecutterCutsDeepslateLifecycle.INSTANCE,
                 StonecutterCutsWoodLifecycle.INSTANCE,
@@ -56,8 +65,14 @@ public final class DdsRuntimeBootstrap {
         DDSRules.DDS_NETWORK_PROTOCOL.onChanged(change -> {
             DdsServerNetwork.syncProtocolRuleState(change.server());
             PlayerShulkerRestockNetwork.reset();
+            FakePlayerDistanceServerNetwork.reset();
         });
         DDSRules.DIRECT_BLOCK_DROPS.onChanged(change -> DirectBlockDrops.onRuleChanged());
+        DDSRules.FAKE_PLAYER_CHUNK_DISTANCE_CONTROL.onChanged(change -> {
+            FakePlayerDistanceServerNetwork.reset();
+            FakePlayerDistanceCompat.refreshAll(change.server());
+            DdsServerNetwork.refreshCapabilities(change.server());
+        });
         DDSRules.QUICK_CONTAINER_ACCESS.onChanged(change -> {
             QuickContainerAccess.onRuleChanged();
             DdsServerNetwork.refreshCapabilities(change.server());

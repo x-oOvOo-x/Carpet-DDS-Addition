@@ -21,6 +21,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12004
+//$$ // Seals a crafter recipe through honeycomb interaction.
+//$$ // 通过蜜脾交互锁定合成器配方。
 //$$ @Mixin(HoneycombItem.class)
 //$$ public abstract class HoneycombItemMixin {
 //$$     @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)

@@ -10,10 +10,12 @@ package carpetddsaddition.mixin.feature.undoredo;
 //$$ import carpetddsaddition.platform.minecraft.tick.DdsExecutingScheduledTick;
 //$$ import carpetddsaddition.feature.directblockdrops.DirectDropScheduledTickOwner;
 //$$ import carpetddsaddition.feature.undoredo.compat.UndoAsyncFreeze;
+//$$ import carpetddsaddition.feature.undoredo.compat.UndoEventTrace;
 //$$ import carpetddsaddition.feature.undoredo.compat.UndoAsyncOrigin;
 //$$ import carpetddsaddition.feature.undoredo.compat.UndoOriginAccess;
 //$$ import carpetddsaddition.feature.undoredo.compat.UndoScheduledTickAccess;
 //$$ import carpetddsaddition.feature.undoredo.compat.UndoScope;
+//$$ import carpetddsaddition.feature.undoredo.compat.UndoSourceDiagnostics;
 //$$ import net.minecraft.core.BlockPos;
 //$$ import net.minecraft.world.ticks.LevelTicks;
 //$$ import net.minecraft.world.ticks.ScheduledTick;
@@ -30,6 +32,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Propagates scheduled-tick provenance and frozen-work handling.
+//$$ // 传递计划刻因果来源并处理冻结任务。
 //$$ @Mixin(LevelTicks.class)
 //$$ public abstract class LevelTicksMixin<T> {
 //$$     @Shadow @Final private List<ScheduledTick<T>> alreadyRunThisTick;
@@ -45,15 +49,26 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$         ScheduledTick<T> tick = alreadyRunThisTick.get(alreadyRunThisTick.size() - 1);
 //$$         try (DdsExecutingScheduledTick.Scope tickScope = DdsExecutingScheduledTick.enter(tick)) {
 //$$         long recordId = ((UndoOriginAccess) (Object) tick).dds$getUndoOriginId();
+//$$         if (UndoSourceDiagnostics.near(tick.pos().getX(), tick.pos().getY(), tick.pos().getZ()))
+//$$             UndoSourceDiagnostics.record("dispatch tick=" + System.identityHashCode(tick)
+//$$                     + " pos=" + tick.pos() + " type=" + tick.type() + " record=" + recordId
+//$$                     + " registered=" + UndoAsyncOrigin.isRegistered(recordId));
+//$$         if (UndoEventTrace.canRecord()) UndoEventTrace.record("tick.dispatch",
+//$$                 "record=" + recordId + " pos=" + tick.pos() + " type=" + tick.type()
+//$$                         + " due=" + tick.triggerTick() + " priority=" + tick.priority()
+//$$                         + " order=" + tick.subTickOrder());
 //$$         if (recordId == 0L) {
 //$$             output.accept((BlockPos) pos, (T) type);
 //$$             return;
 //$$         }
 //$$         if (UndoAsyncOrigin.shouldSuppressAsyncOrigin(recordId)) {
+//$$             if (UndoEventTrace.canRecord()) UndoEventTrace.record("tick.suppress",
+//$$                     "record=" + recordId + " pos=" + tick.pos() + " frozen=" + UndoAsyncFreeze.isFrozen(recordId));
 //$$             if (UndoAsyncFreeze.isFrozen(recordId)) {
 //$$                 LevelTicks<T> scheduler = (LevelTicks<T>) (Object) this;
 //$$                 UndoAsyncFreeze.park(recordId,
 //$$                         () -> dds$rescheduleWithPauseCompensation(scheduler, tick, recordId));
+//$$                 if (UndoEventTrace.canRecord()) UndoEventTrace.record("tick.park", "record=" + recordId + " pos=" + tick.pos());
 //$$             }
 //$$             return;
 //$$         }
@@ -75,8 +90,13 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$                 tick.priority(), tick.subTickOrder());
 //$$         ((UndoOriginAccess) (Object) shifted).dds$setUndoOriginId(recordId);
 //$$         ((UndoScheduledTickAccess) (Object) shifted).dds$setUndoPauseBaseline(accumulatedPause);
+//$$         ((UndoScheduledTickAccess) (Object) shifted).dds$setUndoCausalTrace(timing.dds$getUndoCausalTrace());
 //$$         DirectDropScheduledTickOwner.copy(tick, shifted);
 //$$         scheduler.schedule(shifted);
+//$$         if (UndoEventTrace.enabled()) UndoEventTrace.async("tick.reschedule",
+//$$                 "record=" + recordId + " pos=" + tick.pos() + " type=" + tick.type()
+//$$                         + " shift=" + shift + " oldDue=" + tick.triggerTick()
+//$$                         + " newDue=" + shifted.triggerTick());
 //$$         return true;
 //$$     }
 //$$ }
@@ -85,3 +105,4 @@ import org.spongepowered.asm.mixin.Pseudo;
 @Mixin(targets = "carpetddsaddition.disabled.UndoRedoLevelTicksTarget")
 public abstract class LevelTicksMixin {}
 //#endif
+

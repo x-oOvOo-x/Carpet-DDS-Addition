@@ -6,6 +6,10 @@
  */
 package carpetddsaddition.feature.undoredo.compat;
 
+/**
+ * Exposes the causal undo origin stored by an object.
+ * 暴露对象保存的撤销因果来源。
+ */
 public interface UndoOriginAccess {
     long dds$getUndoOriginId();
 

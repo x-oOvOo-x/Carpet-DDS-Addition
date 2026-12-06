@@ -38,7 +38,10 @@ package carpetddsaddition.feature.commandcamera.compat;
 //$$ import java.util.UUID;
 //#endif
 
-/** Minecraft-version adapter for the DDS safe Camera session. */
+/**
+ * Minecraft-version adapter for the DDS safe Camera session.
+ * 适配跨版本相机会话的状态切换与恢复。
+ */
 public final class CommandCameraCompat {
     //#if MC >= 11601 && MC <= 260300
     //$$ private static final int FOLLOW_ATTACH_DELAY_TICKS = 2;
@@ -149,25 +152,25 @@ public final class CommandCameraCompat {
     //$$ }
     //$$ private static CameraState capture(ServerPlayer player) {
     //$$     Vec3 motion = player.getDeltaMovement();
-    //$$     return new CameraState("survival", dimensionId(levelOf(player)), player.getX(), player.getY(), player.getZ(),
+    //$$     return new CameraState(gameModeOf(player) == GameType.CREATIVE ? "creative" : "survival", dimensionId(levelOf(player)), player.getX(), player.getY(), player.getZ(),
     //$$             yawOf(player), pitchOf(player), motion.x, motion.y, motion.z, (float) Math.max(0.0D, player.fallDistance),
     //$$             player.isFallFlying(), player.getAirSupply(), Math.max(0, player.getRemainingFireTicks()),
-    //$$             frozenTicks(player), fallFlyingTicks(player));
+    //$$             frozenTicks(player), fallFlyingTicks(player), creativeFlying(player));
     //$$ }
     //$$ private static boolean canEnter(ServerPlayer player) {
     //$$     if (!player.isAlive()) {
     //$$         actionBar(player, "当前状态无法进入 Camera");
     //$$         return false;
     //$$     }
-    //$$     if (gameModeOf(player) != GameType.SURVIVAL) {
-    //$$         actionBar(player, "只有生存模式玩家可以进入 Camera");
+    //$$     if (gameModeOf(player) != GameType.SURVIVAL && gameModeOf(player) != GameType.CREATIVE) {
+    //$$         actionBar(player, "只有生存或创造模式玩家可以进入 Camera");
     //$$         return false;
     //$$     }
     //$$     if (player.isPassenger()) {
     //$$         actionBar(player, "骑乘状态下无法进入 Camera");
     //$$         return false;
     //$$     }
-    //$$     if (!DDSRules.noCameraSurvivalRestrictions()) {
+    //$$     if (gameModeOf(player) == GameType.SURVIVAL && !DDSRules.noCameraSurvivalRestrictions()) {
     //$$         if (!isOnGround(player)) {
     //$$             actionBar(player, "必须站稳在地面上才能进入 Camera");
     //$$             return false;
@@ -201,6 +204,34 @@ public final class CommandCameraCompat {
     //$$         if (!setGameModeCompat(player, GameType.SPECTATOR)) return;
     //$$         player.setCamera(player);
     //$$     }
+    //$$ }
+    //$$ /**
+    //$$  * Called only after vanilla has processed a player-initiated mode-switch request.
+    //$$  * 仅允许从原版已处理的玩家主动模式切换入口原地结束创造 Camera。
+    //$$  */
+    //$$ public static void finishRequestedCreativeModeChange(ServerPlayer player) {
+    //$$     if (!isCamera(player) || gameModeOf(player) == GameType.SPECTATOR) return;
+    //$$     CameraState state = CommandCamera.state(player.getUUID());
+    //$$     if (state == null || state.kind() != CameraState.Kind.LOCAL
+    //$$             || !"creative".equals(state.gameModeId())) return;
+    //$$     exitCreativeInPlace(player, state);
+    //$$ }
+    //$$ /**
+    //$$  * Completes a privileged gamemode switch without restoring the Creative Camera origin.
+    //$$  * 在创造 Camera 下，已获授权的游戏模式切换保留当前位置并提交退出。
+    //$$  */
+    //$$ private static boolean exitCreativeInPlace(ServerPlayer player, CameraState state) {
+    //$$     UUID playerId = player.getUUID();
+    //$$     stopFollowing(player, false);
+    //$$     player.setCamera(player);
+    //$$     player.setDeltaMovement(new Vec3(0.0D, 0.0D, 0.0D));
+    //$$     player.fallDistance = 0.0F;
+    //$$     if (!savePlayerData(player) || !CommandCamera.removeSession(playerId, state)) {
+    //$$         failExit(player, true, "创造 Camera 原地退出失败，会话已保留");
+    //$$         return false;
+    //$$     }
+    //$$     cameraModeActionBar(player, false);
+    //$$     return true;
     //$$ }
     //$$ public static void tick(ServerPlayer player) {
     //$$     ensureCameraState(player);
@@ -307,6 +338,10 @@ public final class CommandCameraCompat {
     //$$     UUID playerId = player.getUUID();
     //$$     CameraState state = CommandCamera.state(playerId);
     //$$     if (state == null) return false;
+    //$$     if (state.kind() == CameraState.Kind.CROSS_SERVER_RESTRICTED) {
+    //$$         if (feedback) actionBar(player, "受限跨服 Camera 尚未授权退出，不能恢复普通游戏模式");
+    //$$         return false;
+    //$$     }
     //$$     ServerLevel destination = findLevel(player, state.dimensionId());
     //$$     if (destination == null) return failExit(player, feedback, "Camera 原始维度不存在，Session 已保留");
     //$$     stopFollowing(player, false);
@@ -317,6 +352,9 @@ public final class CommandCameraCompat {
     //$$     GameType originalGameMode = originalGameMode(state);
     //$$     if (gameModeOf(player) != originalGameMode && !setGameModeCompat(player, originalGameMode))
     //$$         return failExit(player, feedback, "无法恢复原游戏模式，Session 已保留");
+    //$$     if (originalGameMode == GameType.CREATIVE) {
+    //$$         restoreCreativeFlying(player, state.creativeFlying());
+    //$$     }
     //$$     if (!restoreSurvivalState(player, state))
     //$$         return failExit(player, feedback, "无法完整恢复进入 Camera 前的生存状态，Session 已保留");
     //$$     if (gameModeOf(player) != originalGameMode || player.isFallFlying() != state.fallFlying())
@@ -424,6 +462,25 @@ public final class CommandCameraCompat {
     //$$     return player.level();
     //#endif
     //$$ }
+    //$$ /**
+    //$$  * Creative flight is a public field on Minecraft 1.16.5, but accessed via getAbilities() in newer versions.
+    //$$  * 旧版创造飞行使用 public 字段，较新版本使用 getAbilities()，保持相同的状态快照语义。
+    //$$  */
+    //$$ private static boolean creativeFlying(ServerPlayer player) {
+    //#if MC <= 11605
+    //$$     return player.abilities.flying;
+    //#else
+    //$$     return player.getAbilities().flying;
+    //#endif
+    //$$ }
+    //$$ private static void restoreCreativeFlying(ServerPlayer player, boolean flying) {
+    //#if MC <= 11605
+    //$$     player.abilities.flying = flying;
+    //#else
+    //$$     player.getAbilities().flying = flying;
+    //#endif
+    //$$     player.onUpdateAbilities();
+    //$$ }
     //$$ private static boolean isOnGround(ServerPlayer player) {
     //#if MC <= 11904
     //$$     return player.isOnGround();
@@ -464,6 +521,18 @@ public final class CommandCameraCompat {
     //#else
     //$$     return level.dimension().identifier().toString();
     //#endif
+    //$$ }
+    //$$ /**
+    //$$  * Privileged NORMAL target: keep this backend's own playerdata and mode.
+    //$$  * 普通跨服 TP 不创建/退出 Camera，且不得覆盖本服已有 Camera Session。
+    //$$  */
+    //$$ public static boolean teleportNormalByProxy(ServerPlayer player, ServerPlayer target) {
+    //$$     if (player == null || target == null || player == target || !player.isAlive() || !target.isAlive()
+    //$$             || isCamera(player)) return false;
+    //$$     BlockPos pos = new BlockPos(Mth.floor(target.getX()), Mth.floor(target.getY()), Mth.floor(target.getZ()));
+    //$$     if (!Level.isInSpawnableBounds(pos)) return false;
+    //$$     return teleportPlayer(player, levelOf(target), target.getX(), target.getY(), target.getZ(),
+    //$$             yawOf(target), pitchOf(target));
     //$$ }
     //$$ static boolean teleportActiveCamera(
     //$$         ServerPlayer player,

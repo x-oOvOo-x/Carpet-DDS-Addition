@@ -17,6 +17,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Stores undo provenance on sculk sensor block entities.
+//$$ // 在幽匿感测体方块实体中保存撤销来源。
 //$$ @Mixin(SculkSensorBlockEntity.class)
 //$$ public abstract class SculkSensorBlockEntityMixin implements UndoOriginAccess {
 //$$     @Unique private long dds$undoOriginId;

@@ -19,7 +19,10 @@ import net.minecraft.network.FriendlyByteBuf;
 //$$ import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 //#endif
 
-/** Development-only DDS Protocol v1 packet registration/round-trip audit. */
+/**
+ * Development-only DDS Protocol v1 packet registration/round-trip audit.
+ * 在开发检查中验证 v1 协议注册及往返序列化。
+ */
 public final class DdsProtocolBaselineAudit {
     private static final String AUDIT_PROPERTY = "carpetddsaddition.protocol_baseline";
     private static final String SENTINEL_KEY = "dds_baseline";

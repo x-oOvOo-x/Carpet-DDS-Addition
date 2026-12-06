@@ -7,6 +7,8 @@
 package carpetddsaddition.network;
 
 import carpetddsaddition.core.bootstrap.DdsNetworkBootstrap;
+import carpetddsaddition.feature.fakeplayerdistance.compat.FakePlayerDistanceCompat;
+import carpetddsaddition.feature.fakeplayerdistance.network.FakePlayerDistanceServerNetwork;
 import carpetddsaddition.feature.playershulkerrestock.compat.PlayerShulkerRestockNetworkCompat;
 import carpetddsaddition.network.DdsFakePlayerIdentitySync;
 import carpetddsaddition.feature.quickcontaineraccess.network.QuickContainerAccessPackets;
@@ -15,14 +17,13 @@ import carpetddsaddition.integration.gca.fakeplayer.network.DdsFakePlayerPackets
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import java.util.Arrays;
-import java.util.LinkedHashSet;
 import static org.junit.jupiter.api.Assertions.*;
 
 final class DdsPacketRegistryContractTest {
     @BeforeAll static void initializeRegistry() { DdsNetworkBootstrap.initialize(); }
 
     @Test void protocolV1CapabilityOrderIsStable() {
-        assertEquals(new LinkedHashSet<>(Arrays.asList(
+        java.util.List<String> c2s = new java.util.ArrayList<>(Arrays.asList(
                 QuickContainerAccessPackets.OPEN_SLOT_C2S,
                 QuickContainerAccessPackets.OPEN_INVENTORY_SLOT_C2S,
                 QuickContainerAccessPackets.STORAGE_CLICK_C2S,
@@ -35,8 +36,10 @@ final class DdsPacketRegistryContractTest {
                 DdsFakePlayerPackets.ACTION_C2S,
                 DdsFakePlayerPackets.PROVIDER_ACTION_C2S,
                 DdsFakePlayerPackets.CANONICAL_ENDER_C2S,
-                DdsFakePlayerPackets.RETURN_PARENT_C2S)), DdsPacketRegistry.localC2SPackets());
-        assertEquals(new LinkedHashSet<>(Arrays.asList(
+                DdsFakePlayerPackets.RETURN_PARENT_C2S,
+                CarpetRuleMetadataSync.REQUEST_C2S,
+                VanillaGameRuleSync.REQUEST_C2S));
+        java.util.List<String> s2c = new java.util.ArrayList<>(Arrays.asList(
                 QuickContainerAccessPackets.CREATIVE_STORAGE_RESULT_S2C,
                 QuickContainerAccessPackets.NAVIGATION_STATE_S2C,
                 PlayerShulkerRestockNetworkCompat.STATUS_S2C,
@@ -44,21 +47,62 @@ final class DdsPacketRegistryContractTest {
                 DdsFakePlayerPackets.STATE_S2C,
                 DdsFakePlayerPackets.SESSION_V3_CAPABILITY_S2C,
                 DdsFakePlayerPackets.STRUCTURE_RESULT_S2C,
-                DdsFakePlayerIdentitySync.SNAPSHOT_S2C)), DdsPacketRegistry.localS2CPackets());
+                DdsFakePlayerIdentitySync.SNAPSHOT_S2C,
+                CarpetRuleMetadataSync.PAGE_S2C,
+                VanillaGameRuleSync.PAGE_S2C));
+        if (FakePlayerDistanceCompat.supportedVersion()) {
+            c2s.add(FakePlayerDistanceServerNetwork.REQUEST_C2S);
+            s2c.add(FakePlayerDistanceServerNetwork.STATE_S2C);
+            c2s.add(FakePlayerDistanceServerNetwork.PREVIEW_C2S);
+            s2c.add(FakePlayerDistanceServerNetwork.PREVIEW_S2C);
+            s2c.add(FakePlayerDistanceServerNetwork.DIRECTORY_S2C);
+        }
+        assertIterableEquals(c2s, DdsPacketRegistry.localC2SPackets());
+        assertIterableEquals(s2c, DdsPacketRegistry.localS2CPackets());
+    }
+
+    @Test void distanceProtocolIsOptionalVersionGatedAndServerAuthoritative() {
+        DdsPacketRegistry.C2SPacket request = DdsPacketRegistry.getC2S(FakePlayerDistanceServerNetwork.REQUEST_C2S);
+        assertEquals(FakePlayerDistanceCompat.supportedVersion(), request != null);
+        assertEquals(FakePlayerDistanceCompat.supportedVersion(),
+                DdsPacketRegistry.localS2CPackets().contains(FakePlayerDistanceServerNetwork.STATE_S2C));
+        if (request != null) {
+            assertTrue(request.requireClientAdvertisement());
+            assertFalse(request.allowDisabledGrace());
+            assertTrue(request.hasAvailabilityPredicate());
+        }
+        assertFalse(DdsPacketRegistry.clientC2SPackets().contains(FakePlayerDistanceServerNetwork.REQUEST_C2S));
+        assertFalse(DdsPacketRegistry.clientS2CPackets().contains(FakePlayerDistanceServerNetwork.STATE_S2C));
+    }
+
+    @Test void previewIsIndependentlyNegotiatedAndNotBundled() {
+        var request = DdsPacketRegistry.getC2S(FakePlayerDistanceServerNetwork.PREVIEW_C2S);
+        assertEquals(FakePlayerDistanceCompat.supportedVersion(), request != null);
+        assertEquals(FakePlayerDistanceCompat.supportedVersion(),
+                DdsPacketRegistry.localS2CPackets().contains(FakePlayerDistanceServerNetwork.PREVIEW_S2C));
+        if (request != null) {
+            assertTrue(request.requireClientAdvertisement());
+            assertFalse(request.allowDisabledGrace());
+            assertTrue(request.hasAvailabilityPredicate());
+        }
+        assertFalse(DdsPacketRegistry.clientC2SPackets().contains(FakePlayerDistanceServerNetwork.PREVIEW_C2S));
+        assertFalse(DdsPacketRegistry.clientS2CPackets().contains(FakePlayerDistanceServerNetwork.PREVIEW_S2C));
+        assertEquals(FakePlayerDistanceCompat.supportedVersion(), DdsPacketRegistry.localS2CPackets().contains(FakePlayerDistanceServerNetwork.DIRECTORY_S2C));
+        assertFalse(DdsPacketRegistry.clientS2CPackets().contains(FakePlayerDistanceServerNetwork.DIRECTORY_S2C));
     }
 
     @Test void bundledClientDoesNotAdvertiseTweakOwnedFakePlayerPackets() {
-        assertEquals(new LinkedHashSet<>(Arrays.asList(
+        assertIterableEquals(Arrays.asList(
                 QuickContainerAccessPackets.OPEN_SLOT_C2S,
                 QuickContainerAccessPackets.OPEN_INVENTORY_SLOT_C2S,
                 QuickContainerAccessPackets.STORAGE_CLICK_C2S,
                 QuickContainerAccessPackets.CREATIVE_STORAGE_C2S,
                 QuickContainerAccessPackets.NAVIGATE_BACK_C2S,
                 UndoRedoPackets.UNDO_C2S,
-                UndoRedoPackets.REDO_C2S)), DdsPacketRegistry.clientC2SPackets());
-        assertEquals(new LinkedHashSet<>(Arrays.asList(
+                UndoRedoPackets.REDO_C2S), DdsPacketRegistry.clientC2SPackets());
+        assertIterableEquals(Arrays.asList(
                 QuickContainerAccessPackets.CREATIVE_STORAGE_RESULT_S2C,
-                QuickContainerAccessPackets.NAVIGATION_STATE_S2C)), DdsPacketRegistry.clientS2CPackets());
+                QuickContainerAccessPackets.NAVIGATION_STATE_S2C), DdsPacketRegistry.clientS2CPackets());
         assertFalse(DdsPacketRegistry.clientC2SPackets().contains(PlayerShulkerRestockNetworkCompat.PREFERENCES_C2S));
         assertFalse(DdsPacketRegistry.clientS2CPackets().contains(PlayerShulkerRestockNetworkCompat.STATUS_S2C));
         assertFalse(DdsPacketRegistry.clientC2SPackets().contains(DdsFakePlayerPackets.ACTION_C2S));
@@ -71,6 +115,10 @@ final class DdsPacketRegistryContractTest {
         assertFalse(DdsPacketRegistry.clientS2CPackets().contains(DdsFakePlayerPackets.SESSION_V3_CAPABILITY_S2C));
         assertFalse(DdsPacketRegistry.clientS2CPackets().contains(DdsFakePlayerPackets.STRUCTURE_RESULT_S2C));
         assertFalse(DdsPacketRegistry.clientS2CPackets().contains(DdsFakePlayerIdentitySync.SNAPSHOT_S2C));
+        assertFalse(DdsPacketRegistry.clientC2SPackets().contains(CarpetRuleMetadataSync.REQUEST_C2S));
+        assertFalse(DdsPacketRegistry.clientS2CPackets().contains(CarpetRuleMetadataSync.PAGE_S2C));
+        assertFalse(DdsPacketRegistry.clientC2SPackets().contains(VanillaGameRuleSync.REQUEST_C2S));
+        assertFalse(DdsPacketRegistry.clientS2CPackets().contains(VanillaGameRuleSync.PAGE_S2C));
     }
 
     @Test void qcaLegacyAndNavigationPacketsKeepDisabledGracePolicy() {
@@ -134,6 +182,29 @@ final class DdsPacketRegistryContractTest {
         assertFalse(DdsPacketRegistry.getC2S(DdsFakePlayerPackets.PROVIDER_ACTION_C2S).hasAvailabilityPredicate());
     }
 
+    @Test void metadataReadOnlyCapabilityRequiresNegotiation(){
+        DdsPacketRegistry.C2SPacket request=DdsPacketRegistry.getC2S(CarpetRuleMetadataSync.REQUEST_C2S);
+        assertNotNull(request);
+        assertTrue(request.requireClientAdvertisement());
+        assertFalse(request.allowDisabledGrace());
+        assertTrue(DdsPacketRegistry.localS2CPackets().contains(CarpetRuleMetadataSync.PAGE_S2C));
+        assertFalse(DdsPacketRegistry.clientC2SPackets().contains(CarpetRuleMetadataSync.REQUEST_C2S));
+        assertFalse(DdsPacketRegistry.clientS2CPackets().contains(CarpetRuleMetadataSync.PAGE_S2C));
+    }
+
+    @Test void gameruleReadOnlyCapabilityRequiresAdminAndExplicitNegotiation(){
+        DdsPacketRegistry.C2SPacket request=
+                DdsPacketRegistry.getC2S(VanillaGameRuleSync.REQUEST_C2S);
+        assertNotNull(request);
+        assertTrue(request.requireClientAdvertisement());
+        assertFalse(request.allowDisabledGrace());
+        assertTrue(request.hasAvailabilityPredicate(),
+                "Gamerule snapshots must not be advertised to unauthorized users");
+        assertTrue(DdsPacketRegistry.localS2CPackets().contains(VanillaGameRuleSync.PAGE_S2C));
+        assertFalse(DdsPacketRegistry.clientC2SPackets().contains(VanillaGameRuleSync.REQUEST_C2S));
+        assertFalse(DdsPacketRegistry.clientS2CPackets().contains(VanillaGameRuleSync.PAGE_S2C));
+    }
+
     @Test void retiredWireIdsAreNotRegisteredOrAcceptedDuringHello() {
         String oldAction = "qca_owner_ender_action_c2s";
         String oldMenu = "fake_player_open_menu_s2c";
@@ -167,10 +238,12 @@ final class DdsPacketRegistryContractTest {
     }
 
     @Test void duplicateFeaturePacketRegistrationIsRejectedWithoutMutation() {
+        java.util.Set<String> c2s = new java.util.LinkedHashSet<>(DdsPacketRegistry.localC2SPackets());
+        java.util.Set<String> s2c = new java.util.LinkedHashSet<>(DdsPacketRegistry.localS2CPackets());
         assertThrows(IllegalStateException.class, () -> DdsPacketRegistry.registerC2S(
                 QuickContainerAccessPackets.STORAGE_CLICK_C2S, (player, data) -> {}, false, true));
         assertThrows(IllegalStateException.class, () -> DdsPacketRegistry.registerS2C(QuickContainerAccessPackets.CREATIVE_STORAGE_RESULT_S2C));
-        assertEquals(13, DdsPacketRegistry.localC2SPackets().size());
-        assertEquals(8, DdsPacketRegistry.localS2CPackets().size());
+        assertEquals(c2s, DdsPacketRegistry.localC2SPackets());
+        assertEquals(s2c, DdsPacketRegistry.localS2CPackets());
     }
 }

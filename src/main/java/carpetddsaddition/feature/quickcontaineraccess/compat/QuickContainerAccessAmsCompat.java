@@ -14,6 +14,10 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 //#endif
 
+/**
+ * Resolves optional AMS shulker-box capacity support.
+ * 探测可选 AMS 的潜影盒容量兼容能力。
+ */
 final class QuickContainerAccessAmsCompat {
     private static final String AMS_MOD_ID = "carpet-ams-addition";
     // AMS v26.3 ships two package layouts: v26.3-legacy (older MC) and v26.3 (newer MC).

@@ -23,7 +23,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
-/** Reasserts persistent Camera state and consumes void damage without deleting the session. */
+/**
+ * Reasserts persistent Camera state and consumes void damage without deleting the session.
+ * 维持相机会话，并处理相机模式下的虚空伤害。
+ */
 @SuppressWarnings("unused")
 //#if MC >= 11601 && MC <= 260300
 //$$ @Mixin(ServerPlayer.class)

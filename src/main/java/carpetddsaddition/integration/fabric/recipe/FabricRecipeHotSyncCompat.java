@@ -20,6 +20,7 @@ import java.util.Set;
  * Optional Fabric recipe resynchronization. The published lifecycle event is
  * the only public dispatch point; it also invokes other mods' reload listeners.
  * No Fabric API runtime dependency is imposed on servers without Fabric API.
+ * 在不强制依赖 Fabric API 的情况下按需同步配方。
  */
 public final class FabricRecipeHotSyncCompat {
     private FabricRecipeHotSyncCompat() {}

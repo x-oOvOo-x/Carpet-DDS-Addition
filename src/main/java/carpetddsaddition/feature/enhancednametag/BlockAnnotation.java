@@ -23,7 +23,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import java.util.UUID;
 
-/** UUID identifies an annotation; BlockPos tracks its current block. */
+/**
+ * UUID identifies an annotation; BlockPos tracks its current block.
+ * 用独立标识跟踪方块注释及当前位置。
+ */
 public final class BlockAnnotation {
     private final UUID id;
     private final String dimension, blockId;

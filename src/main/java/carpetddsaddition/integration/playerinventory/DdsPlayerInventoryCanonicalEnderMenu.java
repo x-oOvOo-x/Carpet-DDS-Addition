@@ -4,7 +4,7 @@
  */
 package carpetddsaddition.integration.playerinventory;
 
-//#if MC >= 12111 && MC <= 260300
+//#if MC >= 11904 && MC <= 260300
 //$$ import carpetddsaddition.core.inventory.DdsCanonicalSlotMapping;
 //$$ import carpetddsaddition.core.inventory.DdsCarriedScratchSwap;
 //$$ import carpetddsaddition.core.inventory.DdsDirectSlotAccess;
@@ -32,7 +32,10 @@ package carpetddsaddition.integration.playerinventory;
 //$$ import net.minecraft.world.inventory.ClickType;
 //#endif
 //$$
-//$$ /** Extension-owned canonical Ender menu that preserves the authorizing Provider slot policy. */
+//$$ /**
+//$$  * Extension-owned canonical Ender menu that preserves the authorizing Provider slot policy.
+//$$  * 封装已授权末影箱菜单，保留 Provider 原有槽位权限。
+//$$  */
 //$$ public final class DdsPlayerInventoryCanonicalEnderMenu extends AbstractContainerMenu implements DdsEnderMenuFactory,DdsCarriedScratchSwap,DdsReopenableMenu {
 //$$     public static final int DDS_SORT_SCRATCH_BUTTON = 9;
 //$$     private final ServerPlayer viewer;
@@ -45,7 +48,10 @@ package carpetddsaddition.integration.playerinventory;
 //$$     private final DdsReopenableMenu rootReturn;
 //$$     private final ProviderSlotPolicy[] policies;
 //$$
-//$$     /** Capture once while the Provider menu is current; the factory retains its guard and slot policy. */
+//$$     /**
+//$$      * Capture once while the Provider menu is current; the factory retains its guard and slot policy.
+//$$      * 仅在原 Provider 菜单有效时捕获工厂，并保留授权与槽位策略。
+//$$      */
 //$$     public static DdsEnderMenuFactory captureFactory(ServerPlayer viewer, AbstractContainerMenu menu, ServerPlayer target) {
 //$$         DdsPlayerInventorySession session = viewer == null || menu == null || target == null ? null
 //$$                 : DdsPlayerInventorySessions.current(viewer, menu.containerId, target.getUUID());
@@ -170,7 +176,14 @@ package carpetddsaddition.integration.playerinventory;
 //$$         if (player != viewer || viewer.connection != viewerConnection || !PlayerInventoryExtension.enabled()
 //$$                 || !target.isAlive() || target.getEnderChestInventory() != canonical
 //$$                 || canonical.getContainerSize() != rows * 9) return false;
-//$$         MinecraftServer server = viewer.level().getServer();
+//$$         MinecraftServer server =
+//#if MC >= 12106
+//$$                 viewer.level().getServer();
+//#elseif MC >= 12001
+//$$                 viewer.serverLevel().getServer();
+//#else
+//$$                 viewer.level.getServer();
+//#endif
 //$$         if (server == null || server.getPlayerList().getPlayer(target.getUUID()) != target) return false;
 //$$         if (("gca".equals(providerId) || "org".equals(providerId))
 //$$                 && !providerAuthorizesWholeEnder(authorizationMenu, viewer, target, providerId, canonical)) return false;

@@ -15,7 +15,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Exact dimension+BlockPos runtime index; persistent storage is owned by EnhancedNameTagSavedData. */
+/**
+ * Exact dimension+BlockPos runtime index; persistent storage is owned by EnhancedNameTagSavedData.
+ * 按维度、坐标和标识索引运行时方块注释。
+ */
 public final class BlockAnnotationStore {
     private static final Map<String, Map<BlockPos, BlockAnnotation>> BY_DIMENSION = new HashMap<>();
     private static final Map<UUID, BlockAnnotation> BY_ID = new HashMap<>();

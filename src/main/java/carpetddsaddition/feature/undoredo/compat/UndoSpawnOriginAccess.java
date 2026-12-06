@@ -6,6 +6,10 @@
  */
 package carpetddsaddition.feature.undoredo.compat;
 
+/**
+ * Exposes the undo record associated with entity spawning.
+ * 提供实体生成对应的撤销来源记录。
+ */
 public interface UndoSpawnOriginAccess {
     long dds$getUndoSpawnOriginId();
 

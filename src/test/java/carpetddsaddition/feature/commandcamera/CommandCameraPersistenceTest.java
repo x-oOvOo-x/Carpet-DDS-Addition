@@ -28,7 +28,7 @@ final class CommandCameraPersistenceTest {
                 90.0F, -15.0F, 0.1D, -0.2D, 0.3D, 17.5F, true, -7, 83, 41, 19);
     }
 
-    @Test void v2SessionRoundTripsEveryField() {
+    @Test void v3SessionRoundTripsEveryField() {
         Path file = directory.resolve("camera.properties");
         UUID playerId = UUID.randomUUID();
         CameraState original = state();
@@ -38,13 +38,15 @@ final class CommandCameraPersistenceTest {
         CommandCamera.load(file);
         CameraState loaded = CommandCamera.state(playerId);
         assertNotNull(loaded);
-        assertEquals(2, loaded.schemaVersion());
+        assertEquals(3, loaded.schemaVersion());
         assertEquals(original.gameModeId(), loaded.gameModeId());
         assertEquals(original.dimensionId(), loaded.dimensionId());
         assertEquals(original.x(), loaded.x()); assertEquals(original.y(), loaded.y()); assertEquals(original.z(), loaded.z());
         assertEquals(original.yaw(), loaded.yaw()); assertEquals(original.pitch(), loaded.pitch());
         assertEquals(original.motionX(), loaded.motionX()); assertEquals(original.motionY(), loaded.motionY()); assertEquals(original.motionZ(), loaded.motionZ());
         assertEquals(original.fallDistance(), loaded.fallDistance()); assertEquals(original.fallFlying(), loaded.fallFlying());
+        assertEquals(original.creativeFlying(), loaded.creativeFlying());
+        assertEquals(CameraState.Kind.LOCAL, loaded.kind());
         assertEquals(original.airSupply(), loaded.airSupply()); assertEquals(original.remainingFireTicks(), loaded.remainingFireTicks());
         assertEquals(original.frozenTicks(), loaded.frozenTicks()); assertEquals(original.fallFlyingTicks(), loaded.fallFlyingTicks());
         assertTrue(CommandCamera.removeSession(playerId, loaded));
@@ -66,9 +68,49 @@ final class CommandCameraPersistenceTest {
         assertEquals(0, loaded.remainingFireTicks()); assertEquals(0, loaded.frozenTicks()); assertEquals(0, loaded.fallFlyingTicks());
         CommandCamera.close();
         p.clear(); try (InputStream in = Files.newInputStream(file)) { p.load(in); }
-        assertTrue(p.getProperty(id.toString()).startsWith("2\t"));
+        assertTrue(p.getProperty(id.toString()).startsWith("3\t"));
         CommandCamera.load(file);
         assertEquals(CameraState.MAX_AIR_SENTINEL, CommandCamera.state(id).airSupply());
+    }
+
+    @Test void creativeFlyingRoundTripsAndLegacyV2RemainsReadable() {
+        Path file = directory.resolve("creative.properties");
+        UUID playerId = UUID.randomUUID();
+        CameraState creative = new CameraState("creative", "minecraft:overworld", 12, 90, -8,
+                0, 0, 0, 0, 0, 0, false, 300, 0, 0, 0, true);
+        CommandCamera.load(file);
+        assertTrue(CommandCamera.beginSession(playerId, creative));
+        CommandCamera.close();
+        CommandCamera.load(file);
+        CameraState loaded = CommandCamera.state(playerId);
+        assertEquals("creative", loaded.gameModeId());
+        assertTrue(loaded.creativeFlying());
+        assertEquals(CameraState.Kind.LOCAL, loaded.kind());
+        assertTrue(CommandCamera.removeSession(playerId, loaded));
+        String v2 = "2\tcreative\tminecraft:overworld\t12\t90\t-8\t0\t0\t0\t0\t0\t0\tfalse\t300\t0\t0\t0";
+        assertEquals(17, v2.split("\\t", -1).length);
+        CameraState legacy = CommandCamera.decode(v2);
+        assertEquals("creative", legacy.gameModeId());
+        assertFalse(legacy.creativeFlying());
+        assertEquals(CameraState.Kind.LOCAL, legacy.kind());
+    }
+
+    @Test void restrictedSessionKindSurvivesRestartAndRejectsUnknownKinds() {
+        Path file = directory.resolve("restricted.properties");
+        UUID playerId = UUID.randomUUID();
+        CameraState restricted = new CameraState("creative", "minecraft:overworld", 12, 90, -8,
+                0, 0, 0, 0, 0, 0, false, 300, 0, 0, 0, true,
+                CameraState.Kind.CROSS_SERVER_RESTRICTED);
+        CommandCamera.load(file);
+        assertTrue(CommandCamera.beginSession(playerId, restricted));
+        CommandCamera.close();
+        CommandCamera.load(file);
+        CameraState loaded = CommandCamera.state(playerId);
+        assertNotNull(loaded);
+        assertEquals(CameraState.Kind.CROSS_SERVER_RESTRICTED, loaded.kind());
+        assertThrows(IllegalArgumentException.class,
+                () -> CommandCamera.decode(CommandCamera.encode(loaded).replace(
+                        "CROSS_SERVER_RESTRICTED", "UNKNOWN_KIND")));
     }
 
     @Test void malformedRecordDoesNotPoisonOtherSessions() throws Exception {
@@ -85,7 +127,7 @@ final class CommandCameraPersistenceTest {
 
     @Test void codecRejectsUnknownVersionIllegalBooleanAndCounters() {
         String valid = CommandCamera.encode(state());
-        assertThrows(IllegalArgumentException.class, () -> CommandCamera.decode(valid.replaceFirst("^2", "3")));
+        assertThrows(IllegalArgumentException.class, () -> CommandCamera.decode(valid.replaceFirst("^3", "4")));
         assertThrows(IllegalArgumentException.class, () -> CommandCamera.decode(valid.replace("\ttrue\t", "\tTRUE\t")));
         assertThrows(IllegalArgumentException.class, () -> CommandCamera.decode(valid.substring(0, valid.lastIndexOf('\t') + 1) + "-1"));
         assertThrows(IllegalArgumentException.class, () -> CommandCamera.decode(valid.replace("\t1.25\t", "\tInfinity\t")));

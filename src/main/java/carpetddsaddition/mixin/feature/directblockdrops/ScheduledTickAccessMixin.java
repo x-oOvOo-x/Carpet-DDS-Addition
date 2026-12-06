@@ -29,6 +29,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12103 && MC < 12109
+//$$ // Carries player origin through scheduled updates where supported.
+//$$ // 在受支持版本的计划刻中传递玩家来源。
 //$$ @Mixin(ScheduledTickAccess.class)
 //#elseif MC >= 11800 && MC < 12109
 //$$ @Mixin(LevelAccessor.class)

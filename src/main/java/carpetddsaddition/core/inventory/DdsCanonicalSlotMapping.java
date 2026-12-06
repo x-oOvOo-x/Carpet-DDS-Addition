@@ -4,7 +4,10 @@
  */
 package carpetddsaddition.core.inventory;
 
-/** Maps a Provider-facing slot index to its canonical backing-container index. */
+/**
+ * Maps a Provider-facing slot index to its canonical backing-container index.
+ * 定义背包集成使用的标准槽位映射。
+ */
 public interface DdsCanonicalSlotMapping {
     int ddsCanonicalSlot(int providerSlot);
 }

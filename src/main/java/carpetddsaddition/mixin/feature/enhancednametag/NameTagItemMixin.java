@@ -23,6 +23,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 11904
+//$$ // Routes enhanced name-tag interactions without replacing vanilla behavior.
+//$$ // 接入增强命名牌交互，保留原版未处理的操作。
 //$$ @Mixin(NameTagItem.class)
 //#else
 @Pseudo

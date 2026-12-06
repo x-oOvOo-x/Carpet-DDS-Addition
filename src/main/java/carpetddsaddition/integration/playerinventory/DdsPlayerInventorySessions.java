@@ -32,6 +32,10 @@ package carpetddsaddition.integration.playerinventory;
 //$$  * Resolves and binds provider-neutral sessions for menus already authorized by a Provider.
 //$$  * Pre-open metadata and active current-menu authority are intentionally separate states.
 //$$  */
+//$$ /**
+//$$  * Resolves authorized Provider menus without treating pending metadata as authority.
+//$$  * 解析已授权的 Provider 菜单；待打开元数据不代表操作权限。
+//$$  */
 //$$ public final class DdsPlayerInventorySessions {
 //$$     private static final String GCA_INVENTORY_LAYOUT = "gca_player_inventory_v1";
 //$$     private static final String GCA_CONTROLLER_LAYOUT = "gca_player_controller_3_v1";
@@ -58,6 +62,9 @@ package carpetddsaddition.integration.playerinventory;
 //$$                 || QuickContainerAccess.enabled();
 //$$     }
 //$$
+//$$     /** Begin an opening scope; pending metadata is not current-menu authority.
+//$$      * 开始菜单打开作用域，待确认数据不代表当前菜单权限。
+//$$      */
 //$$     public static void beginMenuOpen(ServerPlayer viewer) {
 //$$         if (!PlayerInventoryExtension.enabled() || viewer == null) return;
 //$$         OPENING_VIEWERS.get().push(viewer);
@@ -201,7 +208,7 @@ package carpetddsaddition.integration.playerinventory;
 //$$     }
 //$$
 //$$     private static DdsPlayerInventorySession resolveCanonical(AbstractContainerMenu menu) {
-//#if MC >= 12111
+//#if MC >= 11904
 //$$         if (!(menu instanceof DdsPlayerInventoryCanonicalEnderMenu)) return null;
 //$$         DdsPlayerInventoryCanonicalEnderMenu canonicalMenu = (DdsPlayerInventoryCanonicalEnderMenu) menu;
 //$$         ServerPlayer target = canonicalMenu.target();
@@ -253,7 +260,7 @@ package carpetddsaddition.integration.playerinventory;
 //$$
 //$$     private static DdsPlayerInventorySession resolveOrg(AbstractContainerMenu menu) {
 //$$         String menuName = menu.getClass().getName();
-//$$         if (!menuName.contains(".carpetorgaddition.")) return null;
+//$$         if (!menuName.contains(".carpetorgaddition.") && !menuName.contains(".carpet_org_addition.")) return null;
 //$$         if (menuName.endsWith(".PlayerEnderChestScreenHandler")) {
 //$$             ServerPlayer target = DdsRemotePlayerOwnerResolver.owner(menu);
 //$$             if (target == null) return null;
@@ -262,7 +269,8 @@ package carpetddsaddition.integration.playerinventory;
 //$$                     false, ORG_ENDER_LAYOUT, 1, PROVIDER_MENU_BEHAVIOR, target.getEnderChestInventory());
 //$$         }
 //$$         boolean controls = menuName.endsWith(".WithButtonPlayerInventoryScreenHandler");
-//$$         if (!controls && !menuName.endsWith(".PlayerInventoryScreenHandler")) return null;
+//$$         if (!controls && !menuName.endsWith(".PlayerInventoryScreenHandler")
+//$$                 && !menuName.endsWith(".FakePlayerInventoryScreenHandler")) return null;
 //$$         ServerPlayer target = DdsRemotePlayerOwnerResolver.owner(menu);
 //$$         if (target == null) return null;
 //$$         return DdsPlayerInventorySession.live("org", menu.containerId, target,

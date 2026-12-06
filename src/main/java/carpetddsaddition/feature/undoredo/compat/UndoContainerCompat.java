@@ -20,6 +20,10 @@ package carpetddsaddition.feature.undoredo.compat;
 //$$ import java.util.Set;
 //#endif
 
+/**
+ * Adapts container-related mutations for undo tracking.
+ * 适配容器变化的撤销记录。
+ */
 public final class UndoContainerCompat {
     private UndoContainerCompat() {
     }

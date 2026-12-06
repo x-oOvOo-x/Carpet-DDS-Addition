@@ -9,7 +9,10 @@ import carpetddsaddition.core.lifecycle.DdsLifecycleComponent;
 import carpetddsaddition.feature.dynamicrecipes.compat.UnifiedRecipeCoordinatorCompat;
 import net.minecraft.server.MinecraftServer;
 
-/** Drops the source-snapshot cache with its server instance. */
+/**
+ * Drops the source-snapshot cache with its server instance.
+ * 服务端切换时清理配方原始快照缓存。
+ */
 public final class UnifiedRecipeLifecycle implements DdsLifecycleComponent {
     public static final UnifiedRecipeLifecycle INSTANCE = new UnifiedRecipeLifecycle();
     private UnifiedRecipeLifecycle() {}

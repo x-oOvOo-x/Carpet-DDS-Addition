@@ -4,7 +4,10 @@
  */
 package carpetddsaddition.core.rules;
 
-/** Built-in codecs for the cross-version scalar rule types supported by rules.json. */
+/**
+ * Built-in codecs for the cross-version scalar rule types supported by rules.json.
+ * 提供规则元数据支持的基础类型编解码器。
+ */
 public final class DdsRuleCodecs {
     private DdsRuleCodecs() {}
 

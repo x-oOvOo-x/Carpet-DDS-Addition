@@ -33,7 +33,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.Optional;
 
-/** Supplies DDS synthetic concrete-powder recipes only after vanilla lookup fails. */
+/**
+ * Supplies DDS synthetic concrete-powder recipes only after vanilla lookup fails.
+ * 仅在原版配方未匹配时补充混凝土粉末烧玻璃配方。
+ */
 @Mixin(RecipeManager.class)
 public abstract class RecipeManagerMixin {
     //#if MC >= 12101

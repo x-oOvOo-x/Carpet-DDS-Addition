@@ -8,6 +8,10 @@ package carpetddsaddition.feature.nosweetberrybusheffects;
 
 import carpetddsaddition.generated.DDSRules;
 
+/**
+ * Exposes the sweet-berry contact-effect rule.
+ * 提供甜浆果丛接触效果规则状态。
+ */
 public final class NoSweetBerryBushEffects {
     private NoSweetBerryBushEffects() {}
     public static boolean enabled() { return DDSRules.noSweetBerryBushEffects(); }

@@ -24,11 +24,15 @@ import carpetddsaddition.core.lifecycle.DdsLifecycle;
 //#if MC >= 11700
 //$$ import net.minecraft.server.MinecraftServer;
 //#endif
-//#if MC >= 11902
-//$$ import carpetddsaddition.generated.DDSRuleTranslations;
-//$$ import java.util.Map;
+//#if MC >= 11500
+import carpetddsaddition.generated.DDSRuleTranslations;
+import java.util.Map;
 //#endif
 
+/**
+ * Bridges Carpet extension lifecycle APIs across supported versions.
+ * 兼容不同版本的 Carpet 扩展生命周期接口。
+ */
 public abstract class CarpetExtensionCompat implements CarpetExtension {
     //#if MC >= 11902
     //$$ @Override
@@ -55,8 +59,10 @@ public abstract class CarpetExtensionCompat implements CarpetExtension {
         return CarpetRuleCompat.settingsManager();
     }
     //#endif
-    //#if MC >= 11902
-    //$$ @Override public Map<String, String> canHasTranslations(String lang) { return DDSRuleTranslations.forLanguage(lang); }
+    // Modern Carpet uses manager-qualified translation keys; 1.15-1.18 uses global rule keys.
+    // 现代 Carpet 使用管理器命名空间；1.15—1.18 使用全局规则翻译键。
+    //#if MC >= 11500
+    @Override public Map<String, String> canHasTranslations(String lang) { return DDSRuleTranslations.forLanguage(lang); }
     //#endif
     //#if MC >= 11700
     //$$ @Override public void onServerLoaded(MinecraftServer server) { DdsLifecycle.onServerLoaded(server); }

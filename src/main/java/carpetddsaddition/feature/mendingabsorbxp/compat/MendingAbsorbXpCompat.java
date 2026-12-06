@@ -19,7 +19,10 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 //#endif
 
-/** Minecraft-version adapter for mendingAbsorbXp. */
+/**
+ * Minecraft-version adapter for mendingAbsorbXp.
+ * 适配跨版本经验修补判定与反馈效果。
+ */
 public final class MendingAbsorbXpCompat {
     private static final float REPAIR_SOUND_VOLUME = 0.25F, REPAIR_SOUND_PITCH = 1.20F;
     private static final float FINISHED_SOUND_VOLUME = 0.45F, FINISHED_SOUND_PITCH = 1.00F;

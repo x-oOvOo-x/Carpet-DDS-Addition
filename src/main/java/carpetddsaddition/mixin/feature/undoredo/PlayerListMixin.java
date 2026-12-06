@@ -20,6 +20,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Clears a player's undo history when their connection closes.
+//$$ // 玩家断线时清理其撤销历史。
 //$$ @Mixin(PlayerList.class)
 //$$ public abstract class PlayerListMixin {
 //$$     @Inject(method = "remove", at = @At("HEAD"))

@@ -12,6 +12,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12004
+//$$ // Exposes the crafter orientation property for recipe-lock visuals.
+//$$ // 为配方锁定显示提供合成器朝向属性。
 //$$ @Mixin(CrafterBlock.class)
 //$$ public interface CrafterBlockOrientationAccessor {
 //$$     @Accessor("ORIENTATION")

@@ -8,7 +8,10 @@ package carpetddsaddition.feature.directblockdrops;
 
 import net.minecraft.server.level.ServerPlayer;
 
-/** Runtime-only provenance attached to an accepted scheduled block tick. */
+/**
+ * Runtime-only provenance attached to an accepted scheduled block tick.
+ * 为已接受的计划刻关联运行时来源。
+ */
 public interface DirectDropScheduledTickOwner {
     ServerPlayer dds$getDirectDropPlayer();
     long dds$getDirectDropStartTick();

@@ -28,6 +28,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Captures the crafter block before a crafting mutation.
+//$$ // 合成器产生变化前记录原始状态。
 //$$ @Mixin(CrafterBlock.class)
 //$$ public abstract class CrafterBlockMixin {
 //$$     @Inject(method = "dispenseFrom", at = @At("HEAD"))

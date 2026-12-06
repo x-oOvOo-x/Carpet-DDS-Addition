@@ -6,6 +6,10 @@
  */
 package carpetddsaddition.feature.crafterrecipelock;
 
+/**
+ * Provides the crafter state access needed by recipe locking.
+ * 提供配方锁定所需的合成器状态访问接口。
+ */
 public interface CrafterRecipeLockAccess {
     boolean dds$isRecipeLocked();
     int dds$getRecipeTemplateMask();

@@ -21,7 +21,10 @@ import carpetddsaddition.feature.enhancednametag.EnhancedNameTag;
 //$$ import net.minecraft.world.level.block.state.BlockState;
 //#endif
 
-/** Version-gated interaction adapter keeping Enhanced Name Tag Mixins as thin hooks. */
+/**
+ * Version-gated interaction adapter keeping Enhanced Name Tag Mixins as thin hooks.
+ * 以窄范围 Hook 处理跨版本命名牌交互。
+ */
 public final class EnhancedNameTagInteractionCompat {
     private EnhancedNameTagInteractionCompat() {}
 

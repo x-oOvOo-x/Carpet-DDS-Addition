@@ -6,6 +6,10 @@
  */
 package carpetddsaddition.feature.undoredo.compat;
 
+/**
+ * Keeps an undo recording scope active until it is closed.
+ * 管理可撤销操作的记录作用域及退出时机。
+ */
 public final class UndoScope implements AutoCloseable {
 
     //#if MC >= 12109

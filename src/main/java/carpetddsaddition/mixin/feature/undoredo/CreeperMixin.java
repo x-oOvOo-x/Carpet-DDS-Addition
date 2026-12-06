@@ -32,6 +32,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Tracks creeper ignition and fuse state across undoable actions.
+//$$ // 追踪苦力怕点燃及引线状态的撤销因果。
 //$$ @Mixin(Creeper.class)
 //$$ public abstract class CreeperMixin implements UndoCreeperAccess {
 //$$     @Shadow @Final private static EntityDataAccessor<Boolean> DATA_IS_IGNITED;

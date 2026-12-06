@@ -79,6 +79,12 @@ dependencies {
             ?: "carpet:fabric-carpet:${project.carpet_core_version}"
     add(runtimeModConfiguration, carpetNotation)
 
+    // Audit-only optional-mod classpath; normal builds retain their existing dependencies.
+    // 仅兼容审计加载可选模组，常规构建不改变依赖。
+    if (mcVersion == 26_03_00 && rootProject.findProperty('ddsLithiumAudit') == 'true') {
+        add(runtimeModConfiguration, 'maven.modrinth:lithium:mc26.3-0.26.3-fabric')
+    }
+
     if (networkContractTestTarget) {
         add(
                 'testImplementation',
@@ -393,8 +399,12 @@ tasks.register('generateDDSRules') {
         facade.text = api.toString()
 
         /*
-         * Translations use the CDA SettingsManager identifier, not Carpet's
-         * global "carpet" namespace.
+         * Modern Carpet keys include CDA's settings manager id; legacy ParsedRule
+         * (1.15.2-1.18.2) instead reads rule.<name> keys from a global map.
+         * Carpet 1.14.4 has no extension translation API.
+         *
+         * 现代 Carpet 使用 CDA 管理器前缀；旧版按全局 rule.<name> 键读取。
+         * 1.14.4 不支持扩展翻译。
          */
         def translations = new File(pkgDir, 'DDSRuleTranslations.java')
         def tr = new StringBuilder()
@@ -402,7 +412,10 @@ tasks.register('generateDDSRules') {
         tr << 'import java.util.HashMap;\n'
         tr << 'import java.util.Map;\n\n'
         tr << 'public final class DDSRuleTranslations {\n'
-        tr << '    private static final String PREFIX = "carpet-dds-addition.rule.";\n'
+        def ruleTranslationPrefix = project.rule_api == 'modern'
+                ? 'carpet-dds-addition.rule.'
+                : 'rule.'
+        tr << '    private static final String PREFIX = ' + quote(ruleTranslationPrefix) + ';\n'
         tr << '    private DDSRuleTranslations() {}\n\n'
         tr << '    public static Map<String, String> forLanguage(String lang) {\n'
         tr << '        Map<String, String> values = new HashMap<>();\n'
@@ -929,3 +942,4 @@ if (!unobfuscated) {
         dependsOn tasks.named('remapJar')
     }
 }
+

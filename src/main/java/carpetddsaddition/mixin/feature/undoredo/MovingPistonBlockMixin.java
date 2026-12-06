@@ -27,6 +27,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Wraps moving-piston block-entity ticks to preserve undo causality.
+//$$ // 包装移动活塞方块实体刻，保留撤销因果来源。
 //$$ @Mixin(MovingPistonBlock.class)
 //$$ public abstract class MovingPistonBlockMixin {
 //$$     @Inject(method = "getTicker(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/block/state/BlockState;"

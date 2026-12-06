@@ -14,6 +14,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/**
+ * Compares item-use snapshots before restocking from server inventory.
+ * 补货前对比原版物品使用前后的快照。
+ */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
     //#if MC >= 11404 && MC <= 260300

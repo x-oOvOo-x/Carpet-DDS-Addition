@@ -18,7 +18,10 @@ import net.minecraft.network.chat.TextComponent;
 //$$ import net.minecraft.server.level.ServerPlayer;
 //#endif
 
-/** Cross-version feedback for blocked respawn-block explosions. */
+/**
+ * Cross-version feedback for blocked respawn-block explosions.
+ * 在阻止重生方块爆炸时返回交互反馈。
+ */
 public final class NoRespawnBlockExplosionInteraction {
     private static final String BLOCKED_MESSAGE = "腐竹不希望你这么做 | The server owner doesn't want you to do that";
     private NoRespawnBlockExplosionInteraction() {}

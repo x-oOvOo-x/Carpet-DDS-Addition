@@ -22,6 +22,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 //#if MC >= 11600
+//$$ // Adjusts destroy speed only for blocks covered by Easy Mining.
+//$$ // 仅对简易挖掘涵盖的方块调整挖掘速度。
 //$$ @Mixin(BlockBehaviour.BlockStateBase.class)
 //#else
 @Mixin(Block.class)

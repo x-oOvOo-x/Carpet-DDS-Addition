@@ -11,7 +11,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-/** Cross-version identities for naturally cascading vertical plants. */
+/**
+ * Cross-version identities for naturally cascading vertical plants.
+ * 跨版本识别连锁掉落的竖向植物。
+ */
 public final class DirectDropVerticalPlantCompat {
     private DirectDropVerticalPlantCompat() {}
 

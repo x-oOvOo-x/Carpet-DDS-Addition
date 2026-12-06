@@ -19,6 +19,7 @@ import net.minecraft.world.inventory.Slot;
  *
  * Unknown menus keep QCA's existing general Slot validation. Known Provider
  * layouts with unexpected dimensions fail closed.
+ * 根据服务端实际布局验证 Provider 菜单槽位。
  */
 final class QuickContainerAccessProviderSlots {
     private static final String GCA_INVENTORY = "dev.dubhe.gugle.carpet.tools.player.PlayerInventoryMenu";

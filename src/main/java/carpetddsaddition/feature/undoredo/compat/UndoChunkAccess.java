@@ -11,6 +11,10 @@ package carpetddsaddition.feature.undoredo.compat;
 //$$ import net.minecraft.world.level.block.state.BlockState;
 //#endif
 
+/**
+ * Provides chunk-level block access needed by undo restoration.
+ * 提供撤销恢复所需的区块级方块访问接口。
+ */
 public interface UndoChunkAccess {
     //#if MC >= 12109
     //$$ BlockState dds$setBlockStateDirect(

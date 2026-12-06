@@ -35,6 +35,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 //#if MC >= 12100
+//$$ // Allows repeated vault rewards when the configured rule permits it.
+//$$ // 规则允许时解除宝库奖励的重复领取限制。
 //$$ @Mixin(VaultServerData.class)
 //#else
 @Pseudo

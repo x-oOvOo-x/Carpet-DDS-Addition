@@ -31,7 +31,10 @@ import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
 //#endif
 //#endif
 
-/** Server-side DDS protocol dispatcher. */
+/**
+ * Server-side DDS protocol dispatcher.
+ * 管理服务端协议协商、能力与会话状态。
+ */
 public final class DdsServerNetwork {
     //#if MC >= 11404 && MC <= 260300
     private static final Map<ServerGamePacketListenerImpl, ClientState> CLIENTS = new WeakHashMap<>();
@@ -67,6 +70,7 @@ public final class DdsServerNetwork {
         if (enabled == wasEnabled) return;
         observedProtocolEnabled = enabled;
         // Copy weak keys before sending so stale-key expunging cannot perturb iteration.
+        // 发送前复制弱引用键，避免过期键清理干扰遍历。
         for (ServerGamePacketListenerImpl listener : new ArrayList<>(CLIENTS.keySet())) {
             updateDisabledGrace(listener, wasEnabled, enabled);
             if (listener != null) {
@@ -123,6 +127,7 @@ public final class DdsServerNetwork {
     private static void bindServer(MinecraftServer server) {
         if (boundServer.get() == server) return;
         // Integrated servers may be replaced in the same JVM; never carry session state across worlds.
+        // 同一 JVM 可替换集成服务端，会话状态不得跨世界复用。
         boundServer = new WeakReference<>(server);
         CLIENTS.clear();
         observedProtocolEnabled = DDSRules.ddsNetworkProtocol();
@@ -155,12 +160,14 @@ public final class DdsServerNetwork {
         ClientState previous = CLIENTS.get(listener);
         DdsPacketRegistry.C2SPacket packet = DdsPacketRegistry.getC2S(packetId);
         // One eligible packet may complete an in-flight interaction after true -> false; the grace is consumed once.
+        // 规则关闭后允许一次在途请求完成，宽限机会仅消费一次。
         if (previous != null && packet != null && packet.available(listener.player)
                 && DdsServerRoutePolicy.isProtocolCompatible(previous.protocolVersion)
                 && DdsServerRoutePolicy.canDispatchDisabledGrace(packet, previous.supportedC2S)
                 && previous.allowRequest() && previous.consumeDisabledGrace())
             packet.handle(listener.player, payload.data());
         // Preserve fail-closed HELLO feedback, but bound client-triggered control traffic.
+        // 保留默认拒绝的 HELLO 反馈，同时限制客户端触发的控制流量。
         ClientState controlState = previous != null ? previous : clientState(listener);
         if (controlState.allowControlTraffic()) sendHello(listener, false);
     }

@@ -9,7 +9,10 @@ package carpetddsaddition.feature.stonecuttercutsdeepslate;
 import carpetddsaddition.core.lifecycle.DdsLifecycleComponent;
 import net.minecraft.server.MinecraftServer;
 
-/** Keeps the legacy recipe-manager lifecycle path and clears runtime state. */
+/**
+ * Keeps the legacy recipe-manager lifecycle path and clears runtime state.
+ * 维护旧版配方刷新与运行时清理。
+ */
 public final class StonecutterCutsDeepslateLifecycle implements DdsLifecycleComponent {
     public static final StonecutterCutsDeepslateLifecycle INSTANCE=new StonecutterCutsDeepslateLifecycle();
     private StonecutterCutsDeepslateLifecycle() {}

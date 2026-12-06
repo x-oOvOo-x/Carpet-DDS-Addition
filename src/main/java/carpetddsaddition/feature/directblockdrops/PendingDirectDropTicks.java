@@ -16,7 +16,10 @@ import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-/** Legacy scheduler adapter (modern 1.21.9+ ticks carry owner on the accepted object). */
+/**
+ * Legacy scheduler adapter (modern 1.21.9+ ticks carry owner on the accepted object).
+ * 在旧版本计划刻执行前暂存责任玩家。
+ */
 public final class PendingDirectDropTicks {
     private static final long CLEANUP_INTERVAL_TICKS = 20L;
     // Owner is a strong session reference: worlds must be released explicitly at server close.

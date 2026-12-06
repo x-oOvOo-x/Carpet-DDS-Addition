@@ -29,6 +29,10 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 11904
+//$$ /**
+//$$  * Tracks brush-driven drops within the initiating player's scope.
+//$$  * 将刷扫产生的掉落归入发起玩家的操作作用域。
+//$$  */
 //$$ @Mixin(BrushItem.class)
 //$$ public abstract class DirectDropBrushItemMixin {
 //$$     /** Archaeology loot is released during repeated use, not the initial right click. */

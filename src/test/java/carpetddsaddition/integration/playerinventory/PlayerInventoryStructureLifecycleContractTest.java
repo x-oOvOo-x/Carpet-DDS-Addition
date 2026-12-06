@@ -94,6 +94,7 @@ final class PlayerInventoryStructureLifecycleContractTest {
         assertTrue(network.contains("REQUESTS.clear(viewer.connection)"));
         assertTrue(mixin.contains("@Inject(method = \"remove\", at = @At(\"HEAD\"))"));
         assertTrue(network.contains("DdsPlayerInventorySessions.clearViewer(viewer)"));
+        // All supported structural versions clear both request sequences and sessions on disconnect.
         assertTrue(mixin.contains("DdsPlayerInventoryEnderNetwork.onDisconnect(player)"));
         assertFalse(mixin.contains("DdsPlayerInventorySessions.clearViewer(player)"));
         assertTrue(mixins.contains("integration.playerinventory.PlayerListMixin"));

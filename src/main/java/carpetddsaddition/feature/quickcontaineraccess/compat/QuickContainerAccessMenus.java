@@ -22,7 +22,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 //#endif
 
-/** Owns portable QCA opening/switching and portable-anvil source degradation. */
+/**
+ * Owns portable QCA opening/switching and portable-anvil source degradation.
+ * 协调 QCA 菜单打开、切换及来源物品损耗。
+ */
 final class QuickContainerAccessMenus {
     private static final boolean TRACE=Boolean.getBoolean("dds.playerinventory.trace");
     private static final org.apache.logging.log4j.Logger TRACE_LOG=

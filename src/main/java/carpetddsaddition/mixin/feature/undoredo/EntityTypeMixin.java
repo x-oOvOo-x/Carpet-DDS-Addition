@@ -26,6 +26,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Attributes item-driven entity spawning to its undo record.
+//$$ // 将物品触发的实体生成关联撤销记录。
 //$$ @Mixin(EntityType.class)
 //$$ public abstract class EntityTypeMixin {
 //$$     @Inject(method = "spawn(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;"

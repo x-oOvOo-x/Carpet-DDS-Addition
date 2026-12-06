@@ -22,6 +22,7 @@ package carpetddsaddition.feature.commandcamera.compat;
  * Registers the public DDS Camera commands:
  * /c, /c back, /c tp <player|position>, /c tp dimension <dimension> [position],
  * and /c follow <player>.
+ * 注册兼容各版本的相机命令及参数。
  */
 public final class CommandCameraCommandCompat {
     private CommandCameraCommandCompat() {

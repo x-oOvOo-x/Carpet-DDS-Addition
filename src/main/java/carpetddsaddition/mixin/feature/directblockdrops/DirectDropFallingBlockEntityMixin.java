@@ -17,6 +17,10 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.spongepowered.asm.mixin.Unique;
 
+/**
+ * Restores the originating player's direct-drop scope during falling-block ticks.
+ * 下落方块执行刻时恢复来源玩家的直接掉落作用域。
+ */
 @Mixin(FallingBlockEntity.class)
 public abstract class DirectDropFallingBlockEntityMixin implements DirectDropFallingOwner {
     @Unique private ServerPlayer dds$directDropPlayer;

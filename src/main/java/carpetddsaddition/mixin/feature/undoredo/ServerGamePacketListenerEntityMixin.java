@@ -26,6 +26,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Records entity interactions before and after packet handling under one undo origin.
+//$$ // 在同一撤销来源下记录实体交互包处理前后的变化。
 //$$ @Mixin(ServerGamePacketListenerImpl.class)
 //$$ public abstract class ServerGamePacketListenerEntityMixin {
 //$$     @Shadow public ServerPlayer player;

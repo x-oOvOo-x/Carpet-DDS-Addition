@@ -26,6 +26,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
+// Removes configured airborne mining slowdown without changing underwater logic.
+// 仅移除空中挖掘惩罚，不改变水下挖掘规则。
 @Mixin(Player.class)
 public abstract class PlayerMixin {
     /* Before 1.21 underwater is ordinal 0 and airborne ordinal 1; 1.21+ moves underwater to SUBMERGED_MINING_SPEED. */

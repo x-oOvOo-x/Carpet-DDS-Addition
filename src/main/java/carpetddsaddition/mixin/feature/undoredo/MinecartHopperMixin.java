@@ -31,6 +31,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Scopes hopper minecart item pickup to the correct undo origin.
+//$$ // 将漏斗矿车拾取操作归入对应撤销来源。
 //$$ @Mixin(MinecartHopper.class)
 //$$ public abstract class MinecartHopperMixin {
 //$$     @Unique private UndoScope dds$undoSuctionScope;

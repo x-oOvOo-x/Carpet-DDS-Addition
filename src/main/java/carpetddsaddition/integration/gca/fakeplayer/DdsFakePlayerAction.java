@@ -6,6 +6,10 @@
  */
 package carpetddsaddition.integration.gca.fakeplayer;
 
+/**
+ * Represents a fake-player action supported by the DDS wire protocol.
+ * 表示 DDS 协议支持的假人操作。
+ */
 public enum DdsFakePlayerAction {
     ATTACK_INTERVAL("attack_interval"), ATTACK_CONTINUOUS("attack_continuous"), STOP_ATTACK("stop_attack"),
     USE_INTERVAL("use_interval"), USE_CONTINUOUS("use_continuous"), STOP_USE("stop_use"), STOP_ALL("stop_all"),

@@ -14,7 +14,10 @@ import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 
-/** DDS feature packet registry and routing metadata. */
+/**
+ * DDS feature packet registry and routing metadata.
+ * 集中管理功能数据包及其路由要求。
+ */
 public final class DdsPacketRegistry {
     private static final Map<String,C2SPacket>C2S=new LinkedHashMap<>();
     private static final Set<String>S2C=new LinkedHashSet<>(),CLIENT_C2S=new LinkedHashSet<>(),CLIENT_S2C=new LinkedHashSet<>();

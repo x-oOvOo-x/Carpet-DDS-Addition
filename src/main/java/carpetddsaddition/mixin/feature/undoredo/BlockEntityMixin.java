@@ -22,6 +22,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Observes block-entity mutations for undo snapshots.
+//$$ // 记录方块实体变化，供撤销快照使用。
 //$$ @Mixin(BlockEntity.class)
 //$$ public abstract class BlockEntityMixin {
 //$$     @Inject(method = "setChanged()V", at = @At("HEAD"))

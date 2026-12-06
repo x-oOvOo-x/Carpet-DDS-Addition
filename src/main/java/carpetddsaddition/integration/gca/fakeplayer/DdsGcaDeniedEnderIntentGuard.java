@@ -10,7 +10,10 @@ package carpetddsaddition.integration.gca.fakeplayer;
 //$$ import carpet.patches.EntityPlayerMPFake;
 //$$ import net.minecraft.server.level.ServerPlayer;
 //$$
-//$$ /** Denied GCA sneak-Ender intents must never fall back to an inventory controller. */
+//$$ /**
+//$$  * Denied GCA sneak-Ender intents must never fall back to an inventory controller.
+//$$  * 末影箱潜行操作被拒绝时阻止回退打开控制器。
+//$$  */
 //$$ public final class DdsGcaDeniedEnderIntentGuard {
 //$$     private DdsGcaDeniedEnderIntentGuard() {}
 //$$

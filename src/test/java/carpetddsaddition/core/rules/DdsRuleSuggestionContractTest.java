@@ -55,10 +55,10 @@ final class DdsRuleSuggestionContractTest {
     void modeRulesExposeTabSuggestionsWithoutBecomingStrict() throws IOException {
         assertSuggestions("autoRestock", "off", "always", "client");
         assertSuggestions("naturalPassiveSpawning",
-                "none", "all", "land", "fish", "squid", "axolotl", "bat", "dolphin");
+                "none", "all", "land", "fish", "squid", "axolotl", "bat", "dolphin", "nautilus");
         assertSuggestions("explosionNoBlockDamage",
                 "none", "all", "creeper", "tnt", "tnt_minecart", "end_crystal",
-                "ghast", "wither", "wither_skull");
+                "ghast", "wither", "wither_skull", "bed", "respawn_anchor", "sulfur_cube");
         assertSuggestions("easyMining",
                 "false", "all", "obsidian", "crying_obsidian", "deepslate", "ores");
     }

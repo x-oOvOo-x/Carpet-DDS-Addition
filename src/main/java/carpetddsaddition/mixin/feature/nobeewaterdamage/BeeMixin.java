@@ -41,6 +41,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+// Suppresses only rule-selected water damage to bees.
+// 仅抑制规则指定的蜜蜂水伤害。
 //#if MC >= 11500
 @Mixin(Bee.class)
 //#else

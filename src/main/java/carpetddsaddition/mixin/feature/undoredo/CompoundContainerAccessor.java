@@ -17,6 +17,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Exposes both halves of a merged container for accurate undo snapshots.
+//$$ // 暴露组合容器的两部分，供撤销快照使用。
 //$$ @Mixin(CompoundContainer.class)
 //$$ public interface CompoundContainerAccessor {
 //$$     @Accessor("container1") Container dds$getFirstContainer();

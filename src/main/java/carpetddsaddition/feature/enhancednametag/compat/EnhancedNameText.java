@@ -28,7 +28,10 @@ package carpetddsaddition.feature.enhancednametag.compat;
 //$$ import java.util.Map;
 //#endif
 
-/** Parses enhanced name-tag formatting on Minecraft 1.19.4+. */
+/**
+ * Parses enhanced name-tag formatting on Minecraft 1.19.4+.
+ * 解析增强命名牌的文本格式。
+ */
 public final class EnhancedNameText {
     //#if MC >= 11904
     //$$ private static final Map<String, String> SYMBOLS = new LinkedHashMap<>();

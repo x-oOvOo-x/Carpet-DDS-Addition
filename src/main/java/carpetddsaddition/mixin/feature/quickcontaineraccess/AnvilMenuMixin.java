@@ -19,6 +19,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
+/**
+ * Preserves portable-container behavior when anvil output is taken.
+ * 取走铁砧产物时保留随身容器交互语义。
+ */
 @Mixin(AnvilMenu.class)
 public abstract class AnvilMenuMixin {
     //#if MC >= 11502 && MC <= 260300

@@ -19,6 +19,10 @@ import net.minecraft.world.item.Items;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
+/**
+ * Tracks the active scheduled-tick scope for direct drops.
+ * 记录直接掉落对应的当前计划刻作用域。
+ */
 public final class ScheduledDirectDropContext {
     private static final ThreadLocal<Deque<Entry>> TICKS = new ThreadLocal<>();
     private static final ThreadLocal<Deque<Boolean>> DESTROYS = new ThreadLocal<>();

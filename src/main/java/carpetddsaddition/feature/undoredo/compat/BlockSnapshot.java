@@ -29,12 +29,17 @@ package carpetddsaddition.feature.undoredo.compat;
 //$$ import java.util.Objects;
 //#endif
 
+/**
+ * Captures a block's state and block-entity data for undo validation.
+ * 快照保存方块状态与方块实体数据，供撤销校验。
+ */
 public final class BlockSnapshot {
     //#if MC >= 12109
     //$$ private final BlockState state;
     //$$ private final BlockEntityType<?> blockEntityType;
     //$$ private final CompoundTag blockEntityData;
     //$$ private final long undoOriginId;
+    //$$ private long estimatedBytes = -1L;
     //$$
     //$$ private BlockSnapshot(BlockState state, BlockEntityType<?> blockEntityType, CompoundTag blockEntityData, long undoOriginId) {
     //$$     this.state = state;
@@ -44,20 +49,53 @@ public final class BlockSnapshot {
     //$$ }
     //$$
     //$$ public static BlockSnapshot capture(ServerLevel level, BlockPos pos) {
-    //$$     BlockState state = level.getBlockState(pos);
-    //$$     BlockEntity blockEntity = level.getBlockEntity(pos);
-    //$$     return blockEntity == null ? new BlockSnapshot(state, null, null, 0L)
-    //$$             : new BlockSnapshot(state, blockEntity.getType(), saveBlockEntityData(level, blockEntity), undoOriginId(blockEntity));
+    //$$     long started = UndoPerfMetrics.beginBlockCapture();
+    //$$     try {
+    //$$         BlockState state = level.getBlockState(pos);
+    //$$         BlockEntity blockEntity = level.getBlockEntity(pos);
+    //$$         return blockEntity == null ? new BlockSnapshot(state, null, null, 0L)
+    //$$                 : new BlockSnapshot(state, blockEntity.getType(), saveBlockEntityData(level, blockEntity), undoOriginId(blockEntity));
+    //$$     } finally {
+    //$$         UndoPerfMetrics.endBlockCapture(started);
+    //$$     }
     //$$ }
     //$$ public static long currentUndoOriginId(ServerLevel level, BlockPos pos) { return undoOriginId(level.getBlockEntity(pos)); }
+    //$$ boolean isTnt() { return state.is(Blocks.TNT); }
     //$$
     //$$ public boolean matchesCurrent(ServerLevel level, BlockPos pos) {
+    //$$     return matchesCurrent(level, pos, false);
+    //$$ }
+    //$$ boolean matchesForRestore(ServerLevel level, BlockPos pos) {
+    //$$     return matchesCurrent(level, pos, true);
+    //$$ }
+    //$$ boolean hasNaturalClock() { return state.is(Blocks.HOPPER); }
+    //$$ private boolean matchesCurrent(ServerLevel level, BlockPos pos, boolean restoring) {
     //$$     BlockState currentState = level.getBlockState(pos);
     //$$     if (!state.equals(currentState)) return false;
     //$$     BlockEntity current = level.getBlockEntity(pos);
     //$$     if (current == null) return blockEntityType == null && blockEntityData == null && undoOriginId == 0L;
     //$$     if (current.getType() != blockEntityType || undoOriginId(current) != undoOriginId) return false;
-    //$$     return Objects.equals(blockEntityData, saveBlockEntityData(level, current));
+    //$$     return UndoBlockEntityData.matches(restoring && hasNaturalClock(), blockEntityData, saveBlockEntityData(level, current));
+    //$$ }
+    //$$
+    //$$ /**
+    //$$  * Read-only conflict details; compute NBT equivalence only for a pruned block.
+    //$$  */
+    //$$ String describeMismatch(ServerLevel level, BlockPos pos) {
+    //$$     BlockState actualState = level.getBlockState(pos);
+    //$$     BlockEntity actual = level.getBlockEntity(pos);
+    //$$     CompoundTag actualData = actual == null ? null : saveBlockEntityData(level, actual);
+    //$$     boolean dataMatches = Objects.equals(blockEntityData, actualData);
+    //$$     return "expectedState=" + state + " actualState=" + actualState
+    //$$             + " expectedBlockEntityType=" + blockEntityType
+    //$$             + " actualBlockEntityType=" + (actual == null ? "none" : actual.getType())
+    //$$             + " expectedOrigin=" + undoOriginId + " actualOrigin=" + undoOriginId(actual)
+    //$$             + " blockEntityDataMatches=" + dataMatches
+    //$$             + (dataMatches ? "" : " expectedData=" + shortData(blockEntityData) + " actualData=" + shortData(actualData));
+    //$$ }
+    //$$ private static String shortData(CompoundTag data) {
+    //$$     String text = String.valueOf(data);
+    //$$     return text.length() <= 1024 ? text : text.substring(0, 1024) + "...";
     //$$ }
     //$$
     //$$ public boolean isOcclusionDegradedToCurrent(ServerLevel level, BlockPos pos) {
@@ -82,6 +120,10 @@ public final class BlockSnapshot {
     //$$     }
     //$$     if (current != null) level.removeBlockEntity(pos);
     //$$     if (!sameState) {
+    //$$         if ((currentState.is(Blocks.TNT) || state.is(Blocks.TNT)) && UndoEventTrace.canRecord())
+    //$$             UndoEventTrace.record("restore.tnt.direct",
+    //$$                     "dim=" + level.dimension() + " pos=" + pos
+    //$$                             + " old=" + currentState.getBlock() + " new=" + state.getBlock());
     //$$         LevelChunk chunk = level.getChunkAt(pos);
     //$$         ((UndoChunkAccess) chunk).dds$setBlockStateDirect(pos, state);
     //$$         if (LightEngine.hasDifferentLightProperties(currentState, state)) level.getChunkSource().getLightEngine().checkBlock(pos);
@@ -119,8 +161,13 @@ public final class BlockSnapshot {
     //$$ private void restoreUndoOrigin(BlockEntity blockEntity) {
     //$$     if (blockEntity instanceof UndoOriginAccess access) access.dds$setUndoOriginId(undoOriginId);
     //$$ }
-    //$$ public long estimatedBytes() { return 56L + (blockEntityData == null ? 0L : blockEntityData.sizeInBytes()); }
+    //$$ public long estimatedBytes() {
+    //$$     if (estimatedBytes < 0L)
+    //$$         estimatedBytes = 56L + (blockEntityData == null ? 0L : blockEntityData.sizeInBytes());
+    //$$     return estimatedBytes;
+    //$$ }
     //#else
     private BlockSnapshot() {}
     //#endif
 }
+

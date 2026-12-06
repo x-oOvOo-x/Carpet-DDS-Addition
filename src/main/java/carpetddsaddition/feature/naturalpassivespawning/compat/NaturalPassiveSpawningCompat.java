@@ -14,6 +14,10 @@ import net.minecraft.world.entity.MobCategory;
 //$$ import net.minecraft.world.entity.EntityTypes;
 //#endif
 
+/**
+ * Maps natural-spawn categories and entity types across Minecraft versions.
+ * 跨版本匹配自然生成的生物类别与实体类型。
+ */
 public final class NaturalPassiveSpawningCompat {
     private NaturalPassiveSpawningCompat() {}
 
@@ -33,7 +37,12 @@ public final class NaturalPassiveSpawningCompat {
         //#endif
         //$$ }
         //#endif
-        //#if MC >= 11601
+        //#if MC >= 12111
+        //$$ if (category == MobCategory.WATER_AMBIENT) return NaturalPassiveSpawning.prevents(Group.FISH);
+        //$$ if (category == MobCategory.WATER_CREATURE)
+        //$$     return NaturalPassiveSpawning.prevents(Group.SQUID) && NaturalPassiveSpawning.prevents(Group.DOLPHIN)
+        //$$             && NaturalPassiveSpawning.prevents(Group.NAUTILUS);
+        //#elseif MC >= 11601
         //$$ if (category == MobCategory.WATER_AMBIENT) return NaturalPassiveSpawning.prevents(Group.FISH);
         //$$ if (category == MobCategory.WATER_CREATURE)
         //$$     return NaturalPassiveSpawning.prevents(Group.SQUID) && NaturalPassiveSpawning.prevents(Group.DOLPHIN);
@@ -50,6 +59,7 @@ public final class NaturalPassiveSpawningCompat {
         //#if MC >= 260200
         //$$ if (type == EntityTypes.SQUID) return !NaturalPassiveSpawning.prevents(Group.SQUID);
         //$$ if (type == EntityTypes.DOLPHIN) return !NaturalPassiveSpawning.prevents(Group.DOLPHIN);
+        //$$ if (type == EntityTypes.NAUTILUS) return !NaturalPassiveSpawning.prevents(Group.NAUTILUS);
         //$$ if (type == EntityTypes.COD || type == EntityTypes.SALMON || type == EntityTypes.PUFFERFISH
         //$$         || type == EntityTypes.TROPICAL_FISH) return !NaturalPassiveSpawning.prevents(Group.FISH);
         //$$ if (type == EntityTypes.BAT) return !NaturalPassiveSpawning.prevents(Group.BAT);
@@ -58,6 +68,9 @@ public final class NaturalPassiveSpawningCompat {
         //#else
         if (type == EntityType.SQUID) return !NaturalPassiveSpawning.prevents(Group.SQUID);
         if (type == EntityType.DOLPHIN) return !NaturalPassiveSpawning.prevents(Group.DOLPHIN);
+        //#if MC >= 12111
+        //$$ if (type == EntityType.NAUTILUS) return !NaturalPassiveSpawning.prevents(Group.NAUTILUS);
+        //#endif
         if (type == EntityType.COD || type == EntityType.SALMON || type == EntityType.PUFFERFISH
                 || type == EntityType.TROPICAL_FISH) return !NaturalPassiveSpawning.prevents(Group.FISH);
         if (type == EntityType.BAT) return !NaturalPassiveSpawning.prevents(Group.BAT);

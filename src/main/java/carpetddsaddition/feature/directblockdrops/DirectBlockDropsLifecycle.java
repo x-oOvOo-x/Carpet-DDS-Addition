@@ -9,7 +9,10 @@ package carpetddsaddition.feature.directblockdrops;
 import carpetddsaddition.core.lifecycle.DdsLifecycleComponent;
 import net.minecraft.server.MinecraftServer;
 
-/** Owns directBlockDrops process-local lifecycle state. */
+/**
+ * Owns directBlockDrops process-local lifecycle state.
+ * 维护直接方块掉落的进程内生命周期状态。
+ */
 public final class DirectBlockDropsLifecycle implements DdsLifecycleComponent {
     public static final DirectBlockDropsLifecycle INSTANCE = new DirectBlockDropsLifecycle();
     private DirectBlockDropsLifecycle() {}

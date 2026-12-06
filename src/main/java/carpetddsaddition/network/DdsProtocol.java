@@ -28,7 +28,10 @@ import net.minecraft.resources.ResourceLocation;
 //#endif
 //#endif
 
-/** Versioned DDS shared network protocol. */
+/**
+ * Versioned DDS shared network protocol.
+ * 定义带版本号的 DDS 共享网络协议。
+ */
 public final class DdsProtocol {
     public static final int VERSION = 1;
     public static final String HELLO_C2S = "hello_c2s", HELLO_S2C = "hello_s2c";
@@ -45,7 +48,10 @@ public final class DdsProtocol {
         return result;
     }
 
-    /** Decodes only locally meaningful capabilities, without allocating token strings for unknown remote ids. */
+    /**
+     * Decodes only locally meaningful capabilities, without allocating token strings for unknown remote ids.
+     * 仅解析本地已知能力，避免为未知远端标识分配字符串。
+     */
     static Set<String> decodeKnownIds(String encoded, Collection<String> knownIds) {
         if (encoded == null || encoded.isEmpty() || knownIds == null || knownIds.isEmpty()) return Collections.emptySet();
         Set<String> result = new LinkedHashSet<>();

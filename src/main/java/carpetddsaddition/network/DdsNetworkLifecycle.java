@@ -9,7 +9,10 @@ package carpetddsaddition.network;
 import carpetddsaddition.core.lifecycle.DdsLifecycleComponent;
 import net.minecraft.server.MinecraftServer;
 
-/** Owns DDS network/session process-local lifecycle state. */
+/**
+ * Owns DDS network/session process-local lifecycle state.
+ * 维护网络和会话在进程内的生命周期状态。
+ */
 public final class DdsNetworkLifecycle implements DdsLifecycleComponent {
     public static final DdsNetworkLifecycle INSTANCE = new DdsNetworkLifecycle();
     private DdsNetworkLifecycle() {}

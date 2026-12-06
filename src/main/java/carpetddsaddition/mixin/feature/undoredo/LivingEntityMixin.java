@@ -29,6 +29,10 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ /**
+//$$  * Captures living-entity damage under the active undo context.
+//$$  * 在当前撤销上下文中记录生物受伤变化。
+//$$  */
 //$$ @Mixin(LivingEntity.class)
 //$$ public abstract class LivingEntityMixin {
 //$$     @Unique private UndoScope dds$undoFireDamageScope;

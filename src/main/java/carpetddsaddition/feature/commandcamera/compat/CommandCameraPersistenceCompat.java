@@ -14,7 +14,10 @@ import net.minecraft.server.MinecraftServer;
 //$$ import net.minecraft.world.level.storage.LevelResource;
 //#endif
 
-/** Minecraft-version adapter for the world-owned Camera session file. */
+/**
+ * Minecraft-version adapter for the world-owned Camera session file.
+ * 通过跨版本世界存储路径读取和保存相机会话。
+ */
 public final class CommandCameraPersistenceCompat {
     private CommandCameraPersistenceCompat() {}
     public static void load(MinecraftServer server, String fileName) {

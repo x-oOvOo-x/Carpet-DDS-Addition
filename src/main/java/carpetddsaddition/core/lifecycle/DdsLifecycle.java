@@ -8,7 +8,10 @@ package carpetddsaddition.core.lifecycle;
 
 import net.minecraft.server.MinecraftServer;
 
-/** Central DDS lifecycle dispatcher; concrete components are supplied by the bootstrap layer. */
+/**
+ * Central DDS lifecycle dispatcher; concrete components are supplied by the bootstrap layer.
+ * 将 Carpet 生命周期事件分发给已注册的 DDS 组件。
+ */
 public final class DdsLifecycle {
     private static DdsLifecycleComponent[] components = {};
     private static boolean configured;

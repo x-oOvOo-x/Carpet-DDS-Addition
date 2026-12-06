@@ -12,7 +12,10 @@ import java.util.Map;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 //#endif
 
-/** Prevents rapid repeated source-slot right-clicks from immediately closing a newly opened QCA menu. */
+/**
+ * Prevents rapid repeated source-slot right-clicks from immediately closing a newly opened QCA menu.
+ * 避免连续点击来源槽位立即关闭刚打开的菜单。
+ */
 final class QuickContainerAccessCloseDebounce {
     private QuickContainerAccessCloseDebounce() {}
 

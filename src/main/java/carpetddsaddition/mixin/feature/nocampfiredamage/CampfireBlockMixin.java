@@ -28,6 +28,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/**
+ * Cancels configured campfire damage without affecting unrelated damage.
+ * 按规则取消营火伤害，保留其他伤害。
+ */
 @Mixin(CampfireBlock.class)
 public abstract class CampfireBlockMixin {
     @Inject(

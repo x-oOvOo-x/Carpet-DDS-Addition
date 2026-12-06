@@ -15,7 +15,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Normal-furnace shift-click fallback for DDS synthetic concrete-powder recipes. */
+/**
+ * Normal-furnace shift-click fallback for DDS synthetic concrete-powder recipes.
+ * 支持 DDS 合成烧炼配方的熔炉快速移动。
+ */
 @Mixin(AbstractFurnaceMenu.class)
 public abstract class AbstractFurnaceMenuMixin {
     @Inject(method = "canSmelt", at = @At("RETURN"), cancellable = true)

@@ -19,11 +19,18 @@ package carpetddsaddition.feature.undoredo.compat;
 //$$ import java.util.concurrent.atomic.AtomicLong;
 //#endif
 
+/**
+ * Stores the state shared by Undo/Redo operations.
+ * 集中保存撤销重做操作的共享状态。
+ */
 final class UndoRuntimeState {
     private UndoRuntimeState() {}
 
     //#if MC >= 12109
     //$$
+    //$$ private static String restoreBlockedReason;
+    //$$ static String restoreBlockedReason() { return restoreBlockedReason; }
+    //$$ static void blockRestores(String reason) { restoreBlockedReason = reason; }
     //$$ private static final AtomicLong NEXT_ID = new AtomicLong(1L);
     //$$ private static final Map<UUID, PlayerUndoHistory> HISTORIES = new ConcurrentHashMap<>();
     //$$ private static final Map<Long, UndoRecord> RECORDS_BY_ID = new ConcurrentHashMap<>();
@@ -163,6 +170,7 @@ final class UndoRuntimeState {
     //$$ }
     //$$
     //$$ static void clearAll() {
+    //$$     restoreBlockedReason = null;
     //$$     for (PlayerUndoHistory history : HISTORIES.values()) history.clear();
     //$$     HISTORIES.clear();
     //$$     RECORDS_BY_ID.clear();

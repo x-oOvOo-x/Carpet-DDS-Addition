@@ -9,7 +9,10 @@ package carpetddsaddition.core.mixin;
 import net.fabricmc.loader.api.FabricLoader;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 
-/** Development-only Mixin audit entry point. */
+/**
+ * Development-only Mixin audit entry point.
+ * 仅在开发环境按需执行 Mixin 注入审计。
+ */
 public final class DdsMixinAudit {
     private static final String AUDIT_PROPERTY = "carpetddsaddition.mixin_audit";
     private DdsMixinAudit() {}

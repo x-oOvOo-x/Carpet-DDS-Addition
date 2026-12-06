@@ -8,7 +8,10 @@ package carpetddsaddition.feature.nocampfiredamage;
 
 import carpetddsaddition.generated.DDSRules;
 
-/** Business-level state for the noCampfireDamage rule. */
+/**
+ * Business-level state for the noCampfireDamage rule.
+ * 提供营火伤害抑制规则状态。
+ */
 public final class NoCampfireDamage {
     private NoCampfireDamage() {}
     public static boolean enabled() { return DDSRules.noCampfireDamage(); }

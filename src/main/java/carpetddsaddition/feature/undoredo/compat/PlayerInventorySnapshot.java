@@ -14,11 +14,16 @@ package carpetddsaddition.feature.undoredo.compat;
 //$$ import java.util.List;
 //#endif
 
+/**
+ * Captures player inventory changes for an undo record.
+ * 记录玩家背包快照，支持撤销时恢复。
+ */
 public final class PlayerInventorySnapshot {
     //#if MC >= 12109
     //$$ private final List<ItemStack> items;
     //$$ private final int selectedSlot;
     //$$ private final ItemStack carried;
+    //$$ private long estimatedBytes = -1L;
     //$$
     //$$ private PlayerInventorySnapshot(
     //$$         List<ItemStack> items,
@@ -89,12 +94,28 @@ public final class PlayerInventorySnapshot {
     //$$     }
     //$$ }
     //$$
+    //$$ String describeMismatch(ServerPlayer player) {
+    //$$     Inventory inventory = player.getInventory();
+    //$$     String detail = "expectedSelected=" + selectedSlot + " actualSelected=" + inventory.getSelectedSlot()
+    //$$             + " expectedSize=" + items.size() + " actualSize=" + inventory.getContainerSize()
+    //$$             + " carriedMatches=" + ItemStack.matches(player.containerMenu.getCarried(), carried);
+    //$$     for (int slot = 0; slot < Math.min(items.size(), inventory.getContainerSize()); slot++) {
+    //$$         if (!ItemStack.matches(items.get(slot), inventory.getItem(slot)))
+    //$$             return detail + " firstDifferentSlot=" + slot + " expected=" + items.get(slot) + " actual=" + inventory.getItem(slot);
+    //$$     }
+    //$$     return detail;
+    //$$ }
+    //$$
     //$$ public long estimatedBytes() {
+    //$$     // Snapshot stacks are private copies; restore only passes further copies to the world.
+    //$$     // 快照内的物品为私有副本；恢复时继续复制，大小估算可安全复用。
+    //$$     if (estimatedBytes >= 0L) return estimatedBytes;
     //$$     long result = 80L + 24L * items.size();
     //$$     for (ItemStack stack : items) {
     //$$         if (!stack.isEmpty()) result += 128L;
     //$$     }
     //$$     if (!carried.isEmpty()) result += 128L;
+    //$$     estimatedBytes = result;
     //$$     return result;
     //$$ }
     //#else
@@ -102,3 +123,4 @@ public final class PlayerInventorySnapshot {
     }
     //#endif
 }
+

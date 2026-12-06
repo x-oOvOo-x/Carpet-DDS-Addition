@@ -7,14 +7,20 @@
 package carpetddsaddition.core.bootstrap;
 
 import carpetddsaddition.feature.playershulkerrestock.PlayerShulkerRestockNetwork;
+import carpetddsaddition.feature.fakeplayerdistance.network.FakePlayerDistanceServerNetwork;
 import carpetddsaddition.feature.quickcontaineraccess.network.QuickContainerAccessServerNetwork;
 import carpetddsaddition.feature.undoredo.network.UndoRedoServerNetwork;
 import carpetddsaddition.integration.gca.fakeplayer.network.DdsFakePlayerServerNetwork;
 import carpetddsaddition.integration.playerinventory.DdsPlayerInventoryEnderNetwork;
 import carpetddsaddition.network.DdsPacketRegistry;
 import carpetddsaddition.network.DdsFakePlayerIdentitySync;
+import carpetddsaddition.network.CarpetRuleMetadataSync;
+import carpetddsaddition.network.VanillaGameRuleSync;
 
-/** Composition root for feature and integration packet registration. */
+/**
+ * Composition root for feature and integration packet registration.
+ * 集中注册功能与集成模块的网络消息处理器。
+ */
 public final class DdsNetworkBootstrap {
     private static boolean initialized;
     private DdsNetworkBootstrap() {}
@@ -27,6 +33,9 @@ public final class DdsNetworkBootstrap {
         DdsFakePlayerServerNetwork.registerPackets();
         DdsPlayerInventoryEnderNetwork.registerPackets();
         DdsFakePlayerIdentitySync.registerPackets();
+        CarpetRuleMetadataSync.registerPackets();
+        VanillaGameRuleSync.registerPackets();
+        FakePlayerDistanceServerNetwork.registerPackets();
         DdsPacketRegistry.freeze();
         initialized = true;
     }

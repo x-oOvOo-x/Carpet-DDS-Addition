@@ -14,6 +14,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 
+// Scopes world block destruction to the responsible direct-drop origin.
+// 将世界方块破坏关联到直接掉落来源。
 @Mixin(Level.class)
 public abstract class LevelMixin {
     //#if MC >= 11600

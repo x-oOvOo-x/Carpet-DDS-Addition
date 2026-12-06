@@ -29,7 +29,10 @@ package carpetddsaddition.feature.enhancednametag.compat;
 //$$ import net.minecraft.core.component.DataComponents;
 //#endif
 
-/** Minecraft-version API boundary for enhancedNameTag (1.19.4+). */
+/**
+ * Minecraft-version API boundary for enhancedNameTag (1.19.4+).
+ * 隔离增强命名牌在不同 Minecraft 版本中的 API 差异。
+ */
 public final class EnhancedNameTagCompat {
     private EnhancedNameTagCompat() {}
 

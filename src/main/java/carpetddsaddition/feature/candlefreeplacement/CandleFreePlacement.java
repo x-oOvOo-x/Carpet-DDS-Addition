@@ -8,7 +8,10 @@ package carpetddsaddition.feature.candlefreeplacement;
 
 import carpetddsaddition.generated.DDSRules;
 
-/** Business-level state for the candleFreePlacement rule. */
+/**
+ * Business-level state for the candleFreePlacement rule.
+ * 向蜡烛放置 Mixin 提供规则状态。
+ */
 public final class CandleFreePlacement {
     private CandleFreePlacement() {}
     public static boolean enabled(){return DDSRules.candleFreePlacement();}

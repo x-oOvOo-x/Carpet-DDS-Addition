@@ -6,7 +6,10 @@ package carpetddsaddition.core.rules;
 
 import net.minecraft.server.MinecraftServer;
 
-/** A typed, committed DDS rule transition. */
+/**
+ * A typed, committed DDS rule transition.
+ * 记录已提交的规则值变更及其来源。
+ */
 public final class DdsRuleChange<T> {
     public enum Origin {
         COMMAND,

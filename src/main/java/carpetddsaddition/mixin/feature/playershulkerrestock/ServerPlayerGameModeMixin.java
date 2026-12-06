@@ -22,7 +22,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.entity.player.Player;
 //#endif
 
-/** Brackets air-use and block-use separately; drop and inventory clicks never enter. */
+/**
+ * Brackets air-use and block-use separately; drop and inventory clicks never enter.
+ * 仅包围原版物品使用操作，不包含丢弃或背包点击。
+ */
 @Mixin(ServerPlayerGameMode.class)
 public abstract class ServerPlayerGameModeMixin {
     //#if MC >= 11404 && MC <= 260300

@@ -16,7 +16,10 @@ import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Items;
 
-/** Restricts delayed falling-block collection to that entity's scaffolding drop. */
+/**
+ * Restricts delayed falling-block collection to that entity's scaffolding drop.
+ * 仅将延迟下落方块的掉落归属到原始实体。
+ */
 public final class DirectDropFallingContext {
     private static final ThreadLocal<Deque<Entry>> CURRENT = new ThreadLocal<>();
 

@@ -23,7 +23,10 @@ import net.minecraft.world.ContainerHelper;
 //#endif
 //#endif
 
-/** Server-authoritative refill using one source stack, with carried inventory preferred. */
+/**
+ * Server-authoritative refill using one source stack, with carried inventory preferred.
+ * 由服务端权威背包与随身存储执行补货。
+ */
 public final class PlayerShulkerRestockStorage {
     private PlayerShulkerRestockStorage() {}
 

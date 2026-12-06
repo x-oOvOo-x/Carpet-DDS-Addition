@@ -20,6 +20,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 11601 && MC <= 260300
+//$$ // Preserves camera session state across player disconnects.
+//$$ // 玩家断线时保留相机会话状态。
 //$$ @Mixin(PlayerList.class)
 //$$ public abstract class PlayerListMixin {
 //$$     @Inject(method = "remove", at = @At("HEAD"))

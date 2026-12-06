@@ -51,7 +51,10 @@ import net.minecraft.server.MinecraftServer;
 //$$ import net.minecraft.world.level.saveddata.SavedDataType;
 //#endif
 
-/** Persistent storage for enhancedNameTag block annotations; runtime truth remains BlockAnnotationStore. */
+/**
+ * Persistent storage for enhancedNameTag block annotations; runtime truth remains BlockAnnotationStore.
+ * 持久化方块注释，运行时索引仍由 BlockAnnotationStore 维护。
+ */
 //#if MC >= 11904
 //$$ public final class EnhancedNameTagSavedData extends SavedData {
 //#else

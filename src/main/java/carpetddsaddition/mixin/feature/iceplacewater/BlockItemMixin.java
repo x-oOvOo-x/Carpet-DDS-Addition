@@ -19,6 +19,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+/**
+ * Routes ice block use through water-placement rules before vanilla placement.
+ * 原版放置冰块前先应用冰放水规则。
+ */
 @Mixin(BlockItem.class)
 public abstract class BlockItemMixin {
     @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)

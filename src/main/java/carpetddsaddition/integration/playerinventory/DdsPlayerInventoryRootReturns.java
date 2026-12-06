@@ -15,6 +15,7 @@ import java.util.WeakHashMap;
 /**
  * One-shot Provider inventory roots captured only by an actual Inventory -> Ender navigation.
  * A direct Provider Ender open never creates an entry here.
+ * 记录经过验证的背包导航返回目标，仅使用一次。
  */
 public final class DdsPlayerInventoryRootReturns {
     private static final Map<ServerPlayer, Capture> CAPTURES = new WeakHashMap<>();
@@ -22,7 +23,7 @@ public final class DdsPlayerInventoryRootReturns {
 
     public static void capture(ServerPlayer viewer, AbstractContainerMenu sourceMenu,
                                ServerPlayer target, DdsReopenableMenu root) {
-        //#if MC >= 12111 && MC <= 260300
+        //#if MC >= 11904 && MC <= 260300
         //$$ if (!PlayerInventoryExtension.enabled() || viewer == null || sourceMenu == null || target == null || root == null
         //$$         || viewer.connection == null || viewer.containerMenu != sourceMenu || !root.ddsCanReopen(viewer)) return;
         //$$ DdsPlayerInventorySession source = DdsPlayerInventorySessions.current(viewer, sourceMenu.containerId, target.getUUID());
@@ -33,7 +34,7 @@ public final class DdsPlayerInventoryRootReturns {
     }
 
     static DdsReopenableMenu peek(ServerPlayer viewer, DdsPlayerInventorySession enderSession) {
-        //#if MC >= 12111 && MC <= 260300
+        //#if MC >= 11904 && MC <= 260300
         //$$ Capture capture = CAPTURES.get(viewer);
         //$$ if (capture == null || enderSession == null || viewer == null) return null;
         //$$ boolean rootReopenable = capture.root.ddsCanReopen(viewer);

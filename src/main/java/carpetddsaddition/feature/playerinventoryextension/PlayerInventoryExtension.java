@@ -10,7 +10,10 @@ import carpetddsaddition.integration.gca.fakeplayer.network.DdsFakePlayerServerN
 import carpetddsaddition.network.DdsServerNetwork;
 import net.minecraft.server.MinecraftServer;
 
-/** Server-side gate for optional provider-neutral PlayerInventory session metadata. */
+/**
+ * Server-side gate for optional provider-neutral PlayerInventory session metadata.
+ * 协调玩家背包扩展规则及网络状态刷新。
+ */
 public final class PlayerInventoryExtension {
     private PlayerInventoryExtension() {}
 

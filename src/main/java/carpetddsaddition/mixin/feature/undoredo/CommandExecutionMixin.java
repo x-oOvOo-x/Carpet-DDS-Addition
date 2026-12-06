@@ -24,6 +24,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Closes player command recording without including undo/redo commands.
+//$$ // 结束玩家命令记录，排除撤销重做命令自身。
 //$$ @Mixin(Commands.class)
 //$$ public abstract class CommandExecutionMixin {
 //$$     @Inject(method = "performCommand", at = @At(value = "INVOKE",

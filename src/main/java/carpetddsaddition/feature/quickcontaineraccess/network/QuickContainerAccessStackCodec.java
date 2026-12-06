@@ -17,7 +17,10 @@ import net.minecraft.world.item.ItemStack;
 //#endif
 //#endif
 
-/** Full-fidelity ItemStack transport for Creative QCA cursor transactions. */
+/**
+ * Full-fidelity ItemStack transport for Creative QCA cursor transactions.
+ * 在创造模式 QCA 光标操作中传输完整物品数据。
+ */
 final class QuickContainerAccessStackCodec {
     private QuickContainerAccessStackCodec() {}
 

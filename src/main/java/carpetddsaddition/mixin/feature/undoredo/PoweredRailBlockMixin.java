@@ -34,6 +34,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Captures TNT minecart state before activator-rail power changes.
+//$$ // 激活铁轨供电改变前保存 TNT 矿车状态。
 //$$ @Mixin(PoweredRailBlock.class)
 //$$ public abstract class PoweredRailBlockMixin {
 //$$     @Inject(method = "updateState", at = @At("RETURN"))

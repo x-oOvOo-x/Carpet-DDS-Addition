@@ -42,6 +42,10 @@ import java.util.Set;
 //$$ import net.minecraft.world.item.ItemStackTemplate;
 //#endif
 
+/**
+ * Applies wood recipes through version-specific recipe manager APIs.
+ * 通过跨版本配方管理接口应用木材切石配方。
+ */
 public final class StonecutterCutsWoodCompat {
     private static Boolean appliedState; private static Object appliedRecipeManager;
     private static final Set<Object> GENERATED_ENTRIES=Collections.newSetFromMap(new IdentityHashMap<Object,Boolean>());

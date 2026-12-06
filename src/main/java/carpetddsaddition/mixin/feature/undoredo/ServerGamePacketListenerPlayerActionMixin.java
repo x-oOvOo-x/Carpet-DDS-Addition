@@ -23,6 +23,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Brackets item-use release packets with undo recording.
+//$$ // 将玩家释放使用物品的数据包纳入撤销记录。
 //$$ @Mixin(ServerGamePacketListenerImpl.class)
 //$$ public abstract class ServerGamePacketListenerPlayerActionMixin {
 //$$     @Shadow public ServerPlayer player;

@@ -15,6 +15,10 @@ import carpetddsaddition.feature.undoredo.UndoRedo;
 //$$ import net.minecraft.world.entity.Entity;
 //#endif
 
+/**
+ * Records mutations only while a valid undo context is active.
+ * 仅在有效撤销上下文中记录方块和实体变化。
+ */
 public final class UndoMutationRecorder {
 
     private UndoMutationRecorder() {

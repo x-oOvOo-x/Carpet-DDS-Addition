@@ -24,6 +24,10 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ /**
+//$$  * Brackets container clicks and close events with undo recording.
+//$$  * 将容器点击与关闭事件纳入撤销记录。
+//$$  */
 //$$ @Mixin(ServerGamePacketListenerImpl.class)
 //$$ public abstract class ServerGamePacketListenerContainerMixin {
 //$$     @Shadow public ServerPlayer player;

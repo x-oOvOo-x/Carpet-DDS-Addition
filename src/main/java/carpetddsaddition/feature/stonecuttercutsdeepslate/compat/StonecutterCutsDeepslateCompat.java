@@ -46,6 +46,10 @@ import java.util.Set;
 //$$ import net.minecraft.world.item.ItemStackTemplate;
 //#endif
 
+/**
+ * Updates deepslate recipes through version-specific recipe manager APIs.
+ * 通过跨版本配方管理接口更新深板岩切石配方。
+ */
 public final class StonecutterCutsDeepslateCompat {
     private static Boolean appliedState; private static Object appliedRecipeManager;
     private static final Set<Object> GENERATED_ENTRIES=Collections.newSetFromMap(new IdentityHashMap<Object,Boolean>());

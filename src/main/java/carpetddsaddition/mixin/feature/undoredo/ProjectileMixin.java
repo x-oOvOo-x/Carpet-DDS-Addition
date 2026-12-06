@@ -25,6 +25,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Carries an undo origin through projectile hits and related changes.
+//$$ // 在弹射物命中及后续变化中传递撤销来源。
 //$$ @Mixin(Projectile.class)
 //$$ public abstract class ProjectileMixin implements UndoOriginAccess {
 //$$     @Unique private long dds$undoOriginId;

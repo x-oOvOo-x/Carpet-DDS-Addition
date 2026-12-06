@@ -18,7 +18,7 @@ import carpetddsaddition.core.inventory.DdsRemotePlayerOwnerResolver;
 //$$ import carpetddsaddition.network.DdsServerNetwork;
 //#endif
 
-//#if MC >= 12111
+//#if MC >= 11904
 //$$ import carpetddsaddition.integration.playerinventory.DdsPlayerInventoryCanonicalEnderMenu;
 //#endif
 
@@ -40,6 +40,10 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 //#endif
 
+/**
+ * Tracks active container sessions, source leases and authority checks.
+ * 跟踪容器会话、来源租约与权限有效性。
+ */
 final class QuickContainerAccessSession {
     private QuickContainerAccessSession() {}
 
@@ -108,6 +112,10 @@ final class QuickContainerAccessSession {
     }
 
     static Session get(AbstractContainerMenu menu) { return SESSIONS_BY_MENU.get(menu); }
+    /**
+     * Replaces any prior inventory session before leasing the new source.
+     * 为新来源建立租约前，先结束该背包原有的会话。
+     */
     static void begin(ServerPlayer player, AbstractContainerMenu menu, SourceRef sourceRef,
                       QuickContainerAccessItems.MenuKind kind, int openedSize, Container openedContainer) {
         Inventory playerInventory = inventory(player);
@@ -119,15 +127,24 @@ final class QuickContainerAccessSession {
         SESSIONS_BY_MENU.put(menu, session);
         SESSIONS_BY_INVENTORY.put(playerInventory, session);
     }
+    /**
+     * Releases only the session owned by the given menu and player.
+     * 仅释放同时匹配菜单和玩家的会话。
+     */
     static Session finish(AbstractContainerMenu menu, Player player) {
         Session session = SESSIONS_BY_MENU.get(menu);
         if (session == null || session.player != player) return null;
         end(session); return session;
     }
+    /**
+     * Closes active menus whose source authority is no longer valid.
+     * 关闭来源授权已经失效的活动菜单。
+     */
     static void closeInvalidMenus() {
         Session[] sessions = SESSIONS_BY_MENU.values().toArray(new Session[0]);
         for (Session session : sessions) {
             // Revocation is sticky: re-enabling the rule cannot revive a stale provider grant.
+            // 授权撤销不可逆；重新开启规则也不能恢复过期授权。
             session.sourceRef.enderAuthorityValid();
             if (session.valid()) continue;
             if (Boolean.getBoolean("dds.playerinventory.trace"))
@@ -139,6 +156,10 @@ final class QuickContainerAccessSession {
             else end(session);
         }
     }
+    /**
+     * Closes tracked menus and releases all remaining source leases.
+     * 关闭受管菜单并清理所有剩余来源租约。
+     */
     static void closeAllActiveMenus() {
         Session[] sessions = SESSIONS_BY_MENU.values().toArray(new Session[0]);
         for (Session session : sessions) {
@@ -210,12 +231,14 @@ final class QuickContainerAccessSession {
         if (providerSize <= 0) return providerSize;
         // An exact strict GCA Session can authorize the canonical AMS size even when the
         // Provider exposes only the first 27 Ender slots; legacy and unknown sessions stay bounded.
+        // 即使 Provider 只暴露末影箱前 27 格，严格授权的会话仍可使用完整 AMS 容量；旧会话保持受限。
         if (providerSize == 27 && strictGcaWholeEnderAuthorized(viewer, menu, owner)) {
             int whole = actualRemoteEnderSize(owner);
             if (whole != 0) return whole;
         }
         // Never elevate a Provider's 27-slot authorization without verified strict
         // GCA/Org whole-Ender permission, regardless of Minecraft version.
+        // 未验证严格 GCA/Org 全末影箱权限时，不得扩大 Provider 的 27 格授权。
         return providerSize;
     }
 
@@ -322,6 +345,7 @@ final class QuickContainerAccessSession {
         //#endif
         Session active = get(menu);
         // A non-Ender QCA screen may remain open, but must not keep strict Ender elevation.
+        // 非末影箱 QCA 界面可继续打开，但不得保留严格末影箱的扩展权限。
         if (active != null && !active.sourceRef.enderAuthorityValid()) return 0;
         int allowed = active == null ? providerAuthorizedEnderSize(viewer, menu, owner)
                 : active.player == viewer && active.inventoryOwner == owner && active.valid()
@@ -369,6 +393,7 @@ final class QuickContainerAccessSession {
         if (owner == null) owner = ownerOf(menu);
         //#if MC >= 11404 && MC <= 260300
         // Unknown slots of a known remote-player menu must not inherit viewer ownership.
+        // 已识别的远程玩家菜单中，未知槽位不得继承查看者所有权。
         if (owner == null && (remoteOwnerForMenu(viewer, menu) != null || isPlayerInventoryProviderMenu(menu)))
             return null;
         //#endif
@@ -379,8 +404,9 @@ final class QuickContainerAccessSession {
         if (menu == null) return false;
         String type = menu.getClass().getName();
         return type.equals("dev.dubhe.gugle.carpet.tools.player.PlayerInventoryMenu")
-                || type.contains(".carpetorgaddition.")
+                || (type.contains(".carpetorgaddition.") || type.contains(".carpet_org_addition."))
                 && (type.endsWith(".PlayerInventoryScreenHandler")
+                    || type.endsWith(".FakePlayerInventoryScreenHandler")
                     || type.endsWith(".WithButtonPlayerInventoryScreenHandler")
                     || type.endsWith(".PlayerEnderChestScreenHandler"));
     }
@@ -441,6 +467,30 @@ final class QuickContainerAccessSession {
         ItemStack stack = slot.getItem();
         return stack.isEmpty() || slot.mayPlace(stack) ? null : "placement_denied";
     }
+
+    /**
+     * At lethal damage, Session.valid()/SourceRef.valid() reject a player at
+     * zero health. Check only the source identity, ownership and current menu;
+     * the QCA lease remains authoritative until the menu is closed.
+     */
+    static Container openedOwnedShulker(ServerPlayer player, ItemStack shulker) {
+        if (player == null || shulker == null || shulker.isEmpty()) return null;
+        Session session = SESSIONS_BY_MENU.get(player.containerMenu);
+        if (session == null || session.player != player || session.inventoryOwner != player
+                || session.menu != player.containerMenu) return null;
+        for (PathNode path = session.path; path != null; path = path.parent) {
+            if (path.kind == QuickContainerAccessItems.MenuKind.SHULKER
+                    && path.sourceRef != null && path.sourceRef.player == player
+                    && path.sourceRef.inventoryOwner == player
+                    && path.sourceRef.get() == shulker
+                    && path.openedContainer != null
+                    && path.openedContainer.getContainerSize() == path.openedSize
+                    && path.openedSize == QuickContainerAccessStorage.shulkerSize()
+                    && SOURCE_LEASES.get(shulker) == player) return path.openedContainer;
+        }
+        return null;
+    }
+
     static boolean isLeasedAnywhere(ItemStack stack) {
         return stack != null && !stack.isEmpty() && SOURCE_LEASES.containsKey(stack);
     }
@@ -530,7 +580,7 @@ final class QuickContainerAccessSession {
         static SourceRef remoteEnderGuard(ServerPlayer viewer, ServerPlayer owner, AbstractContainerMenu menu,
                                           int authorizedEnderSize) {
             DdsEnderMenuFactory factory = enderMenuFactory(menu);
-            //#if MC >= 12111
+            //#if MC >= 11904
             //$$ if (factory == null && authorizedEnderSize == actualRemoteEnderSize(owner))
             //$$     factory = DdsPlayerInventoryCanonicalEnderMenu.captureFactory(viewer, menu, owner);
             //#endif

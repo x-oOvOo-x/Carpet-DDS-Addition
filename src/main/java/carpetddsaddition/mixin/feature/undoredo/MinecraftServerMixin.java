@@ -20,6 +20,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Connects server tick and shutdown events to Undo/Redo lifecycle.
+//$$ // 将服务端刻和停服事件接入撤销重做生命周期。
 //$$ @Mixin(MinecraftServer.class)
 //$$ public abstract class MinecraftServerMixin {
 //$$     @Inject(method = "tickServer(Ljava/util/function/BooleanSupplier;)V", at = @At("HEAD"))

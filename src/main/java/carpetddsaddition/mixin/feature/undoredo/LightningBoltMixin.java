@@ -24,6 +24,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Propagates an undo origin through lightning ticks.
+//$$ // 雷电执行刻时传递撤销因果来源。
 //$$ @Mixin(LightningBolt.class)
 //$$ public abstract class LightningBoltMixin implements UndoOriginAccess {
 //$$     @Unique private long dds$undoOriginId;

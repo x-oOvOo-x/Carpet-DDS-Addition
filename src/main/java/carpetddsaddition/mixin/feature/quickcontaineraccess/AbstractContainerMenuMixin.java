@@ -15,6 +15,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/**
+ * Validates portable-container session ownership during menu updates.
+ * 菜单更新时校验随身容器会话所属者。
+ */
 @Mixin(AbstractContainerMenu.class)
 public abstract class AbstractContainerMenuMixin {
     //#if MC >= 11404 && MC <= 260300

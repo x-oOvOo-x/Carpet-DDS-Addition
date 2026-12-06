@@ -8,7 +8,10 @@ package carpetddsaddition.feature.iceplacewater;
 
 import carpetddsaddition.generated.DDSRules;
 
-/** Business state for icePlaceWater; Minecraft API types stay outside this module. */
+/**
+ * Business state for icePlaceWater; Minecraft API types stay outside this module.
+ * 提供冰放置为水的规则入口，不依赖具体版本 API。
+ */
 public final class IcePlaceWater {
     private IcePlaceWater() {}
     public static boolean enabled() { return DDSRules.icePlaceWater(); }

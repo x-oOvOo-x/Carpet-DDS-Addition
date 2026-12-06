@@ -12,6 +12,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Pauses causal follow-up work while an undo record is frozen.
+ * 冻结撤销记录期间的后续因果任务。
+ */
 public final class UndoAsyncFreeze {
     private static final Map<Long, FreezeState> STATES = new ConcurrentHashMap<>();
     private static final Set<Long> REDO_ATTEMPTS = ConcurrentHashMap.newKeySet();
@@ -34,6 +38,14 @@ public final class UndoAsyncFreeze {
         serverTickEpoch++;
     }
 
+    public static long currentServerTick() {
+        return serverTickEpoch;
+    }
+
+    /**
+     * Freezes causal work associated with the specified record.
+     * 冻结指定记录的后续因果任务。
+     */
     public static void freeze(long recordId) {
         if (recordId == 0L) return;
 
@@ -42,6 +54,8 @@ public final class UndoAsyncFreeze {
 
         state.frozen = true;
         state.frozenAtTick = serverTickEpoch;
+        if (UndoEventTrace.enabled()) UndoEventTrace.async("async.freeze",
+                "record=" + recordId + " epoch=" + serverTickEpoch + " parked=" + state.parked.size());
     }
 
     public static void beginRedoAttempt(long recordId) {
@@ -50,6 +64,10 @@ public final class UndoAsyncFreeze {
         }
     }
 
+    /**
+     * Unfreezes the record and schedules parked work for the next flush.
+     * 解除冻结，并将暂存任务交给后续统一执行。
+     */
     public static void resume(long recordId) {
         if (recordId == 0L) return;
 
@@ -62,6 +80,9 @@ public final class UndoAsyncFreeze {
             state.frozen = false;
         }
 
+        if (UndoEventTrace.enabled()) UndoEventTrace.async("async.resume",
+                "record=" + recordId + " pause=" + state.accumulatedPauseTicks
+                        + " parked=" + state.parked.size());
         if (!state.parked.isEmpty()) {
             List<Runnable> parked = new ArrayList<>(state.parked);
             state.parked.clear();
@@ -94,11 +115,18 @@ public final class UndoAsyncFreeze {
         return result;
     }
 
+    /**
+     * Queues follow-up work while the record is frozen.
+     * 记录被冻结时暂存后续任务。
+     */
     public static boolean park(long recordId, Runnable requeueAfterRedo) {
         FreezeState state = STATES.get(recordId);
         if (state == null || !state.frozen) return false;
 
         state.parked.add(requeueAfterRedo);
+        int parkedCount = state.parked.size();
+        if (UndoEventTrace.enabled() && (parkedCount <= 16 || parkedCount % 64 == 0))
+            UndoEventTrace.async("async.park", "record=" + recordId + " count=" + parkedCount);
         return true;
     }
 
@@ -107,6 +135,10 @@ public final class UndoAsyncFreeze {
         return recordId == null ? 0L : recordId;
     }
 
+    /**
+     * Runs an action with a temporary causal origin and restores the previous origin.
+     * 临时绑定因果来源，执行结束后恢复原值。
+     */
     public static void withForcedOrigin(long recordId, Runnable action) {
         Long previous = FORCED_ORIGIN.get();
         if (recordId == 0L) {
@@ -153,6 +185,7 @@ public final class UndoAsyncFreeze {
         }
 
         DEFERRED_REQUEUES.remove();
+        if (UndoEventTrace.enabled()) UndoEventTrace.async("async.flush_deferred", "count=" + pending.size());
         for (Runnable requeue : pending) {
             requeue.run();
         }
@@ -166,3 +199,4 @@ public final class UndoAsyncFreeze {
         serverTickEpoch = 0L;
     }
 }
+

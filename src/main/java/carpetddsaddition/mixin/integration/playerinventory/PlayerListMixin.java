@@ -4,7 +4,7 @@
  */
 package carpetddsaddition.mixin.integration.playerinventory;
 
-//#if MC == 12111 || MC >= 260102 && MC <= 260300
+//#if MC >= 11904 && MC <= 260300
 //$$ import carpetddsaddition.integration.playerinventory.DdsPlayerInventoryEnderNetwork;
 //$$ import net.minecraft.server.level.ServerPlayer;
 //$$ import net.minecraft.server.players.PlayerList;
@@ -13,6 +13,8 @@ package carpetddsaddition.mixin.integration.playerinventory;
 //$$ import org.spongepowered.asm.mixin.injection.Inject;
 //$$ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //$$
+//$$ // Clears remote inventory session data when the viewer disconnects.
+//$$ // 查看者断线时清理远程背包会话数据。
 //$$ @Mixin(PlayerList.class)
 //$$ public abstract class PlayerListMixin {
 //$$     @Inject(method = "remove", at = @At("HEAD"))

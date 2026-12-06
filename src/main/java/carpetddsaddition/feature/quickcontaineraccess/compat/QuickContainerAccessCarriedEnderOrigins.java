@@ -23,6 +23,7 @@ import java.util.Map;
  * Server-only, menu-scoped provenance of an Ender item actually picked up onto
  * the cursor. An Ender item carries no owner NBT; target-slot ownership cannot
  * authorize access to the carried item's remote canonical inventory.
+ * 记录服务端确认的鼠标持有末影物品来源。
  */
 final class QuickContainerAccessCarriedEnderOrigins {
     private static final Map<ServerPlayer, Pickup> PENDING = new IdentityHashMap<>();

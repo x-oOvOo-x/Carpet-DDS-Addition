@@ -22,6 +22,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 //#if MC >= 12109
+//$$ // Records ownership only after vanilla accepts scheduled ticks.
+//$$ // 仅在原版接受计划刻后记录直接掉落来源。
 //$$ @Mixin(LevelChunkTicks.class)
 //$$ public abstract class DirectDropLevelChunkTicksMixin<T> {
 //$$     // scheduleUnchecked is reached only after vanilla's deduplication accepts the tick.

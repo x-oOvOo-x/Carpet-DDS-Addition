@@ -11,7 +11,10 @@ import net.minecraft.server.MinecraftServer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
-/** Dispatches configured boolean rule transitions without owning feature behavior. */
+/**
+ * Dispatches configured boolean rule transitions without owning feature behavior.
+ * 分发规则状态变更，不承载具体功能逻辑。
+ */
 public final class DdsRuleEvents {
     private static Observer[] observers = {};
     private static boolean configured;

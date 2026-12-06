@@ -11,7 +11,10 @@ import carpetddsaddition.feature.enhancednametag.compat.BlockAnnotationTracker;
 import carpetddsaddition.feature.enhancednametag.compat.EnhancedNameTagSavedData;
 import net.minecraft.server.MinecraftServer;
 
-/** Owns enhancedNameTag runtime caches. */
+/**
+ * Owns enhancedNameTag runtime caches.
+ * 管理跨服务端生命周期的注释缓存及存档数据。
+ */
 public final class EnhancedNameTagLifecycle implements DdsLifecycleComponent {
     public static final EnhancedNameTagLifecycle INSTANCE = new EnhancedNameTagLifecycle();
     private EnhancedNameTagLifecycle() {}

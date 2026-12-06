@@ -17,6 +17,10 @@ import net.minecraft.world.level.Level;
 //$$ import net.minecraft.world.level.block.Blocks;
 //#endif
 
+/**
+ * Applies version-specific conditions for renewable lava generation.
+ * 按跨版本规则判定可再生岩浆生成条件。
+ */
 public final class RenewableLavaGeneratorCompat {
     private RenewableLavaGeneratorCompat() {}
     public static boolean tryGenerate(Level level, BlockPos pos) {
