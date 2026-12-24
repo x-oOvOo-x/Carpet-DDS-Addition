@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.integration.gca.fakeplayer;
 
-//#if MC >= 11904 && MC <= 260300
+//#if MC >= 11904 && MC <= 260401
 //$$ import carpet.patches.EntityPlayerMPFake;
 //$$ import net.minecraft.server.level.ServerPlayer;
 //$$

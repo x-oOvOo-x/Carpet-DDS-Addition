@@ -13,9 +13,13 @@ import net.minecraft.commands.Commands;
 //#if MC >= 11902
 //$$ import net.minecraft.commands.CommandBuildContext;
 //#endif
+//#if MC < 260400
 import org.spongepowered.asm.mixin.Final;
+//#endif
 import org.spongepowered.asm.mixin.Mixin;
+//#if MC < 260400
 import org.spongepowered.asm.mixin.Shadow;
+//#endif
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -26,6 +30,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Commands.class)
 public abstract class CommandsMixin {
+    //#if MC >= 260400
+    //$$ @Inject(method = "registerVanillaCommands", at = @At("RETURN"))
+    //$$ private static void dds$registerHat(CommandDispatcher<CommandSourceStack> dispatcher,
+    //$$                                    Commands.CommandSelection environment, CommandBuildContext context, CallbackInfo ci) {
+    //$$     HatCommandCompat.register(dispatcher);
+    //$$ }
+    //#else
     @Shadow @Final private CommandDispatcher<CommandSourceStack> dispatcher;
 
     //#if MC <= 11502
@@ -44,6 +55,7 @@ public abstract class CommandsMixin {
     //$$                              CommandBuildContext commandBuildContext, CallbackInfo ci) {
     //$$     HatCommandCompat.register(dispatcher);
     //$$ }
+    //#endif
     //#endif
 }
 

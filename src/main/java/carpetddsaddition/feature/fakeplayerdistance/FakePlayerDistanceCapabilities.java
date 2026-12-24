@@ -11,8 +11,9 @@ package carpetddsaddition.feature.fakeplayerdistance;
  * Minecraft's existence of a simulation-distance setting.
  *
  * A tracking/sending hook cannot be advertised as a loading-ticket hook.
- * The client must not offer a distance editor until native loading and
- * (where applicable) simulation contributions are implemented and verified.
+ * Native implementation and gameplay acceptance are recorded separately.
+ * Editor availability requires version-specific native runtime acceptance.
+ * 编辑能力要求对应版本通过原生运行验收。
  */
 public final class FakePlayerDistanceCapabilities {
     private final boolean persistentProfiles;
@@ -21,19 +22,22 @@ public final class FakePlayerDistanceCapabilities {
     private final boolean loadingContributionImplemented;
     private final boolean simulationContributionImplemented;
     private final boolean clientProtocolImplemented;
+    private final boolean nativeRuntimeVerified;
 
     private FakePlayerDistanceCapabilities(boolean persistentProfiles,
                                            boolean simulationSettingExists,
                                            boolean trackingHookAvailable,
                                            boolean loadingContributionImplemented,
                                            boolean simulationContributionImplemented,
-                                           boolean clientProtocolImplemented) {
+                                           boolean clientProtocolImplemented,
+                                           boolean nativeRuntimeVerified) {
         this.persistentProfiles = persistentProfiles;
         this.simulationSettingExists = simulationSettingExists;
         this.trackingHookAvailable = trackingHookAvailable;
         this.loadingContributionImplemented = loadingContributionImplemented;
         this.simulationContributionImplemented = simulationContributionImplemented;
         this.clientProtocolImplemented = clientProtocolImplemented;
+        this.nativeRuntimeVerified = nativeRuntimeVerified;
     }
 
     /**
@@ -41,17 +45,18 @@ public final class FakePlayerDistanceCapabilities {
      * Only advertise code that is actually wired to the runtime.
      */
     public static FakePlayerDistanceCapabilities forMinecraft(int mc) {
-        // All four scoped versions passed user native runtime acceptance.
-        // 本期四个目标版本均已完成用户原生机制实机验收。
-        boolean scoped = mc >= 12111 && mc <= 260300;
-        boolean verifiedNative = mc == 12111 || mc == 260102 || mc == 260200 || mc == 260300;
+        // Native gameplay acceptance is recorded per exact Minecraft version.
+        // 原生机制实机验收按具体 Minecraft 版本记录。
+        boolean scoped = mc >= 12111 && mc <= 260401;
+        boolean verifiedNative = mc == 12111 || mc == 260102 || mc == 260200 || mc == 260300 || mc == 260400 || mc == 260401;
         return new FakePlayerDistanceCapabilities(
                 scoped,
                 mc >= 11802,
                 scoped,
                 verifiedNative,
                 verifiedNative,
-                scoped);
+                scoped,
+                verifiedNative);
     }
 
     public boolean persistentProfiles() { return persistentProfiles; }
@@ -71,5 +76,8 @@ public final class FakePlayerDistanceCapabilities {
 
     /** Server-side feature transport exists; each DT connection still has to negotiate it. */
     public boolean clientProtocolImplemented() { return clientProtocolImplemented; }
-    public boolean editorAvailable() { return serverControlAvailable() && clientProtocolImplemented(); }
+    public boolean nativeRuntimeVerified() { return nativeRuntimeVerified; }
+    public boolean editorAvailable() {
+        return nativeRuntimeVerified() && serverControlAvailable() && clientProtocolImplemented();
+    }
 }

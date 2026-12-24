@@ -13,7 +13,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import java.util.*;
-//#if MC >= 11404 && MC <= 260300
+//#if MC >= 11404 && MC <= 260401
 //#if MC >= 11903
 //$$ import net.minecraft.core.registries.BuiltInRegistries;
 //#else
@@ -37,7 +37,7 @@ public final class PlayerShulkerRestockNetworkCompat {
     public static final String STATUS_S2C = "shulker_restock_status_s2c";
     private static final int MAX_IDS = 128, MAX_ID_LENGTH = 128, MAX_ENCODED_LENGTH = 8192;
     private static final long MIN_UPDATE_NANOS = 250_000_000L;
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     private static final Map<ServerGamePacketListenerImpl, Preferences> ACTIVE = new WeakHashMap<>();
     private static final Map<ServerGamePacketListenerImpl, Long> LAST_UPDATE = new WeakHashMap<>();
     //#endif
@@ -45,7 +45,7 @@ public final class PlayerShulkerRestockNetworkCompat {
     private PlayerShulkerRestockNetworkCompat() {}
 
     public static void registerPackets() {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         DdsPacketRegistry.registerC2S(PREFERENCES_C2S, PlayerShulkerRestockNetworkCompat::receive,
                 true, false, false);
         DdsPacketRegistry.registerS2C(STATUS_S2C, false);
@@ -53,7 +53,7 @@ public final class PlayerShulkerRestockNetworkCompat {
     }
 
     public static void reset() {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         ACTIVE.clear();
         LAST_UPDATE.clear();
         //#endif
@@ -61,14 +61,14 @@ public final class PlayerShulkerRestockNetworkCompat {
 
     public static void onRuleChanged(MinecraftServer server) {
         reset();
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         if (server != null) for (ServerPlayer player : server.getPlayerList().getPlayers())
             status(player, 0, false);
         //#endif
     }
 
     public static boolean allows(ServerPlayer player, ItemStack item) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         PlayerShulkerRestock.Mode mode = PlayerShulkerRestock.mode();
         if (mode == PlayerShulkerRestock.Mode.ALWAYS) return true;
         if (mode != PlayerShulkerRestock.Mode.CLIENT || player == null || player.connection == null) return false;
@@ -84,7 +84,7 @@ public final class PlayerShulkerRestockNetworkCompat {
     }
 
     public static int threshold(ServerPlayer player) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         if (PlayerShulkerRestock.mode() == PlayerShulkerRestock.Mode.CLIENT
                 && player != null && player.connection != null) {
             Preferences prefs = ACTIVE.get(player.connection);
@@ -95,7 +95,7 @@ public final class PlayerShulkerRestockNetworkCompat {
         return 0;
     }
 
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     private static void receive(ServerPlayer player, CompoundTag data) {
         if (player == null || player.connection == null) return;
         int requestId = intOr(data, "request_id", 0);

@@ -8,7 +8,7 @@ package carpetddsaddition.mixin.feature.commandcamera;
 
 import org.spongepowered.asm.mixin.Mixin;
 
-//#if MC >= 11601 && MC <= 260300
+//#if MC >= 11601 && MC <= 260401
 //$$ import net.minecraft.server.level.ServerPlayer;
 //$$ import net.minecraft.server.players.PlayerList;
 //$$ import org.spongepowered.asm.mixin.gen.Invoker;
@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
-//#if MC >= 11601 && MC <= 260300
+//#if MC >= 11601 && MC <= 260401
 //$$ // Invokes vanilla player saving for persistent camera sessions.
 //$$ // 为持久化相机会话调用原版玩家保存流程。
 //$$ @Mixin(PlayerList.class)

@@ -11,20 +11,15 @@ import org.spongepowered.asm.mixin.Pseudo;
 
 //#if MC >= 11904
 //$$ import carpetddsaddition.feature.enhancednametag.compat.EnhancedNameTagInteractionCompat;
-//$$ import net.minecraft.world.InteractionHand;
-//$$ import net.minecraft.world.InteractionResult;
-//$$ import net.minecraft.world.entity.LivingEntity;
-//$$ import net.minecraft.world.entity.player.Player;
-//$$ import net.minecraft.world.item.ItemStack;
+//$$ import net.minecraft.network.chat.Component;
 //$$ import net.minecraft.world.item.NameTagItem;
 //$$ import org.spongepowered.asm.mixin.injection.At;
-//$$ import org.spongepowered.asm.mixin.injection.Inject;
-//$$ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+//$$ import org.spongepowered.asm.mixin.injection.ModifyArg;
 //#endif
 
 //#if MC >= 11904
-//$$ // Routes enhanced name-tag interactions without replacing vanilla behavior.
-//$$ // 接入增强命名牌交互，保留原版未处理的操作。
+//$$ // Format only the vanilla name argument; preserve validation, persistence and consumption.
+//$$ // 仅格式化原版名称参数，保留目标校验、实体持久化和物品消耗。
 //$$ @Mixin(NameTagItem.class)
 //#else
 @Pseudo
@@ -32,9 +27,11 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 public abstract class NameTagItemMixin {
     //#if MC >= 11904
-    //$$ @Inject(method = "interactLivingEntity", at = @At("HEAD"), cancellable = true)
-    //$$ private void carpetDDSAddition$enhancedNameTag(ItemStack stack, Player player, LivingEntity target, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
-    //$$     if (EnhancedNameTagInteractionCompat.tryUseOnEntity(stack, player, target)) cir.setReturnValue(InteractionResult.SUCCESS);
+    //$$ @ModifyArg(method = "interactLivingEntity", at = @At(value = "INVOKE",
+    //$$         target = "Lnet/minecraft/world/entity/LivingEntity;setCustomName(Lnet/minecraft/network/chat/Component;)V"),
+    //$$         index = 0, require = 1, allow = 1)
+    //$$ private Component carpetDDSAddition$formatEntityName(Component name) {
+    //$$     return EnhancedNameTagInteractionCompat.formatEntityName(name);
     //$$ }
     //#endif
 }

@@ -1,9 +1,10 @@
 import groovy.json.JsonSlurper
 
+// Loom 1.19.7 supports the 26.4 target and the existing version graph.
 plugins {
     id 'maven-publish'
-    id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT' apply false
-    id 'net.fabricmc.fabric-loom-remap' version '1.17-SNAPSHOT' apply false
+    id 'net.fabricmc.fabric-loom' version '1.19.7' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.7' apply false
     id 'com.replaymod.preprocess' version 'dds-dev-0.3.3'
 }
 
@@ -47,6 +48,10 @@ if ((supportedVersions as Set) != contractDdsActiveVersions) {
                     + ', contract=' + contractDdsActiveVersions
     )
 }
+if (ownershipTargets.any { it.ddsStatus != 'active' || it.tweakNodeStatus != 'active'
+        || it.ddsPublishesTweakOwnership != true }) {
+    throw new GradleException('DDS ownership contract must contain only active published handoff targets')
+}
 def knownWireModes = [
         'DDS_PAYLOAD_CODEC',
         'DDS_PAYLOAD_READER_MAP',
@@ -77,6 +82,8 @@ def protocolBaselineVersions = [
         '1.20.4',
         '1.20.6',
         '26.3',
+        '26.4',
+        '26.4.1',
 ]
 
 def protocolBaselineTaskPaths = protocolBaselineVersions.collect {
@@ -89,6 +96,8 @@ preprocess {
     /*
      * Keep node declarations in newest -> oldest order for readability.
      */
+    def mc2641 = createNode('26.4.1', 26_04_01, null)
+    def mc264 = createNode('26.4', 26_04_00, null)
     def mc263 = createNode('26.3', 26_03_00, null)
     def mc262 = createNode('26.2', 26_02_00, null)
     def mc2612 = createNode('26.1.2', 26_01_02, null)
@@ -221,6 +230,13 @@ preprocess {
             mc263,
             file('versions/mapping-26.2-26.3.txt')
     )
+
+    mc263.link(
+            mc264,
+            file('versions/mapping-26.3-26.4.txt')
+    )
+
+    mc264.link(mc2641, file('versions/mapping-26.4-26.4.1.txt'))
 
 
     /*
@@ -391,7 +407,7 @@ tasks.register('auditProtocolBaseline') {
     group = 'verification'
 
     description =
-            'Audits DDS Protocol payload registration on network boundary targets through Minecraft 26.3.'
+            'Audits DDS Protocol payload registration on network boundary targets through Minecraft 26.4.'
 
     dependsOn(protocolBaselineTaskPaths)
 }
@@ -417,7 +433,7 @@ tasks.register('buildAll') {
  * deliberately publish temporary ownership markers and must never be mistaken
  * for normal release artifacts.
  */
-def gatherRuntimeJars = { String directoryName ->
+def gatherRuntimeJars = { String directoryName, List<String> targets ->
     def out = layout
             .buildDirectory
             .dir(directoryName)
@@ -429,7 +445,7 @@ def gatherRuntimeJars = { String directoryName ->
 
     def gatheredNames = []
 
-    supportedVersions.each { version ->
+    targets.each { version ->
         def p = project(":${version}")
         def expectedName =
                 "${p.archives_base_name}-v${p.mod_version}-mc${p.minecraft_version}.jar"
@@ -452,8 +468,8 @@ def gatherRuntimeJars = { String directoryName ->
         gatheredNames << expectedName
     }
 
-    if (gatheredNames.size() != supportedVersions.size()
-            || gatheredNames.toSet().size() != supportedVersions.size()) {
+    if (gatheredNames.size() != targets.size()
+            || gatheredNames.toSet().size() != targets.size()) {
         throw new GradleException(
                 'Jar gathering did not produce exactly one unique jar per supported target.'
         )
@@ -471,5 +487,5 @@ tasks.register('buildAndGather') {
             'Builds all targets and gathers exactly one current release jar per target into build/releases.'
     dependsOn('verifyFramework')
     dependsOn(orderedBuildTaskPaths)
-    doLast { gatherRuntimeJars('releases') }
+    doLast { gatherRuntimeJars('releases', supportedVersions) }
 }

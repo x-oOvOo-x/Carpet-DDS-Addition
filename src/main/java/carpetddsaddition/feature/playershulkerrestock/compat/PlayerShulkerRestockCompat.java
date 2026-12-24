@@ -18,14 +18,14 @@ import net.minecraft.world.level.GameType;
 public final class PlayerShulkerRestockCompat {
     private PlayerShulkerRestockCompat() {}
     public static boolean supported() {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         return true;
         //#else
         //$$ return false;
         //#endif
     }
     public static PlayerShulkerRestock.Mode mode() {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         String value = DDSRules.autoRestock();
         if ("always".equals(value)) return PlayerShulkerRestock.Mode.ALWAYS;
         if ("client".equals(value)) return PlayerShulkerRestock.Mode.CLIENT;

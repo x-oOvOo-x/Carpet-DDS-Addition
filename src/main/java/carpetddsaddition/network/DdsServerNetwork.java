@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-//#if MC >= 11404 && MC <= 260300
+//#if MC >= 11404 && MC <= 260401
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,7 +36,7 @@ import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
  * 管理服务端协议协商、能力与会话状态。
  */
 public final class DdsServerNetwork {
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     private static final Map<ServerGamePacketListenerImpl, ClientState> CLIENTS = new WeakHashMap<>();
     private static WeakReference<MinecraftServer> boundServer = new WeakReference<>(null);
     private static boolean observedProtocolEnabled;
@@ -44,7 +44,7 @@ public final class DdsServerNetwork {
 
     private DdsServerNetwork() {}
 
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     public static boolean doesClientSupport(ServerPlayer player, String packetId) {
         if (!DDSRules.ddsNetworkProtocol() || player == null || player.connection == null) return false;
         ClientState state = CLIENTS.get(player.connection);
@@ -76,7 +76,7 @@ public final class DdsServerNetwork {
             if (listener != null) {
                 sendHello(listener, enabled);
             }
-            //#if MC >= 11404 && MC <= 260300
+            //#if MC >= 11404 && MC <= 260401
             if (listener != null && enabled && !wasEnabled) DdsFakePlayerIdentitySync.sendSnapshot(listener.player, server);
             //#endif
         }
@@ -98,7 +98,9 @@ public final class DdsServerNetwork {
 
     public static void handlePayload(ServerGamePacketListenerImpl listener, DdsProtocol.Payload payload) {
         MinecraftServer server =
-    //#if MC >= 12001
+    //#if MC >= 260400
+    //$$         listener.player.level()
+    //#elseif MC >= 12001
     //$$         listener.player.serverLevel()
     //#else
                 listener.player.level
@@ -112,7 +114,9 @@ public final class DdsServerNetwork {
 
     public static void handlePayloadWhileDisabled(ServerGamePacketListenerImpl listener, DdsProtocol.Payload payload) {
         MinecraftServer server =
-    //#if MC >= 12001
+    //#if MC >= 260400
+    //$$         listener.player.level()
+    //#elseif MC >= 12001
     //$$         listener.player.serverLevel()
     //#else
                 listener.player.level
@@ -197,7 +201,7 @@ public final class DdsServerNetwork {
         boolean identityAlreadySupported = state.supportedS2C.contains(DdsFakePlayerIdentitySync.SNAPSHOT_S2C);
         state.updateHandshake(protocol, supportedS2C, supportedC2S);
         sendHello(listener, enabled);
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         if (enabled && !identityAlreadySupported && state.supportedS2C.contains(DdsFakePlayerIdentitySync.SNAPSHOT_S2C))
             DdsFakePlayerIdentitySync.sendSnapshot(listener.player, carpet.CarpetServer.minecraft_server);
         //#endif

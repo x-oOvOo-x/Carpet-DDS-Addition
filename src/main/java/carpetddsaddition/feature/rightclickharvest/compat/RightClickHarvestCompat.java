@@ -19,7 +19,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+//#if MC >= 260400
+//$$ import net.minecraft.world.level.block.sounds.BlockSoundSet;
+//#else
 import net.minecraft.world.level.block.SoundType;
+//#endif
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -79,9 +83,16 @@ public final class RightClickHarvestCompat {
     private static void updateCrop(Level level, BlockPos pos, BlockState state, IntegerProperty ageProperty, boolean replant) {
         BlockState newState = replant ? state.setValue(ageProperty, Collections.min(ageProperty.getPossibleValues())) : Blocks.AIR.defaultBlockState();
         level.setBlock(pos, newState, 3);
+        //#if MC >= 260400
+        //$$ BlockSoundSet sounds = state.getSounds(level);
+        //$$ (replant ? sounds.placeSound() : sounds.breakSound()).ifPresent(sound ->
+        //$$         level.playSound(null, pos, sound.value(), SoundSource.BLOCKS,
+        //$$                 (sounds.volume() + 1.0F) / 2.0F, sounds.pitch() * 0.8F));
+        //#else
         SoundType sound = state.getSoundType();
         level.playSound(null, pos, replant ? sound.getPlaceSound() : sound.getBreakSound(), SoundSource.BLOCKS,
                 (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+        //#endif
     }
 
     private static void dropItems(Level level, BlockPos pos, List<ItemStack> drops) {

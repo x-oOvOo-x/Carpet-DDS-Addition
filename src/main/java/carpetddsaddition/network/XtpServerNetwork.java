@@ -4,7 +4,7 @@
  */
 package carpetddsaddition.network;
 
-//#if MC >= 11601 && MC <= 260300
+//#if MC >= 11601 && MC <= 260401
 //$$ import carpetddsaddition.feature.commandcamera.compat.CommandCameraCompat;
 //$$ import net.minecraft.server.MinecraftServer;
 //$$ import net.minecraft.server.level.ServerPlayer;
@@ -32,13 +32,15 @@ package carpetddsaddition.network;
 public final class XtpServerNetwork {
     private XtpServerNetwork() {}
 
-    //#if MC >= 11601 && MC <= 260300
+    //#if MC >= 11601 && MC <= 260401
     //$$ private static final int LENGTH = 58;
     //$$ private static final long MAX_AGE_MILLIS = 10_000L;
     //$$ private static final Map<UUID, Long> RECENT = new LinkedHashMap<>();
     //$$
     //$$ public static void handle(ServerGamePacketListenerImpl listener, byte[] bytes) {
-    //#if MC >= 12001
+    //#if MC >= 260400
+    //$$     MinecraftServer server = listener.player.level().getServer();
+    //#elseif MC >= 12001
     //$$     MinecraftServer server = listener.player.serverLevel().getServer();
     //#else
     //$$     MinecraftServer server = listener.player.level.getServer();

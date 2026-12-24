@@ -27,10 +27,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
     @Unique private BetterTotemOfUndying.PendingUse dds$pendingTotem;
+    @Unique private ItemStack dds$handTotem;
+    @Unique private int dds$handTotemCount;
 
     @Inject(method = "checkTotemDeathProtection", at = @At("HEAD"))
     private void dds$resetTotem(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
         dds$pendingTotem = null;
+        Object entity = this;
+        dds$handTotem = entity instanceof ServerPlayer
+                ? BetterTotemOfUndying.handTotemBeforeUse((ServerPlayer) entity) : ItemStack.EMPTY;
+        dds$handTotemCount = dds$handTotem.getCount();
     }
 
     @WrapOperation(method = "checkTotemDeathProtection",
@@ -50,11 +56,13 @@ public abstract class LivingEntityMixin {
     @Inject(method = "checkTotemDeathProtection", at = @At("RETURN"))
     private void dds$finishTotem(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
         BetterTotemOfUndying.PendingUse pending = dds$pendingTotem;
+        ItemStack handTotem = dds$handTotem;
+        int before = dds$handTotemCount;
         dds$pendingTotem = null;
-        if (pending == null || !Boolean.TRUE.equals(cir.getReturnValue())) return;
-        if (!pending.consume()) {
-            org.apache.logging.log4j.LogManager.getLogger("carpet-dds-addition")
-                    .error("Stored totem source was invalidated after vanilla protection succeeded");
-        }
+        dds$handTotem = null;
+        dds$handTotemCount = 0;
+        Object entity = this;
+        if (Boolean.TRUE.equals(cir.getReturnValue()) && entity instanceof ServerPlayer)
+            BetterTotemOfUndying.finish((ServerPlayer) entity, pending, handTotem, before);
     }
 }

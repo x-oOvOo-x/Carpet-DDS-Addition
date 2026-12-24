@@ -71,7 +71,9 @@ def audit(directory, config, *, ownership_contract=None):
     if ownership_contract is not None:
         nodes = ownership_contract.get("targets", [])
         ownership_targets = {node["minecraft"]: node for node in nodes}
-        if (len(nodes) != len(ownership_targets) or set(ownership_targets) != set(targets)
+        if len(nodes) != len(ownership_targets):
+            raise ValueError("duplicate ownership contract target")
+        if (set(ownership_targets) != set(targets)
                 or any(node.get("ddsStatus") != "active"
                        or node.get("tweakNodeStatus") != "active"
                        or node.get("wireMode") not in {
@@ -90,7 +92,7 @@ def audit(directory, config, *, ownership_contract=None):
             raise ValueError(f"duplicate runtime JAR for {version}")
         files[version] = path
     if set(files) != set(targets):
-        raise ValueError(f"incorrect 21-target JAR set: missing={sorted(set(targets)-set(files))}, extra={sorted(set(files)-set(targets))}")
+        raise ValueError(f"incorrect active-target JAR set: missing={sorted(set(targets)-set(files))}, extra={sorted(set(files)-set(targets))}")
 
     for version, jar in files.items():
         with ZipFile(jar) as archive:

@@ -11,7 +11,7 @@ final class QuickContainerAccessCarriedEnderOriginContractTest {
 
     @Test void vanillaClicksCaptureOnlyRealEnderPickups() throws IOException {
         String s = read("src/main/java/carpetddsaddition/feature/quickcontaineraccess/compat/QuickContainerAccessCarriedEnderOrigins.java");
-        assertTrue(s.contains("MC >= 11404 && MC <= 260300"));
+        assertTrue(s.contains("MC >= 11404 && MC <= 260401"));
         assertTrue(s.contains("PENDING.put(viewer, new Pickup("));
         assertTrue(s.contains("\"PICKUP\".equals(type) && button == 0"));
         assertTrue(s.contains("\"SWAP\".equals(type) && button == 9"));
@@ -55,7 +55,7 @@ final class QuickContainerAccessCarriedEnderOriginContractTest {
 
     @Test void provenanceClassUsesTheLegacyPreprocessorCore() throws IOException {
         String source = read("src/main/java/carpetddsaddition/feature/quickcontaineraccess/compat/QuickContainerAccessCarriedEnderOrigins.java");
-        int gate = source.indexOf("//#if MC >= 11404 && MC <= 260300");
+        int gate = source.indexOf("//#if MC >= 11404 && MC <= 260401");
         int fallback = source.lastIndexOf("//#else");
         assertTrue(gate >= 0 && fallback > gate);
         String active = source.substring(gate, fallback);
@@ -81,7 +81,7 @@ final class QuickContainerAccessCarriedEnderOriginContractTest {
         assertTrue(body.contains("dev.dubhe.gugle.carpet.tools.player.PlayerInventoryMenu"));
         assertTrue(body.contains("WithButtonPlayerInventoryScreenHandler"));
         assertTrue(body.contains("PlayerEnderChestScreenHandler"));
-        assertTrue(body.contains("//#if MC >= 11404 && MC <= 260300"));
+        assertTrue(body.contains("//#if MC >= 11404 && MC <= 260401"));
         assertTrue(body.indexOf("return null;") < body.indexOf("return owner != null ? owner : viewer;"));
     }
 
@@ -106,13 +106,13 @@ final class QuickContainerAccessCarriedEnderOriginContractTest {
         String storage = read("src/main/java/carpetddsaddition/feature/quickcontaineraccess/compat/QuickContainerAccessStorage.java");
         String compat = read("src/main/java/carpetddsaddition/feature/quickcontaineraccess/compat/QuickContainerAccessCompat.java");
         String sessions = read("src/main/java/carpetddsaddition/feature/quickcontaineraccess/compat/QuickContainerAccessSession.java");
-        assertTrue(origins.contains("//#if MC >= 11404 && MC <= 260300"));
+        assertTrue(origins.contains("//#if MC >= 11404 && MC <= 260401"));
         assertTrue(origins.contains("//#if MC >= 11904"));
         assertTrue(origins.contains("private static Object currentSession("));
         assertTrue(origins.contains("viewer.serverLevel().getServer().getPlayerList().getPlayer(owner.getUUID()) == owner"));
         assertTrue(origins.contains("viewer.level.getServer().getPlayerList().getPlayer(owner.getUUID()) == owner"));
         assertTrue(origins.contains("origin.session != null && currentSession(viewer, menu, owner) != origin.session"));
-        assertTrue(storage.contains("//#if MC >= 11404 && MC <= 260300"));
+        assertTrue(storage.contains("//#if MC >= 11404 && MC <= 260401"));
         assertTrue(storage.contains("if (carriedOwner == null) return true;"));
         assertTrue(compat.contains("QuickContainerAccessCarriedEnderOrigins.beforeVanillaClick(player, menu, slotId, button, clickType)"));
         assertTrue(compat.contains("QuickContainerAccessCarriedEnderOrigins.afterVanillaClick(player)"));

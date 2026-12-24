@@ -12,9 +12,13 @@ package carpetddsaddition.mixin.feature.undoredo;
 //$$ import net.minecraft.commands.CommandBuildContext;
 //$$ import net.minecraft.commands.CommandSourceStack;
 //$$ import net.minecraft.commands.Commands;
+//#if MC < 260400
 //$$ import org.spongepowered.asm.mixin.Final;
+//#endif
 //$$ import org.spongepowered.asm.mixin.Mixin;
+//#if MC < 260400
 //$$ import org.spongepowered.asm.mixin.Shadow;
+//#endif
 //$$ import org.spongepowered.asm.mixin.injection.At;
 //$$ import org.spongepowered.asm.mixin.injection.Inject;
 //$$ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -28,12 +32,20 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$ // 在服务端命令树注册撤销与重做指令。
 //$$ @Mixin(Commands.class)
 //$$ public abstract class CommandsMixin {
+//#if MC >= 260400
+//$$     @Inject(method = "registerVanillaCommands", at = @At("RETURN"))
+//$$     private static void dds$registerUndoRedo(CommandDispatcher<CommandSourceStack> dispatcher,
+//$$                                             Commands.CommandSelection environment, CommandBuildContext context, CallbackInfo ci) {
+//$$         UndoRedoCommandCompat.register(dispatcher);
+//$$     }
+//#else
 //$$     @Shadow @Final private CommandDispatcher<CommandSourceStack> dispatcher;
 //$$     @Inject(method = "<init>", at = @At("RETURN"))
 //$$     private void dds$registerUndoRedo(Commands.CommandSelection environment,
 //$$                                       CommandBuildContext commandBuildContext, CallbackInfo ci) {
 //$$         UndoRedoCommandCompat.register(dispatcher);
 //$$     }
+//#endif
 //$$ }
 //#else
 @Pseudo

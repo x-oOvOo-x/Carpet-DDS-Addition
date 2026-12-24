@@ -7,7 +7,7 @@
 package carpetddsaddition.feature.quickcontaineraccess.compat;
 
 import net.minecraft.world.entity.player.Player;
-//#if MC >= 11404 && MC <= 260300
+//#if MC >= 11404 && MC <= 260401
 import carpetddsaddition.core.inventory.DdsCanonicalSlotMapping;
 import carpetddsaddition.core.inventory.DdsCarriedScratchSwap;
 import carpetddsaddition.core.inventory.DdsDirectSlotAccess;
@@ -59,7 +59,7 @@ import net.minecraft.world.inventory.CartographyTableMenu;
 final class QuickContainerAccessMenuFactory {
     private QuickContainerAccessMenuFactory() {}
 
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     static AbstractContainerMenu create(int containerId, Inventory inventory, ServerPlayer viewer, ServerPlayer owner,
                                         ItemStack source, QuickContainerAccessItems.MenuKind kind, int openedSize,
                                         DdsEnderMenuFactory enderMenuFactory) {
@@ -108,7 +108,9 @@ final class QuickContainerAccessMenuFactory {
     }
 
     private static ContainerLevelAccess createLevelAccess(ServerPlayer player) {
-        //#if MC >= 12001
+        //#if MC >= 260400
+        //$$ return ContainerLevelAccess.create(player.level(), player.blockPosition());
+        //#elseif MC >= 12001
         //$$ return ContainerLevelAccess.create(player.serverLevel(), player.blockPosition());
         //#else
         //#if MC >= 11601
@@ -258,7 +260,12 @@ final class QuickContainerAccessMenuFactory {
     private static final class ContainerRestrictedSlot extends Slot {
         private final int containerSlot;
         private ContainerRestrictedSlot(Container container, int containerSlot, int x, int y) {
-            super(container, containerSlot, x, y); this.containerSlot = containerSlot;
+            //#if MC >= 260400
+            //$$ super(container, containerSlot, x, y, Slot.Section.CONTAINER);
+            //#else
+            super(container, containerSlot, x, y);
+            //#endif
+            this.containerSlot = containerSlot;
         }
         @Override public boolean mayPlace(ItemStack stack) { return container.canPlaceItem(containerSlot, stack) && super.mayPlace(stack); }
     }

@@ -20,7 +20,7 @@ import java.util.UUID;
 import net.minecraft.world.level.dimension.DimensionType;
 //#endif
 
-//#if MC >= 12104 && MC <= 260300
+//#if MC >= 12104 && MC <= 260401
 //$$ import carpet.patches.EntityPlayerMPFake;
 //$$ import carpetddsaddition.mixin.feature.fakeplayerdistance.ServerChunkCacheAccessor;
 //$$ import net.minecraft.server.level.ChunkMap;
@@ -41,7 +41,7 @@ public final class FakePlayerDistanceCompat {
 
     /** Current release boundary; earlier adapters are intentionally inactive. */
     public static boolean supportedVersion() {
-        //#if MC >= 12111 && MC <= 260300
+        //#if MC >= 12111 && MC <= 260401
         //$$ return true;
         //#else
         return false;
@@ -60,7 +60,13 @@ public final class FakePlayerDistanceCompat {
 
     /** Version-gated report; does not mistake tracking for PLAYER_LOADING. */
     public static FakePlayerDistanceCapabilities capabilities() {
-        //#if MC >= 260300
+        //#if MC >= 260400
+        //#if MC >= 260401
+        //$$ return FakePlayerDistanceCapabilities.forMinecraft(260401);
+        //#else
+        //$$ return FakePlayerDistanceCapabilities.forMinecraft(260400);
+        //#endif
+        //#elseif MC >= 260300
         //$$ return FakePlayerDistanceCapabilities.forMinecraft(260300);
         //#elseif MC >= 260200
         //$$ return FakePlayerDistanceCapabilities.forMinecraft(260200);
@@ -135,7 +141,7 @@ public final class FakePlayerDistanceCompat {
     /** Read the native per-world player loading baseline without loading any chunk.
      * 只读当前维度原生加载图基准，不触发区块加载。 */
     public static int nativeLoadingBaseline(ServerPlayer player) {
-        //#if MC >= 12111 && MC <= 260300
+        //#if MC >= 12111 && MC <= 260401
         //$$ ChunkMap map = ((ServerChunkCacheAccessor) levelOf(player).getChunkSource()).dds$getChunkMap();
         //$$ return ((FakePlayerLoadingGraphAccess) map.getDistanceManager()).dds$playerBaseThreshold();
         //#else
@@ -146,7 +152,7 @@ public final class FakePlayerDistanceCompat {
     /** Immediate source reweighting following a UUID profile update. */
     public static void refresh(MinecraftServer server, UUID playerId) {
         if (!supportedVersion()) return;
-        //#if MC >= 12104 && MC <= 260300
+        //#if MC >= 12104 && MC <= 260401
         //$$ if (server == null || playerId == null) return;
         //$$ ServerPlayer player = server.getPlayerList().getPlayer(playerId);
         //$$ if (!(player instanceof EntityPlayerMPFake)) return;
@@ -163,7 +169,7 @@ public final class FakePlayerDistanceCompat {
 
     public static void refreshAll(MinecraftServer server) {
         if (!supportedVersion()) return;
-        //#if MC >= 12104 && MC <= 260300
+        //#if MC >= 12104 && MC <= 260401
         //$$ if (server == null) return;
         //$$ for (ServerPlayer player : server.getPlayerList().getPlayers()) {
         //$$     if (!(player instanceof EntityPlayerMPFake)) continue;
@@ -179,7 +185,7 @@ public final class FakePlayerDistanceCompat {
     /** Best-effort Vanilla graph rollback after a latched failure. */
     public static void restoreVanilla(MinecraftServer server) {
         if (!supportedVersion()) return;
-        //#if MC >= 12104 && MC <= 260300
+        //#if MC >= 12104 && MC <= 260401
         //$$ java.util.List<RuntimeException> failures = new java.util.ArrayList<>();
         //$$ for (ServerLevel level : server.getAllLevels()) {
         //$$     try {

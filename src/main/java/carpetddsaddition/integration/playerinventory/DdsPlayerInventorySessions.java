@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.integration.playerinventory;
 
-//#if MC >= 11904 && MC <= 260300
+//#if MC >= 11904 && MC <= 260401
 //$$ import carpet.patches.EntityPlayerMPFake;
 //$$ import carpetddsaddition.core.inventory.DdsCarriedScratchSwap;
 //$$ import carpetddsaddition.core.inventory.DdsInventoryOwnerView;

@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.integration.gca.fakeplayer.network;
 
-//#if MC >= 11904 && MC <= 260300
+//#if MC >= 11904 && MC <= 260401
 //$$ import carpet.helpers.EntityPlayerActionPack.ActionType;
 //$$ import carpet.patches.EntityPlayerMPFake;
 //$$ import carpetddsaddition.feature.playerinventoryextension.PlayerInventoryExtension;

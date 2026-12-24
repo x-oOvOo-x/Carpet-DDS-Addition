@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.feature.quickcontaineraccess.compat;
 
-//#if MC >= 11404 && MC <= 260300
+//#if MC >= 11404 && MC <= 260401
 //#if MC >= 11904
 //$$ import carpetddsaddition.integration.playerinventory.DdsPlayerInventorySessions;
 //#endif

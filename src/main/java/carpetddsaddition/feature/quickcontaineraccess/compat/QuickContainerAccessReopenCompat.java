@@ -4,7 +4,7 @@
  */
 package carpetddsaddition.feature.quickcontaineraccess.compat;
 
-//#if MC >= 11404 && MC <= 260300
+//#if MC >= 11404 && MC <= 260401
 import carpetddsaddition.core.inventory.DdsReopenableMenu;
 import carpetddsaddition.integration.playerinventory.DdsPlayerInventoryReopenCompat;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,7 +19,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 final class QuickContainerAccessReopenCompat {
     private QuickContainerAccessReopenCompat() {}
 
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     static DdsReopenableMenu forInventory(ServerPlayer viewer, AbstractContainerMenu menu, ServerPlayer owner, Container source) {
         return DdsPlayerInventoryReopenCompat.forInventory(viewer, menu, owner, source);
     }

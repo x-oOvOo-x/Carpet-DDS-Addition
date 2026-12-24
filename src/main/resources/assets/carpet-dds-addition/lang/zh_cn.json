@@ -40,6 +40,7 @@
   "carpetddsaddition.fakeplayerdistance.changed.loading.legacy": "%s | 加载：%s → 预计 %s/%s",
   "carpetddsaddition.fakeplayerdistance.probe.legacy": "%s｜偏移 (%d,%d) → 区块 (%d,%d)：旧版 PLAYER 票据 %s（共享、只读）",
   "carpetddsaddition.fakeplayerdistance.status.title": "假人距离 · %s",
+  "carpetddsaddition.fakeplayerdistance.status.joinHint": "加入时的配置 · 点击查询",
   "carpetddsaddition.fakeplayerdistance.label.verified": "已验收",
   "carpetddsaddition.fakeplayerdistance.label.experimental": "实验适配 · 待验收",
   "carpetddsaddition.fakeplayerdistance.capabilities.title": "假人距离能力",
@@ -57,5 +58,8 @@
   "carpetddsaddition.fakeplayerdistance.status.disabled": "规则关闭 · 使用服务器距离",
   "carpetddsaddition.fakeplayerdistance.probe.simulation": "模拟快照 | 方块刻：%s | 实体刻：%s",
   "carpetddsaddition.fakeplayerdistance.label.pending": "待验收",
-  "carpetddsaddition.fakeplayerdistance.capabilities.simulationSetting": "原版模拟距离"
+  "carpetddsaddition.fakeplayerdistance.capabilities.simulationSetting": "原版模拟距离",
+  "carpetddsaddition.bettertotemofundying.reserve.low": "不死图腾余量不足，剩余 %d 个",
+  "carpetddsaddition.bettertotemofundying.reserve.last": "警告：仅剩最后一个不死图腾！",
+  "carpetddsaddition.bettertotemofundying.reserve.empty": "警告：不死图腾已耗尽！"
 }

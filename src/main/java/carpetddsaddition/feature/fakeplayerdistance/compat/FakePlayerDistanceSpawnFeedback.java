@@ -37,6 +37,7 @@ public final class FakePlayerDistanceSpawnFeedback {
     //$$ private static final class Pending {
     //$$     final CommandSourceStack source;
     //$$     final long created;
+    //$$     ServerPlayer decoratedPlayer;
     //$$     Pending(CommandSourceStack source, long created) {
     //$$         this.source = source;
     //$$         this.created = created;
@@ -68,6 +69,31 @@ public final class FakePlayerDistanceSpawnFeedback {
         //#endif
     }
 
+    /** A shared broadcast uses the initiating command's locale, not the fake's client locale.
+     * 广播共用召唤命令发起者的语言，不读取假人的客户端语言。
+     */
+    public static CommandSourceStack sourceForJoin(MinecraftServer server, ServerPlayer player) {
+        //#if MC >= 12111 && MC <= 260401
+        //$$ if (server != boundServer) return null;
+        //$$ prune(System.nanoTime());
+        //$$ Pending request = PENDING.get(player.getName().getString().toLowerCase(Locale.ROOT));
+        //$$ return request == null ? null : request.source;
+        //#else
+        return null;
+        //#endif
+    }
+
+    /** Record only a successfully broadcast decoration for this exact join.
+     * 仅记录实际完成广播的本次假人加入事件。
+     */
+    public static void markJoinDecorated(MinecraftServer server, ServerPlayer player) {
+        //#if MC >= 12111 && MC <= 260401
+        //$$ if (server != boundServer) return;
+        //$$ Pending request = PENDING.get(player.getName().getString().toLowerCase(Locale.ROOT));
+        //$$ if (request != null) request.decoratedPlayer = player;
+        //#endif
+    }
+
     public static void onPlayerJoined(ServerPlayer player) {
         //#if MC >= 12104
         //$$ if (!(player instanceof EntityPlayerMPFake) || ((EntityPlayerMPFake) player).isAShadow) return;
@@ -80,6 +106,10 @@ public final class FakePlayerDistanceSpawnFeedback {
         //$$ if (!DDSRules.fakePlayerChunkDistanceControl()) return;
         //$$ ServerPlayer sender = request.source.getPlayer();
         //$$ if (sender != null && server.getPlayerList().getPlayer(sender.getUUID()) != sender) return;
+        //$$ // Console and faults still receive the existing status; an unavailable hook falls back naturally.
+        //$$ // 控制台、故障及未成功注入的情况保留原反馈。
+        //$$ if (sender != null && request.decoratedPlayer == player
+        //$$         && !carpetddsaddition.feature.fakeplayerdistance.FakePlayerDistanceFailSafe.isFaulted()) return;
         //$$ FakePlayerDistanceMessages.sendStatus(request.source, player, true);
         //#endif
     }

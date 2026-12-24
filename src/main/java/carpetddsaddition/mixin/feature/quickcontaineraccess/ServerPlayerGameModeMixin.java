@@ -8,7 +8,7 @@ package carpetddsaddition.mixin.feature.quickcontaineraccess;
 
 import carpetddsaddition.feature.quickcontaineraccess.compat.QuickContainerAccessCompat;
 import net.minecraft.server.level.ServerPlayerGameMode;
-//#if MC >= 11404 && MC <= 260300
+//#if MC >= 11404 && MC <= 260401
 //#if MC < 11600
 import net.minecraft.world.entity.player.Player;
 //#else
@@ -31,7 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 // 在原版使用或放置前处理随身容器交互。
 @Mixin(ServerPlayerGameMode.class)
 public abstract class ServerPlayerGameModeMixin {
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     @Inject(method = "useItem", at = @At("HEAD"), cancellable = true)
     private void dds$quickContainerUseInAir(
             //#if MC < 11600

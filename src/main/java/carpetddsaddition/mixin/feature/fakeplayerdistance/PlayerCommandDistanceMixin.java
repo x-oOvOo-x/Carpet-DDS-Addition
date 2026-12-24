@@ -18,8 +18,13 @@ package carpetddsaddition.mixin.feature.fakeplayerdistance;
 //$$ import carpetddsaddition.feature.fakeplayerdistance.compat.FakePlayerDistanceSpawnFeedback;
 //$$ import carpetddsaddition.generated.DDSRules;
 //$$ import com.mojang.brigadier.CommandDispatcher;
+//#if MC >= 260400
+//$$ import net.minecraft.commands.arguments.IntegerArgument;
+//$$ import net.minecraft.commands.arguments.StringArgument;
+//#else
 //$$ import com.mojang.brigadier.arguments.IntegerArgumentType;
 //$$ import com.mojang.brigadier.arguments.StringArgumentType;
+//#endif
 //$$ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 //$$ import com.mojang.brigadier.context.CommandContext;
 //$$ import com.mojang.brigadier.tree.CommandNode;
@@ -27,7 +32,7 @@ package carpetddsaddition.mixin.feature.fakeplayerdistance;
 //$$ import net.minecraft.commands.CommandSourceStack;
 //$$ import net.minecraft.commands.Commands;
 //$$ import net.minecraft.server.level.ServerPlayer;
-//#if MC >= 12104 && MC <= 260300
+//#if MC >= 12104 && MC <= 260401
 //$$ import net.minecraft.world.level.ChunkPos;
 //$$ import net.minecraft.server.level.ChunkMap;
 //$$ import net.minecraft.server.level.ServerLevel;
@@ -47,9 +52,9 @@ import org.spongepowered.asm.mixin.Pseudo;
 
 /**
  * CDA-only command retaining Carpet's existing /player permission
- * predicate and cantManipulate target check. Only MC 1.21.11, 26.1.2, 26.2 and 26.3
+ * predicate and cantManipulate target check. Only MC 1.21.11, 26.1.2, 26.2, 26.3, 26.4 and 26.4.1
  * have native runtime-accepted Loading and Simulation contributions.
- * 仅 1.21.11、26.1.2、26.2、26.3 的原生加载与模拟贡献已完成实机验收。
+ * 仅 1.21.11、26.1.2、26.2、26.3、26.4、26.4.1 的原生加载与模拟贡献已完成实机验收。
  */
 //#if MC >= 12104
 //$$ @Mixin(value = PlayerCommand.class, remap = false)
@@ -65,7 +70,11 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$     private static void dds$beginSpawn(CommandContext<CommandSourceStack> context,
 //$$                                        CallbackInfoReturnable<Integer> cir) {
 //$$         FakePlayerDistanceSpawnFeedback.begin(context.getSource(),
+//#if MC >= 260400
+//$$                 StringArgument.getString(context, "player"));
+//#else
 //$$                 StringArgumentType.getString(context, "player"));
+//#endif
 //$$     }
 //$$ //
 //$$     @Inject(method = "spawn", at = @At("RETURN"))
@@ -73,7 +82,11 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$                                         CallbackInfoReturnable<Integer> cir) {
 //$$         if (cir.getReturnValue() != 1)
 //$$             FakePlayerDistanceSpawnFeedback.cancel(context.getSource(),
+//#if MC >= 260400
+//$$                     StringArgument.getString(context, "player"));
+//#else
 //$$                     StringArgumentType.getString(context, "player"));
+//#endif
 //$$     }
 //$$ //
 //$$     @Inject(method = "register", at = @At("TAIL"))
@@ -88,29 +101,67 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$                 .then(Commands.literal("capabilities").executes(PlayerCommandDistanceMixin::capabilities))
 //$$                 .then(Commands.literal("loading")
 //$$                         .then(Commands.literal("server").executes(c -> update(c, FakePlayerDistanceProfile.INHERIT)))
+//#if MC >= 260400
+//$$                         .then(Commands.argument("chunks", IntegerArgument.integer(
+//$$                                 FakePlayerDistanceProfile.MIN_DISTANCE, FakePlayerDistanceProfile.MAX_DISTANCE))
+//$$                                 .executes(c -> update(c, IntegerArgument.getInteger(c, "chunks")))));
+//#else
 //$$                         .then(Commands.argument("chunks", IntegerArgumentType.integer(
 //$$                                 FakePlayerDistanceProfile.MIN_DISTANCE, FakePlayerDistanceProfile.MAX_DISTANCE))
 //$$                                 .executes(c -> update(c, IntegerArgumentType.getInteger(c, "chunks")))));
-//#if MC >= 12104 && MC <= 260300
+//#endif
+//#if MC >= 12104 && MC <= 260401
 //$$ distance.then(Commands.literal("simulation")
 //$$         .then(Commands.literal("server").executes(c ->
 //$$                 updateSimulation(c, FakePlayerDistanceProfile.INHERIT)))
+//#if MC >= 260400
+//$$         .then(Commands.argument("chunks", IntegerArgument.integer(
+//#else
 //$$         .then(Commands.argument("chunks", IntegerArgumentType.integer(
+//#endif
 //$$                 FakePlayerDistanceProfile.MIN_DISTANCE, FakePlayerDistanceProfile.MAX_DISTANCE))
+//#if MC >= 260400
+//$$                 .executes(c -> updateSimulation(c, IntegerArgument.getInteger(c, "chunks")))));
+//#else
 //$$                 .executes(c -> updateSimulation(c, IntegerArgumentType.getInteger(c, "chunks")))));
+//#endif
 //$$         distance.then(Commands.literal("probe")
+//#if MC >= 260400
+//$$                 .then(Commands.argument("dx", IntegerArgument.integer(-32, 32))
+//#else
 //$$                 .then(Commands.argument("dx", IntegerArgumentType.integer(-32, 32))
+//#endif
+//#if MC >= 260400
+//$$                         .then(Commands.argument("dz", IntegerArgument.integer(-32, 32))
+//#else
 //$$                         .then(Commands.argument("dz", IntegerArgumentType.integer(-32, 32))
+//#endif
 //$$                                 .executes(PlayerCommandDistanceMixin::probe))));
 //#if MC >= 12105
 //$$         distance.then(Commands.literal("history")
+//#if MC >= 260400
+//$$                 .then(Commands.argument("dx", IntegerArgument.integer(-32, 32))
+//#else
 //$$                 .then(Commands.argument("dx", IntegerArgumentType.integer(-32, 32))
+//#endif
+//#if MC >= 260400
+//$$                         .then(Commands.argument("dz", IntegerArgument.integer(-32, 32))
+//#else
 //$$                         .then(Commands.argument("dz", IntegerArgumentType.integer(-32, 32))
+//#endif
 //$$                                 .executes(PlayerCommandDistanceMixin::history))));
 //#endif
 //$$ distance.then(Commands.literal("tickets")
+//#if MC >= 260400
+//$$         .then(Commands.argument("dx", IntegerArgument.integer(-32, 32))
+//#else
 //$$         .then(Commands.argument("dx", IntegerArgumentType.integer(-32, 32))
+//#endif
+//#if MC >= 260400
+//$$                 .then(Commands.argument("dz", IntegerArgument.integer(-32, 32))
+//#else
 //$$                 .then(Commands.argument("dz", IntegerArgumentType.integer(-32, 32))
+//#endif
 //$$                         .executes(PlayerCommandDistanceMixin::tickets))));
 //#endif
 //$$         target.addChild(distance.build());
@@ -149,7 +200,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$                     "carpetddsaddition.fakeplayerdistance.error.fallback");
 //$$             return false;
 //$$         }
-//$$         if (!DDSRules.fakePlayerChunkDistanceControl()) {
+//$$         if (!FakePlayerDistanceCompat.supportedVersion() || !DDSRules.fakePlayerChunkDistanceControl()) {
 //$$             FakePlayerDistanceMessages.send(context.getSource(),
 //$$                     "carpetddsaddition.fakeplayerdistance.error.disabled");
 //$$             return false;
@@ -164,7 +215,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$         return true;
 //$$     }
 //$$ //
-//#if MC >= 12104 && MC <= 260300
+//#if MC >= 12104 && MC <= 260401
 //$$     /**
 //$$      * Read-only instantaneous ticket evidence. Vanilla tickets are shared
 //$$      * by all players and other contributors; do not attribute to this fake.
@@ -172,8 +223,16 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$     private static int probe(CommandContext<CommandSourceStack> context) {
 //$$         ServerPlayer player = fake(context);
 //$$         if (player == null) return 0;
+//#if MC >= 260400
+//$$         int dx = IntegerArgument.getInteger(context, "dx");
+//#else
 //$$         int dx = IntegerArgumentType.getInteger(context, "dx");
+//#endif
+//#if MC >= 260400
+//$$         int dz = IntegerArgument.getInteger(context, "dz");
+//#else
 //$$         int dz = IntegerArgumentType.getInteger(context, "dz");
+//#endif
 //$$         ChunkPos center = player.chunkPosition();
 //$$         ChunkPos target = new ChunkPos(FakePlayerDistanceCompat.chunkX(center) + dx, FakePlayerDistanceCompat.chunkZ(center) + dz);
 //$$         ServerLevel level = FakePlayerDistanceCompat.levelOf(player);
@@ -230,13 +289,21 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$     }
 //$$ //
 //#endif
-//#if MC >= 12104 && MC <= 260300
+//#if MC >= 12104 && MC <= 260401
 //$$     /** Bounded native mutation history, read-only and not per-player attribution. */
 //$$     private static int history(CommandContext<CommandSourceStack> context) {
 //$$         ServerPlayer player = fake(context);
 //$$         if (player == null) return 0;
+//#if MC >= 260400
+//$$         int dx = IntegerArgument.getInteger(context, "dx");
+//#else
 //$$         int dx = IntegerArgumentType.getInteger(context, "dx");
+//#endif
+//#if MC >= 260400
+//$$         int dz = IntegerArgument.getInteger(context, "dz");
+//#else
 //$$         int dz = IntegerArgumentType.getInteger(context, "dz");
+//#endif
 //$$         ChunkPos center = player.chunkPosition();
 //$$         ChunkPos target = new ChunkPos(FakePlayerDistanceCompat.chunkX(center) + dx, FakePlayerDistanceCompat.chunkZ(center) + dz);
 //$$         ServerLevel level = FakePlayerDistanceCompat.levelOf(player);
@@ -250,13 +317,21 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$     }
 //$$ //
 //#endif
-//#if MC >= 12104 && MC <= 260300
+//#if MC >= 12104 && MC <= 260401
 //$$ /** Read the native TicketStorage in one target Chunk; no mutation or watch. */
 //$$ private static int tickets(CommandContext<CommandSourceStack> context) {
 //$$     ServerPlayer player = fake(context);
 //$$     if (player == null) return 0;
+//#if MC >= 260400
+//$$     int dx = IntegerArgument.getInteger(context, "dx");
+//#else
 //$$     int dx = IntegerArgumentType.getInteger(context, "dx");
+//#endif
+//#if MC >= 260400
+//$$     int dz = IntegerArgument.getInteger(context, "dz");
+//#else
 //$$     int dz = IntegerArgumentType.getInteger(context, "dz");
+//#endif
 //$$     ChunkPos center = player.chunkPosition();
 //$$     ChunkPos target = new ChunkPos(FakePlayerDistanceCompat.chunkX(center) + dx, FakePlayerDistanceCompat.chunkZ(center) + dz);
 //$$     ServerLevel level = FakePlayerDistanceCompat.levelOf(player);
@@ -272,7 +347,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$ }
 //$$ //
 //#endif
-//#if MC >= 12104 && MC <= 260300
+//#if MC >= 12104 && MC <= 260401
 //$$ /** Server-authoritative simulation setting; other modern ports remain experimental. */
 //$$ private static int updateSimulation(CommandContext<CommandSourceStack> context, int requested) {
 //$$     ServerPlayer player = fake(context);
@@ -292,7 +367,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$             ? FakePlayerDistanceMessages.format(context.getSource(),
 //$$                     "carpetddsaddition.fakeplayerdistance.label.server")
 //$$             : Integer.toString(requested);
-//#if MC >= 12111 && MC <= 260300
+//#if MC >= 12111 && MC <= 260401
 //$$     FakePlayerDistanceMessages.send(context.getSource(),
 //$$             "carpetddsaddition.fakeplayerdistance.changed.simulation.verified",
 //#else
@@ -319,7 +394,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$         String configured = requested == FakePlayerDistanceProfile.INHERIT
 //$$                 ? FakePlayerDistanceMessages.format(context.getSource(), "carpetddsaddition.fakeplayerdistance.label.server")
 //$$                 : Integer.toString(requested);
-//#if MC >= 12111 && MC <= 260300
+//#if MC >= 12111 && MC <= 260401
 //$$         FakePlayerDistanceMessages.send(context.getSource(), "carpetddsaddition.fakeplayerdistance.changed.loading.verified",
 //#elseif MC >= 12105
 //$$         FakePlayerDistanceMessages.send(context.getSource(), "carpetddsaddition.fakeplayerdistance.changed.loading.experimental",

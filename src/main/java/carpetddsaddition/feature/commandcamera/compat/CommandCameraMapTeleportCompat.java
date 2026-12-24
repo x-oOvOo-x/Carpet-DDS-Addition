@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.feature.commandcamera.compat;
 
-//#if MC >= 11601 && MC <= 260300
+//#if MC >= 11601 && MC <= 260401
 //$$ import net.minecraft.server.level.ServerLevel;
 //$$ import net.minecraft.server.level.ServerPlayer;
 //$$ import net.minecraft.world.level.GameType;
@@ -20,7 +20,7 @@ package carpetddsaddition.feature.commandcamera.compat;
 public final class CommandCameraMapTeleportCompat {
     private CommandCameraMapTeleportCompat() {}
 
-    //#if MC >= 11601 && MC <= 260300
+    //#if MC >= 11601 && MC <= 260401
     //$$ public static boolean tryHandle(ServerPlayer player, String rawCommand) {
     //$$     if (!CommandCameraCompat.isCamera(player)) return false;
     //$$     Request request = parse(rawCommand);

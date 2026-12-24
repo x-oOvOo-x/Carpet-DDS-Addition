@@ -5,12 +5,14 @@
   "compatibilityLevel": "${mixin_compatibility}",
   "mixins": [
     "feature.playershulkerrestock.ServerPlayerGameModeMixin",
+    "feature.playershulkerrestock.ServerGamePacketListenerAutoRestockMixin",
+    "feature.materialsupply.RandomizableContainerBlockEntityMixin",
     "feature.playershulkerrestock.LivingEntityMixin",
     "feature.iceplacewater.BlockItemMixin",
     "feature.candlefreeplacement.CandleBlockMixin",
     "feature.snifferegg.SnifferEggBlockMixin",
     "feature.noairborneminingpenalty.PlayerMixin",
-    "feature.easymining.BlockStateBaseMixin",
+    "feature.easymining.BlockHardnessMixin",
     "feature.mendingabsorbxp.ServerPlayerMixin",
     "feature.mendingabsorbxp.PlayerListMixin",
     "feature.bettertotemofundying.LivingEntityMixin",
@@ -71,7 +73,6 @@
     "network.ServerCustomPayloadMixin",
     "feature.commandcamera.CommandsMixin",
     "feature.hat.CommandsMixin",
-    "feature.hat.RightClickMixin",
     "feature.hat.HeadSlotMixin",
     "feature.commandcamera.ServerGamePacketListenerImplMixin",
     "feature.commandcamera.PlayerListMixin",
@@ -145,6 +146,7 @@
     "integration.org.OrgPlayerMenuContextMixin",
     "integration.carpet.SettingsManagerMixin",
     "feature.fakeplayerdistance.PlayerCommandDistanceMixin",
+    "feature.fakeplayerdistance.PlayerListJoinMessageMixin",
     "feature.fakeplayerdistance.ChunkMapMixin",
     "feature.fakeplayerdistance.ServerChunkCacheAccessor",
     "feature.fakeplayerdistance.DistanceManagerLoadingMixin",
@@ -157,7 +159,8 @@
     "feature.fakeplayerdistance.DistanceManagerLegacyLoadingMixin",
     "feature.fakeplayerdistance.PlayerTicketTrackerLegacyLoadingMixin",
     "feature.fakeplayerdistance.FixedPlayerDistanceChunkTrackerLegacyLoadingMixin",
-    "feature.fakeplayerdistance.TicketStoragePlayerLoadingTraceMixin"
+    "feature.fakeplayerdistance.TicketStoragePlayerLoadingTraceMixin",
+    "feature.disablemovementspeedlimit.ServerGamePacketListenerImplMixin"
   ],
   "client": [],
   "injectors": {

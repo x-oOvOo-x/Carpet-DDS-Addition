@@ -58,7 +58,7 @@ final class DdsClientOwnershipHandoffContractTest {
     void canonicalContractDrivesPermanentProductionOwnershipMarkers() throws IOException {
         String contract = compactContract();
         for (String version : new String[]{
-                "26.3", "26.2", "26.1.2", "1.21.11", "1.21.10", "1.21.9", "1.21.8", "1.21.5",
+                "26.4.1", "26.4", "26.3", "26.2", "26.1.2", "1.21.11", "1.21.10", "1.21.9", "1.21.8", "1.21.5",
                 "1.21.4", "1.21.3", "1.21.1", "1.20.6"
         }) {
             String target = target(contract, version);
@@ -95,7 +95,28 @@ final class DdsClientOwnershipHandoffContractTest {
         String rootGradle = read("build.gradle");
         assertFalse(rootGradle.contains("buildPreCutoverAndGather"));
         assertFalse(rootGradle.contains("preCutoverArtifactVerificationTaskPaths"));
-        assertTrue(rootGradle.contains("gatherRuntimeJars('releases')"));
+        assertTrue(rootGradle.contains("gatherRuntimeJars('releases', supportedVersions)"));
+    }
+
+    @Test
+    void official264OwnershipIsActiveWithoutClaimingFullPairedVerification() throws IOException {
+        String active = target(compactContract(), "26.4");
+        assertTrue(active.contains("\"ddsStatus\":\"active\""));
+        assertTrue(active.contains("\"tweakNodeStatus\":\"active\""));
+        assertTrue(active.contains("\"wireMode\":\"DDS_PAYLOAD_CODEC\""));
+        assertTrue(active.contains("\"ddsPublishesTweakOwnership\":true"));
+        assertTrue(active.contains("\"pairedHandoffVerified\":false"));
+        assertFalse(read("common.gradle").contains("candidateHandoff"));
+        var settings = com.google.gson.JsonParser.parseString(read("settings.json")).getAsJsonObject();
+        var versions = settings.getAsJsonArray("versions");
+        var activeVersions = settings.getAsJsonArray("activeVersions");
+        assertEquals("26.4.1", versions.get(0).getAsString());
+        assertEquals(versions, activeVersions);
+        assertEquals(23, activeVersions.size());
+        String newest = target(compactContract(), "26.4.1");
+        assertTrue(newest.contains("\"ddsStatus\":\"active\""));
+        assertTrue(newest.contains("\"tweakNodeStatus\":\"active\""));
+        assertTrue(newest.contains("\"pairedHandoffVerified\":false"));
     }
 
     @Test

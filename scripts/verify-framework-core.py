@@ -2081,11 +2081,12 @@ else:
             modrinth_config.keys()
         )
 
-        if modrinth_targets != versions:
+        # Platform mappings cover release targets, not candidate build nodes.
+        if modrinth_targets != settings.get("activeVersions", versions):
             errors.append(
                 "scripts/modrinth-versions.json "
                 "targets must match settings.json "
-                "versions in the same "
+                "activeVersions in the same "
                 "newest-to-oldest order"
             )
     else:

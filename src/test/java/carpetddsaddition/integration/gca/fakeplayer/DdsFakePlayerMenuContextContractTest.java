@@ -73,7 +73,7 @@ final class DdsFakePlayerMenuContextContractTest {
                 "carpetddsaddition/integration/gca/fakeplayer/DdsGcaDeniedEnderIntentGuard.java",
                 "carpetddsaddition/mixin/integration/carpet/gca/FakePlayerInteractionMixin.java"}) {
             String source=read(path);
-            int start=source.indexOf("//#if MC >= 11904 && MC <= 260300");
+            int start=source.indexOf("//#if MC >= 11904 && MC <= 260401");
             int end=source.indexOf("//#else",start);
             assertTrue(start>=0 && end>start,path);
             for (String line : source.substring(start,end).split("\\R")) {

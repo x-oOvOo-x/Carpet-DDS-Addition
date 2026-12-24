@@ -20,7 +20,7 @@ package carpetddsaddition.mixin.feature.fakeplayerdistance;
 //$$ import org.spongepowered.asm.mixin.Mixin;
 //$$ import org.spongepowered.asm.mixin.Shadow;
 //$$ import org.spongepowered.asm.mixin.injection.At;
-//#if MC >= 12105 && MC <= 260300
+//#if MC >= 12105 && MC <= 260401
 //$$ import carpetddsaddition.feature.fakeplayerdistance.compat.FakePlayerLoadingGraphAccess;
 //$$ import org.spongepowered.asm.mixin.injection.Inject;
 //$$ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -64,7 +64,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$     @Override
 //$$     public int dds$nativeServerViewDistance() { return serverViewDistance; }
 //$$ //
-//#if MC >= 12105 && MC <= 260300
+//#if MC >= 12105 && MC <= 260401
 //$$     /**
 //$$      * PlayerList view can change while the native ticket baseline stays
 //$$      * unchanged (e.g. 12 -> 6 while its baseline remains 5).

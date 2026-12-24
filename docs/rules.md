@@ -184,7 +184,7 @@ Enhances vanilla name tags with formatted entity names and persistent floating l
 
 ### Entity Naming
 
-When using a renamed name tag on an entity, extended formatting can be used.
+When using a renamed name tag on an entity, extended formatting can be used. Vanilla naming restrictions, item consumption, and protection against normal mob despawning are preserved.
 
 Legacy color codes are supported:
 
@@ -257,9 +257,8 @@ Block labels have the following behavior:
 
 When the rule is disabled:
 
-- New labels cannot be added.
-- Existing labels cannot be modified.
-- Existing labels cannot be deleted through the rule.
+- Entity naming follows vanilla behavior without extended formatting.
+- New block labels cannot be added or existing block labels edited through the rule.
 - Existing entity names and block labels remain stored and continue to display normally.
 
 - Type: `boolean`
@@ -447,7 +446,19 @@ Players without DT can still connect normally and use CDA features that do not r
 - Type: `boolean`
 - Default: `true`
 - Suggested options: `true`, `false`
-- Supported versions: `1.14.4–26.3`
+- Supported versions: `1.14.4–26.4.1`
+- Categories: `feature`
+
+---
+
+## Schematic Inventory Query (schematicInventoryQuery)
+
+Allows operators using a compatible DDS Tweak client to query item quantities in loaded storage (including supported shulker box and bundle contents) and locate eligible material containers. No items are moved or chunks loaded.
+
+- Type: `boolean`
+- Default: `false`
+- Suggested options: `true`, `false`
+- Supported versions: `1.21.11–26.4.1`
 - Categories: `feature`
 
 ---
@@ -554,7 +565,7 @@ Soft compatibility is provided for Carpet AMS Addition `largeShulkerBox` and `la
 - Default: `false`
 - Suggested options: `true`, `false`
 - Note: Available portable workstation targets depend on which blocks and menus exist in the corresponding vanilla Minecraft version.
-- Supported versions: `1.14.4–26.3`
+- Supported versions: `1.14.4–26.4.1`
 - Categories: `feature`, `survival`
 
 ---
@@ -568,7 +579,7 @@ Ender Chest, anvil, and other QCA sounds and behavior remain unchanged.
 - Type: `boolean`
 - Default: `false`
 - Suggested options: `true`, `false`
-- Supported versions: `1.14.4–26.3`
+- Supported versions: `1.14.4–26.4.1`
 - Categories: `feature`, `survival`
 
 ---
@@ -584,7 +595,7 @@ Extends player inventory menus already authorized by GCA or Carpet Org Addition.
 - Type: `boolean`
 - Default: `false`
 - Suggested options: `true`, `false`
-- Supported versions: `1.19.4–26.3`
+- Supported versions: `1.19.4–26.4.1`
 - Categories: `feature`, `survival`
 
 ---
@@ -700,7 +711,7 @@ Disconnecting, stopping the server, a client crash, switching servers, death and
 - Type: `boolean`
 - Default: `false`
 - Suggested options: `true`, `false`
-- Supported versions: `1.16.5–26.3`
+- Supported versions: `1.16.5–26.4.1`
 - Categories: `feature`, `survival`
 
 ---
@@ -718,7 +729,7 @@ Other Camera features and exit restoration remain unchanged.
 - Type: `boolean`
 - Default: `false`
 - Suggested options: `true`, `false`
-- Supported versions: `1.16.5–26.3`
+- Supported versions: `1.16.5–26.4.1`
 - Categories: `feature`, `survival`
 
 ---
@@ -898,7 +909,7 @@ Equivalent recipes are generated for other supported vanilla wood families when 
 - Type: `boolean`
 - Default: `false`
 - Suggested options: `true`, `false`
-- Supported versions: `1.21.3–26.3`
+- Supported versions: `1.21.3–26.4.1`
 - Categories: `feature`, `survival`
 
 ---
@@ -950,7 +961,7 @@ Experience-orb pickup sounds play periodically during continuous repair, and the
 
 ## Easy Mining (easyMining)
 
-Multiplies selected blocks' vanilla mining progress by **20** while preserving block hardness, tool requirements, drops, enchantments, status effects and the block-breaking flow. Unbreakable blocks remain unbreakable.
+With a correct harvesting tool, selected blocks are mined using a lower effective hardness: 3 for obsidian and crying obsidian (end stone), 1.5 for deepslate and overworld ores (stone), and 0.4 for nether ores (netherrack). Bare hands, incorrect tools and insufficient tool tiers retain their normal mining speed. The actual block hardness, drops, enchantments, status effects and block-breaking flow are unchanged by this rule. Unbreakable blocks remain unbreakable.
 
 - Type: `String`
 - Default: `false`
@@ -964,7 +975,7 @@ Multiplies selected blocks' vanilla mining progress by **20** while preserving b
 | `crying_obsidian` | Crying obsidian (1.16+) |
 | `deepslate` | Deepslate and the eight deepslate ore blocks (1.17+) |
 | `ores` | Vanilla coal, iron, copper, gold, redstone, emerald, lapis and diamond ores, their deepslate variants, nether gold ore and nether quartz ore, where available |
-| `all` | All blocks with positive vanilla mining progress |
+| `all` | All four listed block categories |
 
 Combine modes with commas, for example:
 
@@ -975,7 +986,7 @@ Combine modes with commas, for example:
 
 Modes take effect immediately. Unavailable blocks on older versions are ignored. Duplicate modes are harmless; surrounding whitespace is ignored. Use lowercase names. Unknown names, empty entries (including a trailing comma), and combinations containing `false` disable acceleration for the entire value.
 
-`deepslate` does not include cobbled/polished deepslate or deepslate building blocks. `ores` does not include ancient debris, raw ore blocks or modded ores. Those blocks can still be affected by `all`.
+`deepslate` does not include cobbled/polished deepslate or deepslate building blocks. `ores` does not include ancient debris, raw ore blocks or modded ores. Those blocks are not affected by `all`. If another rule changes the effective hardness, the lower positive hardness is used; a deliberate hardness increase by another rule may therefore be reduced for selected blocks.
 ---
 
 ## Auto Restock (autoRestock)
@@ -995,12 +1006,14 @@ Restocking looks for the same item type and matching item data, such as enchantm
 
 Bundles support limited nesting, while shulker boxes are searched only one level deep. Each consumption draws from at most one source stack, never combines multiple sources and never exceeds the hand slot's capacity. Partial refills are allowed. Sources currently in use by QCA are excluded; AMS 27/54-slot containers are supported.
 
-The Ender Chest need not be open, and QCA need not be enabled. This feature does **not** access other players', fake players' or nearby containers, and does not trigger DT Auto Eat without accessible food.
+Personal restocking does not require an open Ender Chest or QCA. It does not access other players' or fake players' personal inventories, and does not trigger DT Auto Eat without accessible food.
+
+On supported Minecraft versions from 1.21.11 onward, with a compatible DDS Tweak client and explicit remote warehouse restocking consent, loaded and accessible containers in enabled material regions may serve as a fallback when personal sources fail, including other dimensions on the same server. No chunks are force-loaded; configuring a material region alone does not authorize withdrawals. Smart Material Supply (SMS) uses a separate client toggle and request and remains subject to this server rule.
 
 - Type: `String`
 - Default: `off`
 - Suggested options: `off`, `always`, `client`
-- Supported versions: `1.14.4–26.3`
+- Supported versions: `1.14.4–26.4.1`
 - Categories: `feature`, `survival`
 
 Only items with a **maximum stack size greater than 1** can be restocked; non-stackable tools are not replaced.
@@ -1011,11 +1024,11 @@ Only items with a **maximum stack size greater than 1** can be restocked; non-st
 
 ## Better Totem of Undying (betterTotemOfUndying)
 
-When enabled, a vanilla Totem of Undying can also activate from head equipment, loose inventory, bundles, shulker boxes and their bundles, and the player's Ender Chest and its nested supported storage. Vanilla hand priority and bypass-damage rules are preserved. Stored totems are consumed exactly once on activation.
+When enabled, a vanilla Totem of Undying can also activate from head equipment, loose inventory, bundles, shulker boxes and their bundles, and the player's Ender Chest and its nested supported storage. Vanilla hand priority and bypass-damage rules are preserved. Stored totems are consumed exactly once on activation. After a real player successfully consumes a totem, an ActionBar warning appears if three or fewer usable totems remain: yellow for two or three, gold for one, and red for none. Ordinary inventory changes and joining the game do not trigger warnings.
 
 - Type: `boolean`
 - Default: `false`
-- Supported versions: `1.14.4–26.3`
+- Supported versions: `1.14.4–26.4.1`
 - Categories: `feature`, `survival`
 
 ---
@@ -1026,7 +1039,7 @@ Allows each Carpet fake player's chunk loading and simulation distances to be co
 
 - Type: `boolean`
 - Default: `false`
-- Supported versions: `1.21.11–26.3`
+- Supported versions: `1.21.11–26.4.1`
 - Categories: `feature`, `optimization`
 
 A compatible DDS Tweak client can edit distances and preview chunk ranges. Server `/player` distance commands are also available. If a runtime fault occurs, independent distance control is disabled and vanilla distances are restored where possible; saved settings are retained. Use `/player <fake> distance capabilities` to view the current feature status.
@@ -1035,14 +1048,13 @@ A compatible DDS Tweak client can edit distances and preview chunk ranges. Serve
 
 ## Hat (hat)
 
-Enables three ways to equip exactly one eligible item in the player's head slot: the `/hat` command, direct insertion into the player's own survival inventory head slot, and ordinary main-hand right-click in air. No DDS client mod is required for the command or right-click behavior.
+Allows equipping exactly one eligible item using `/hat` or direct insertion into the player's own survival inventory head slot. No DDS client mod is required for the command.
 
-- **Command and right-click:** Survival and Adventure consume one held item; Creative copies one without consuming the held stack. Return the entire previous head-slot stack to inventory and drop only the uninserted remainder.
+- **Command:** Survival and Adventure consume one held item; Creative copies one without consuming the held stack. Return the entire previous head-slot stack to inventory and drop only the uninserted remainder.
 - **Direct insertion:** preserves vanilla slot capacity, swapping and removal. This does not add shift-click auto-equipping or access to other players' equipment. Creative inventory dragging remains limited by vanilla client checks without a compatible client mod.
-- **Right-click:** right-click air with an empty offhand and a non-food main-hand item to equip it. Vanilla item uses and block/entity interactions take priority. While QCA is enabled, supported items are reserved for container access even if opening fails.
 - **Restrictions:** reject non-empty shulker boxes, empty source stacks and spectators. Binding Curse on the current head item blocks replacement outside Creative.
 
-Turning the rule off disables all three extra equipment entry points without removing existing equipment or interfering with vanilla use and QCA.
+Turning the rule off disables both extra equipment entry points without removing existing equipment or interfering with vanilla use and QCA.
 
 - Type: `boolean`
 - Default: `false`
@@ -1067,6 +1079,19 @@ The base horizontal area grows with beacon level and extends 8 additional blocks
 The effect area covers the full world height. Its horizontal bounds depend on the beacon's chunk, not its position within that chunk.
 
 Beacon pyramid validation, activation, selected effects, effect strength, effect duration, and all other vanilla beacon behavior remain unchanged.
+
+- Type: `boolean`
+- Default: `false`
+- Suggested options: `true`, `false`
+- Categories: `feature`, `survival`
+
+---
+
+## Disable Movement Speed Limit (disableMovementSpeedLimit)
+
+Removes the server's player and controlled-vehicle movement speed and movement discrepancy thresholds, including ordinary movement and elytra flight. It does not change movement attributes, explicitly disable collision handling, or alter invalid-packet checks, floating kicks, interaction reach or ordinary teleports. Relaxing discrepancy checks can permit unintended movement, including possible collision bypass; other position corrections and unloaded-chunk effects remain possible.
+
+Server-only, applies to all players, and switches immediately with `/cda disableMovementSpeedLimit true` or `false`. No Carpet anti-cheat rule or vanilla game-rule change is required. The rule is available on every CDA build node; high-speed behavior depends on the Minecraft version.
 
 - Type: `boolean`
 - Default: `false`

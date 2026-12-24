@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.feature.commandcamera.compat;
 
-//#if MC >= 11601 && MC <= 260300
+//#if MC >= 11601 && MC <= 260401
 //$$ import carpetddsaddition.generated.DDSRules;
 //$$ import carpetddsaddition.feature.commandcamera.CameraState;
 //$$ import carpetddsaddition.feature.commandcamera.CommandCamera;
@@ -43,13 +43,13 @@ package carpetddsaddition.feature.commandcamera.compat;
  * 适配跨版本相机会话的状态切换与恢复。
  */
 public final class CommandCameraCompat {
-    //#if MC >= 11601 && MC <= 260300
+    //#if MC >= 11601 && MC <= 260401
     //$$ private static final int FOLLOW_ATTACH_DELAY_TICKS = 2;
     //$$ private static final double TELEPORT_EPSILON_SQUARED = 1.0E-6D;
     //#endif
     private CommandCameraCompat() {}
 
-    //#if MC >= 11601 && MC <= 260300
+    //#if MC >= 11601 && MC <= 260401
     //$$ public static boolean isEnabled() { return DDSRules.commandCamera(); }
     //$$ public static boolean isCamera(ServerPlayer player) {
     //$$     CommandCameraPersistenceCompat.loadIfNeeded(player);

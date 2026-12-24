@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.feature.quickcontaineraccess.compat;
 
-//#if MC >= 11404 && MC <= 260300
+//#if MC >= 11404 && MC <= 260401
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -31,7 +31,7 @@ import net.minecraft.world.ContainerHelper;
 final class QuickContainerAccessStorage {
     private QuickContainerAccessStorage() {}
 
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     static boolean handleStorageInteraction(ServerPlayer player, ServerPlayer owner, AbstractContainerMenu menu,
                                             int slotId, int button, Object clickType) {
         if (!"PICKUP".equals(QuickContainerAccessSession.enumName(clickType)) || button != 1
@@ -53,7 +53,7 @@ final class QuickContainerAccessStorage {
         }
 
         ServerPlayer carriedOwner = player;
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         // Stacked Ender blocks are ordinary items, not an active QCA storage host.
         // Only a singleton Ender may request cursor-origin authorization.
         if (QuickContainerAccessItems.isStorageHostCandidate(carried)

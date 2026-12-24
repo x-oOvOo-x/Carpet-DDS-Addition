@@ -6,16 +6,26 @@
  */
 package carpetddsaddition.feature.easymining.compat;
 
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Isolates Minecraft block identifiers used by Easy Mining.
- * 封装简易挖掘所需的跨版本方块标识。
+ * Isolates Minecraft block identifiers and tool checks used by Easy Mining.
+ * 封装简易挖掘所需的跨版本方块标识和工具判断。
  */
 public final class EasyMiningCompat {
     private EasyMiningCompat() {}
+
+    public static boolean isCorrectTool(ItemStack tool, BlockState state) {
+        if (tool.isEmpty()) return false;
+        //#if MC >= 11600
+        //$$ return tool.isCorrectToolForDrops(state);
+        //#else
+        return tool.canDestroySpecial(state);
+        //#endif
+    }
 
     public static boolean isObsidian(BlockState state) {
         return state.getBlock() == Blocks.OBSIDIAN;
@@ -42,13 +52,17 @@ public final class EasyMiningCompat {
         //#if MC >= 11700
         //$$ if (block == Blocks.COPPER_ORE || isDeepslateOre(state)) return true;
         //#endif
+        return isNetherOre(state) || block == Blocks.COAL_ORE || block == Blocks.IRON_ORE || block == Blocks.GOLD_ORE
+                || block == Blocks.REDSTONE_ORE || block == Blocks.EMERALD_ORE
+                || block == Blocks.LAPIS_ORE || block == Blocks.DIAMOND_ORE;
+    }
+
+    public static boolean isNetherOre(BlockState state) {
+        Block block = state.getBlock();
         //#if MC >= 11600
         //$$ if (block == Blocks.NETHER_GOLD_ORE) return true;
         //#endif
-        return block == Blocks.COAL_ORE || block == Blocks.IRON_ORE || block == Blocks.GOLD_ORE
-                || block == Blocks.REDSTONE_ORE || block == Blocks.EMERALD_ORE
-                || block == Blocks.LAPIS_ORE || block == Blocks.DIAMOND_ORE
-                || block == Blocks.NETHER_QUARTZ_ORE;
+        return block == Blocks.NETHER_QUARTZ_ORE;
     }
 
     //#if MC >= 11700

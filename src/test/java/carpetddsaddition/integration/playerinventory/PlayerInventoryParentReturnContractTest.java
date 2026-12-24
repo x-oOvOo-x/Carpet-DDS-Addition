@@ -35,9 +35,9 @@ final class PlayerInventoryParentReturnContractTest {
         String root = read("carpetddsaddition/integration/playerinventory/DdsPlayerInventoryRootReturns.java");
         String sessions = read("carpetddsaddition/integration/playerinventory/DdsPlayerInventorySessions.java");
         String qca = read("carpetddsaddition/feature/quickcontaineraccess/compat/QuickContainerAccessSession.java");
-        assertTrue(canonical.contains("//#if MC >= 11904 && MC <= 260300"));
-        assertTrue(network.contains("//#if MC >= 11904 && MC <= 260300"));
-        assertTrue(root.contains("//#if MC >= 11904 && MC <= 260300"));
+        assertTrue(canonical.contains("//#if MC >= 11904 && MC <= 260401"));
+        assertTrue(network.contains("//#if MC >= 11904 && MC <= 260401"));
+        assertTrue(root.contains("//#if MC >= 11904 && MC <= 260401"));
         assertTrue(sessions.contains("resolveCanonical(AbstractContainerMenu menu) {"));
         assertTrue(qca.contains("//$$ if (factory == null && authorizedEnderSize == actualRemoteEnderSize(owner))"));
         assertTrue(canonical.contains("//$$         MinecraftServer server ="));
@@ -56,7 +56,7 @@ final class PlayerInventoryParentReturnContractTest {
         String navigation = read("carpetddsaddition/feature/quickcontaineraccess/compat/QuickContainerAccessNavigation.java");
         String orgMixin = read("carpetddsaddition/mixin/integration/org/OrgPlayerMenuContextMixin.java");
 
-        assertTrue(reopen.contains("//#if MC >= 11904 && MC <= 260300"));
+        assertTrue(reopen.contains("//#if MC >= 11904 && MC <= 260401"));
         assertTrue(reopen.contains("menu.stillValid(candidate)"));
         assertTrue(reopen.contains("candidate.connection != connection"));
         assertTrue(reopen.contains("DdsRemotePlayerOwnerResolver.owner(menu) == owner"));

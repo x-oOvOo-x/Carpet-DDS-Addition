@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.feature.quickcontaineraccess.compat;
 
-//#if MC >= 11404 && MC <= 260300
+//#if MC >= 11404 && MC <= 260401
 import net.fabricmc.loader.api.FabricLoader;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -29,7 +29,7 @@ final class QuickContainerAccessAmsCompat {
                     "club.mcams.carpet.AmsServerLazySettings$Rule",
                     "club.mcams.carpet.AmsServerSettings"}
     };
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     private static final Logger LOG = LogManager.getLogger("dds.qca.ams");
     private static boolean resolved;
     private static boolean amsLoaded;
@@ -44,7 +44,7 @@ final class QuickContainerAccessAmsCompat {
 
     /** Returns 0 if AMS is loaded but neither compatible capacity source is readable. */
     static int shulkerSize() {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         if (!resolved) resolve();
         Boolean cached = null;
         Boolean setting = null;
@@ -81,7 +81,7 @@ final class QuickContainerAccessAmsCompat {
     }
 
     static void reset() {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         resolved = false;
         amsLoaded = false;
         mismatchLogged = false;
@@ -92,7 +92,7 @@ final class QuickContainerAccessAmsCompat {
         //#endif
     }
 
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     private static void resolve() {
         resolved = true;
         amsLoaded = FabricLoader.getInstance().isModLoaded(AMS_MOD_ID);

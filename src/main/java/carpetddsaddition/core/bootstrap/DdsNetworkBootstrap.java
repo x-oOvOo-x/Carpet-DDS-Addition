@@ -7,6 +7,9 @@
 package carpetddsaddition.core.bootstrap;
 
 import carpetddsaddition.feature.playershulkerrestock.PlayerShulkerRestockNetwork;
+import carpetddsaddition.feature.materialsupply.MaterialSupplyProfileNetwork;
+import carpetddsaddition.feature.materialsupply.network.MaterialSupplySmsNetwork;
+import carpetddsaddition.feature.inventoryquery.network.InventoryQueryNetwork;
 import carpetddsaddition.feature.fakeplayerdistance.network.FakePlayerDistanceServerNetwork;
 import carpetddsaddition.feature.quickcontaineraccess.network.QuickContainerAccessServerNetwork;
 import carpetddsaddition.feature.undoredo.network.UndoRedoServerNetwork;
@@ -29,6 +32,8 @@ public final class DdsNetworkBootstrap {
         if (initialized) return;
         QuickContainerAccessServerNetwork.registerPackets();
         PlayerShulkerRestockNetwork.registerPackets();
+        MaterialSupplyProfileNetwork.registerPackets();
+        MaterialSupplySmsNetwork.registerPackets();
         UndoRedoServerNetwork.registerPackets();
         DdsFakePlayerServerNetwork.registerPackets();
         DdsPlayerInventoryEnderNetwork.registerPackets();
@@ -36,6 +41,7 @@ public final class DdsNetworkBootstrap {
         CarpetRuleMetadataSync.registerPackets();
         VanillaGameRuleSync.registerPackets();
         FakePlayerDistanceServerNetwork.registerPackets();
+        InventoryQueryNetwork.registerPackets();
         DdsPacketRegistry.freeze();
         initialized = true;
     }

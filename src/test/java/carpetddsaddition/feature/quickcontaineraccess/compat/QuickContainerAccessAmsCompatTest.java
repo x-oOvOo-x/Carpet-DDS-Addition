@@ -45,7 +45,7 @@ final class QuickContainerAccessAmsCompatTest {
     @Test
     void allActiveMinecraftVersionsAreCoveredByTheAmsCompatibilityGate() throws IOException {
         String source = read("src/main/java/carpetddsaddition/feature/quickcontaineraccess/compat/QuickContainerAccessAmsCompat.java");
-        assertTrue(source.contains("//#if MC >= 11404 && MC <= 260300"));
+        assertTrue(source.contains("//#if MC >= 11404 && MC <= 260401"));
         assertFalse(source.contains("MC <= 260200"));
         assertTrue(source.contains("//$$ return 27;"));
 
@@ -57,7 +57,7 @@ final class QuickContainerAccessAmsCompatTest {
             int encoded = Integer.parseInt(matcher.group(1)) * 10_000
                     + Integer.parseInt(matcher.group(2)) * 100
                     + (matcher.group(3) == null ? 0 : Integer.parseInt(matcher.group(3)));
-            assertTrue(encoded >= 11404 && encoded <= 260300, matcher.group() + " is outside the AMS compatibility gate");
+            assertTrue(encoded >= 11404 && encoded <= 260401, matcher.group() + " is outside the AMS compatibility gate");
             count++;
         }
         assertTrue(count > 0, "no active Minecraft versions found");

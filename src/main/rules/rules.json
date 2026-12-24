@@ -283,7 +283,7 @@
       "type": "boolean",
       "default": true,
       "minMc": 11404,
-      "maxMc": 260300,
+      "maxMc": 260401,
       "categories": [
         "feature"
       ],
@@ -293,6 +293,23 @@
       "description": {
         "en_us": "Enables the optional DDS client-server network protocol used by negotiated client enhancements. Clients without DDS remain compatible.",
         "zh_cn": "启用 DDS 可选客户端—服务端网络协议，为协商式客户端增强功能提供专用数据通道；未安装 DDS 客户端的玩家仍可正常连接。"
+      }
+    },
+    {
+      "name": "schematicInventoryQuery",
+      "type": "boolean",
+      "default": false,
+      "minMc": 12111,
+      "maxMc": 260401,
+      "categories": [
+        "feature"
+      ],
+      "displayName": {
+        "zh_cn": "投影库存查询"
+      },
+      "description": {
+        "en_us": "Allows operators to query loaded storage inventory with a compatible client.",
+        "zh_cn": "允许管理员通过兼容客户端查询已加载仓库的库存。"
       }
     },
     {
@@ -317,7 +334,7 @@
       "type": "boolean",
       "default": false,
       "minMc": 11404,
-      "maxMc": 260300,
+      "maxMc": 260401,
       "categories": [
         "feature",
         "survival"
@@ -335,7 +352,7 @@
       "type": "boolean",
       "default": false,
       "minMc": 11404,
-      "maxMc": 260300,
+      "maxMc": 260401,
       "categories": [
         "feature",
         "survival"
@@ -353,7 +370,7 @@
       "type": "boolean",
       "default": false,
       "minMc": 11904,
-      "maxMc": 260300,
+      "maxMc": 260401,
       "categories": [
         "feature",
         "survival"
@@ -387,7 +404,7 @@
       "type": "boolean",
       "default": false,
       "minMc": 11605,
-      "maxMc": 260300,
+      "maxMc": 260401,
       "categories": [
         "feature",
         "survival"
@@ -405,7 +422,7 @@
       "type": "boolean",
       "default": false,
       "minMc": 11605,
-      "maxMc": 260300,
+      "maxMc": 260401,
       "categories": [
         "feature",
         "survival"
@@ -563,7 +580,7 @@
         "en_us": "Allows supported vanilla wood families to be processed in the stonecutter using DDS-generated recipes that exist only while the rule is enabled.",
         "zh_cn": "允许受支持的原版木材族在切石机中使用 DDS 动态生成的木材加工配方；规则关闭时这些配方会从服务端配方管理器中移除。"
       },
-      "maxMc": 260300
+      "maxMc": 260401
     },
     {
       "name": "smeltConcretePowderToGlass",
@@ -626,8 +643,8 @@
         "zh_cn": "简易挖掘"
       },
       "description": {
-        "en_us": "Multiplies selected blocks' vanilla mining progress by 20 without changing hardness, tool requirements or drops. Use obsidian, crying_obsidian (1.16+), deepslate (1.17+, including deepslate ores), ores (vanilla ore blocks), or all; combine modes with commas. false disables the rule. Invalid combinations disable acceleration.",
-        "zh_cn": "将选中方块的原版挖掘进度提高至20倍，不修改硬度、工具要求或掉落。支持 obsidian、crying_obsidian（1.16+）、deepslate（1.17+，含深层矿石）、ores（原版矿石）及 all，可用英文逗号组合；false 关闭。无效组合不加速。"
+        "en_us": "With a correct harvesting tool, mine selected blocks as if obsidian had end stone hardness, deepslate and overworld ores had stone hardness, and nether ores had netherrack hardness. Modes: obsidian, crying_obsidian (1.16+), deepslate (1.17+, including deepslate ores), ores, all (all four modes). Combine with commas; false or invalid combinations disable acceleration.",
+        "zh_cn": "使用符合采集要求的工具时，黑曜石类按末地石、深板岩和主世界矿石按石头、下界矿石按下界岩的硬度挖掘。支持 obsidian、crying_obsidian（1.16+）、deepslate（1.17+，含深层矿石）、ores、all（上述四类），可用英文逗号组合；false 或无效组合不加速。"
       },
       "suggestions": [
         "false",
@@ -644,7 +661,7 @@
       "type": "String",
       "default": "off",
       "minMc": 11404,
-      "maxMc": 260300,
+      "maxMc": 260401,
       "categories": [
         "feature",
         "survival"
@@ -668,7 +685,7 @@
       "type": "boolean",
       "default": false,
       "minMc": 11404,
-      "maxMc": 260300,
+      "maxMc": 260401,
       "categories": [
         "feature",
         "survival"
@@ -686,7 +703,7 @@
       "type": "boolean",
       "default": false,
       "minMc": 12111,
-      "maxMc": 260300,
+      "maxMc": 260401,
       "categories": [
         "feature",
         "optimization"
@@ -695,8 +712,8 @@
         "zh_cn": "假人独立区块距离控制"
       },
       "description": {
-        "en_us": "On Minecraft 1.21.11–26.3, saves independent Loading and Simulation distances for Carpet fake players. Real-player behavior and non-player ticket types (such as FORCED and PORTAL) remain Vanilla-managed; third-party PLAYER_SIMULATION tickets with identical levels cannot be uniquely attributed.",
-        "zh_cn": "在 Minecraft 1.21.11–26.3 中，为每个 Carpet 假人独立保存区块加载与模拟距离。真人及 FORCED、PORTAL 等不同类型的区块票据仍由原版管理；其他模组同类型、同等级的 PLAYER_SIMULATION 票据无法可靠区分归属。"
+        "en_us": "On Minecraft 1.21.11–26.4.1, saves independent Loading and Simulation distances for Carpet fake players. Real-player behavior and non-player ticket types (such as FORCED and PORTAL) remain Vanilla-managed; third-party PLAYER_SIMULATION tickets with identical levels cannot be uniquely attributed.",
+        "zh_cn": "在 Minecraft 1.21.11–26.4.1 中，为每个 Carpet 假人独立保存区块加载与模拟距离。真人及 FORCED、PORTAL 等不同类型的区块票据仍由原版管理；其他模组同类型、同等级的 PLAYER_SIMULATION 票据无法可靠区分归属。"
       }
     },
     {
@@ -711,8 +728,8 @@
         "zh_cn": "帽子"
       },
       "description": {
-        "en_us": "Enables /hat, direct insertion into the player's own head slot in the survival inventory, and ordinary main-hand non-food air right-click equipment when vanilla passes and the offhand is empty. QCA and vanilla interactions retain priority. Non-empty shulker boxes and cursed replacements outside Creative are rejected; remote Creative inventory dragging is limited by the vanilla client.",
-        "zh_cn": "启用 /hat、在生存背包中直接放入自己的头盔槽，以及主手非食物物品在副手为空且原版未处理时右键空气佩戴。保留 QCA 与原版交互优先级；拒绝非空潜影盒，非创造模式禁止替换带绑定诅咒的头部物品。远程创造背包拖放受原版客户端限制。"
+        "en_us": "Enables /hat and direct insertion into the player's own head slot in the survival inventory. Non-empty shulker boxes and cursed replacements outside Creative are rejected; remote Creative inventory dragging is limited by the vanilla client.",
+        "zh_cn": "启用 /hat及在生存背包中直接放入自己的头盔槽。拒绝非空潜影盒，非创造模式禁止替换带绑定诅咒的头部物品。远程创造背包拖放受原版客户端限制。"
       }
     },
     {
@@ -729,6 +746,22 @@
       "description": {
         "en_us": "Changes beacon effect range to chunk-aligned areas based on beacon level, extending eight blocks beyond the base chunk region on every horizontal side and covering the full world height. Levels 1–4 affect 32×32, 64×64, 96×96 and 128×128 blocks respectively; all other beacon behavior remains vanilla.",
         "zh_cn": "将信标效果范围改为按信标等级计算的区块对齐区域，并在基础区块范围四周各额外延伸8格，纵向覆盖整个世界高度。1至4级信标分别影响32×32、64×64、96×96、128×128格；其他信标机制保持原版。"
+      }
+    },
+    {
+      "name": "disableMovementSpeedLimit",
+      "type": "boolean",
+      "default": false,
+      "categories": [
+        "feature",
+        "survival"
+      ],
+      "displayName": {
+        "zh_cn": "禁用移动速度限制"
+      },
+      "description": {
+        "en_us": "Removes movement speed and position discrepancy limits for players and their controlled vehicles, reducing high-speed rubber-banding.",
+        "zh_cn": "解除玩家及其操控载具的移动速度和位置偏差限制，减少高速回弹。"
       }
     }
   ]

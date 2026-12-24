@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-//#if MC >= 11404 && MC <= 260300
+//#if MC >= 11404 && MC <= 260401
 import carpet.patches.EntityPlayerMPFake;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.Slot;
@@ -28,7 +28,7 @@ public final class QuickContainerAccessCompat {
 
     /** Identity of the fake player whose Ender Chest this active QCA menu actually owns. */
     public static ServerPlayer fakeEnderOwner(ServerPlayer viewer) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         if (viewer == null) return null;
         QuickContainerAccessSession.Session session = QuickContainerAccessSession.get(viewer.containerMenu);
         return session != null && session.player == viewer && session.valid()
@@ -41,7 +41,7 @@ public final class QuickContainerAccessCompat {
 
     /** Keep Org's offline inventories entirely under Org ownership. */
     public static boolean isOrgOfflineMenu(AbstractContainerMenu menu) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         if (menu == null) return false;
         for (Slot slot : menu.slots) {
             if (slot.container == null) continue;
@@ -58,7 +58,7 @@ public final class QuickContainerAccessCompat {
     public static boolean shouldInspectContainerClickPackets() { return QuickContainerAccess.enabled(); }
 
     public static boolean tryOpenInHand(Player player, ItemStack stack, InteractionHand hand) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         if (!QuickContainerAccess.enabled() || !(player instanceof ServerPlayer) || player instanceof EntityPlayerMPFake || player.isSpectator()) return false;
         ServerPlayer serverPlayer = (ServerPlayer) player;
         Inventory inventory = QuickContainerAccessSession.inventory(player);
@@ -72,7 +72,7 @@ public final class QuickContainerAccessCompat {
     }
 
     public static boolean openPlayerInventorySlot(ServerPlayer player, int inventorySlot) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         if (!validCreativeInventorySlot(player, inventorySlot)) return false;
         Inventory inventory = QuickContainerAccessSession.inventory(player);
         ItemStack target = inventory.getItem(inventorySlot);
@@ -87,7 +87,7 @@ public final class QuickContainerAccessCompat {
 
     /** Runs one Creative survival-inventory storage transaction without changing normal Survival cursor state. */
     public static ItemStack handleCreativeStorageClick(ServerPlayer player, int inventorySlot, ItemStack creativeCarried) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         if (!validCreativeInventorySlot(player, inventorySlot) || creativeCarried == null || creativeCarried.isEmpty()) return null;
         Inventory inventory = QuickContainerAccessSession.inventory(player);
         AbstractContainerMenu menu = player.inventoryMenu;
@@ -109,7 +109,7 @@ public final class QuickContainerAccessCompat {
     }
 
     public static boolean handleInventoryClick(AbstractContainerMenu menu, int slotId, int button, Object clickType, Player player) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         if (!(player instanceof ServerPlayer) || player instanceof EntityPlayerMPFake || menu == null
                 || isOrgOfflineMenu(menu) || !menu.stillValid(player)) return false;
         ServerPlayer serverPlayer = (ServerPlayer) player;
@@ -188,7 +188,7 @@ public final class QuickContainerAccessCompat {
     }
 
     public static boolean openRemoteOwnerEnder(ServerPlayer viewer, int containerId) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         if (!PlayerInventoryExtension.enabled()
                 || viewer == null || viewer.isSpectator() || viewer instanceof EntityPlayerMPFake) return false;
         AbstractContainerMenu menu = viewer.containerMenu;
@@ -207,7 +207,7 @@ public final class QuickContainerAccessCompat {
 
     /** Null means accepted; rejection text is optional diagnostics, not authority. */
     public static String dedicatedOpenRejection(AbstractContainerMenu menu, int slotId, Player player) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         String reason = dedicatedStorageRejection(menu, slotId, player);
         if (reason != null) return reason;
         if (!QuickContainerAccessSession.carried(menu, player).isEmpty()) return "carried_not_empty";
@@ -225,7 +225,7 @@ public final class QuickContainerAccessCompat {
     }
 
     public static String dedicatedStorageRejection(AbstractContainerMenu menu, int slotId, Player player) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         if (!(player instanceof ServerPlayer) || player instanceof EntityPlayerMPFake) return "invalid_viewer";
         if (!QuickContainerAccess.enabled()) return "rule_disabled";
         if (menu == null || !menu.stillValid(player)) return "invalid_menu";
@@ -238,7 +238,7 @@ public final class QuickContainerAccessCompat {
     }
 
     public static boolean canNavigateBack(AbstractContainerMenu menu, Player player) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         return player instanceof ServerPlayer && !(player instanceof EntityPlayerMPFake)
                 && QuickContainerAccessNavigation.canNavigateBack(QuickContainerAccessSession.get(menu));
         //#else
@@ -246,7 +246,7 @@ public final class QuickContainerAccessCompat {
         //#endif
     }
     public static boolean navigateBack(ServerPlayer player, int containerId) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         if (player == null || player.isSpectator() || player.containerMenu.containerId != containerId) return false;
         return QuickContainerAccessNavigation.navigateBack(player, player.containerMenu);
         //#else
@@ -257,30 +257,30 @@ public final class QuickContainerAccessCompat {
     /** Observe an actual vanilla server click; dedicated QCA storage clicks never create provenance. */
     public static void beforeVanillaClick(AbstractContainerMenu menu, int slotId, int button,
                                           Object clickType, ServerPlayer player) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         QuickContainerAccessCarriedEnderOrigins.beforeVanillaClick(player, menu, slotId, button, clickType);
         //#endif
     }
     public static void afterVanillaClick(ServerPlayer player) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         QuickContainerAccessCarriedEnderOrigins.afterVanillaClick(player);
         //#endif
     }
     public static void revokeCarriedOrigins() {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         QuickContainerAccessCarriedEnderOrigins.clearAll();
         //#endif
     }
     public static void validateMenu(AbstractContainerMenu menu) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         QuickContainerAccessSession.Session session = QuickContainerAccessSession.get(menu);
         if (session != null && !session.valid()) session.player.closeContainer();
         //#endif
     }
     public static void onMenuRemoved(AbstractContainerMenu menu, Player player) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         QuickContainerAccessCloseDebounce.forget(menu);
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         QuickContainerAccessCarriedEnderOrigins.forgetMenu(menu, player);
         //#endif
         QuickContainerAccessSession.Session session = QuickContainerAccessSession.finish(menu, player);
@@ -288,29 +288,29 @@ public final class QuickContainerAccessCompat {
         //#endif
     }
     public static void closeInvalidMenus() {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         QuickContainerAccessSession.closeInvalidMenus();
         //#endif
     }
     public static void closeActiveMenus() {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         QuickContainerAccessSession.closeAllActiveMenus();
         //#endif
     }
     public static void resetRuntimeState() {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         QuickContainerAccessSession.clearAll(); revokeCarriedOrigins(); QuickContainerAccessNavigation.clear(); QuickContainerAccessCloseDebounce.clear(); QuickContainerAccessAmsCompat.reset();
         //#endif
     }
     public static boolean handlePortableAnvilUse(AbstractContainerMenu menu) {
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         return QuickContainerAccessMenus.handlePortableAnvilUse(menu);
         //#else
         //$$ return false;
         //#endif
     }
 
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     /** Uses the existing version-aware carried accessor; never duplicate preprocessor branches in the network layer. */
     public static boolean carriedStorageHostCandidate(AbstractContainerMenu menu, Player player) {
         return menu != null && player != null

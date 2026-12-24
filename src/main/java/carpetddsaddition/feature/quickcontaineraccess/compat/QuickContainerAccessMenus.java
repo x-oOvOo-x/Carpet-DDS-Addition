@@ -10,7 +10,7 @@ import carpetddsaddition.feature.playerinventoryextension.PlayerInventoryExtensi
 import carpetddsaddition.feature.quickcontaineraccess.QuickContainerAccess;
 import carpetddsaddition.integration.gca.fakeplayer.network.DdsFakePlayerServerNetwork;
 
-//#if MC >= 11404 && MC <= 260300
+//#if MC >= 11404 && MC <= 260401
 import carpet.patches.EntityPlayerMPFake;
 import carpetddsaddition.feature.quickcontaineraccess.network.QuickContainerAccessServerNetwork;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,7 +32,7 @@ final class QuickContainerAccessMenus {
             org.apache.logging.log4j.LogManager.getLogger("dds.playerinventory.qca");
     private QuickContainerAccessMenus() {}
 
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     static boolean switchOpen(ServerPlayer player, AbstractContainerMenu currentMenu,
                               QuickContainerAccessSession.SourceRef sourceRef, ItemStack expectedSource,
                               QuickContainerAccessItems.MenuKind expectedKind) {

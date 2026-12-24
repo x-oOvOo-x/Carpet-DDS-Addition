@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.integration.gca.fakeplayer;
 
-//#if MC >= 11904 && MC <= 260300
+//#if MC >= 11904 && MC <= 260401
 //$$ import carpet.helpers.EntityPlayerActionPack;
 //$$ import carpet.helpers.EntityPlayerActionPack.Action;
 //$$ import carpet.helpers.EntityPlayerActionPack.ActionType;
@@ -39,7 +39,7 @@ package carpetddsaddition.integration.gca.fakeplayer;
 //$$     public static void handleRequest(ServerPlayer viewer, CompoundTag data) {
 //$$         AbstractContainerMenu current = viewer.containerMenu;
 //$$         if (current == null || !current.stillValid(viewer)) return;
-//#if MC >= 11904 && MC <= 260300
+//#if MC >= 11904 && MC <= 260401
 //#if MC >= 12105
 //$$         String actionName = data.getStringOr("action", ""); int value = data.getIntOr("value", 0);
 //#else
@@ -83,7 +83,9 @@ package carpetddsaddition.integration.gca.fakeplayer;
 //$$         if (target == null) {
 //$$             ServerPlayer legacyTarget = DdsRemotePlayerOwnerResolver.remoteInventoryOwnerForMenu(viewer, current);
 //$$             MinecraftServer server =
-//#if MC >= 12001
+//#if MC >= 260400
+//$$                     viewer.level().getServer();
+//#elseif MC >= 12001
 //$$                     viewer.serverLevel().getServer();
 //#else
 //$$                     viewer.level.getServer();
@@ -99,7 +101,7 @@ package carpetddsaddition.integration.gca.fakeplayer;
 //$$         if (viewer.containerMenu == current) current.broadcastChanges();
 //$$     }
 //$$
-//#if MC >= 11904 && MC <= 260300
+//#if MC >= 11904 && MC <= 260401
 //$$     private static boolean handleStrictSessionRequest(ServerPlayer viewer, AbstractContainerMenu current,
 //$$                                                       DdsFakePlayerAction action, int value, CompoundTag data) {
 //#if MC >= 12105

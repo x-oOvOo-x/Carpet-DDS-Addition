@@ -45,7 +45,7 @@ final class FakePlayerDistanceServerStateTest {
     }
 
     @Test void verifiedScopedServerRuntimeHasOptionalClientProtocol() {
-        for (int mc : new int[]{12111, 260102, 260200, 260300}) {
+        for (int mc : new int[]{12111, 260102, 260200, 260300, 260400, 260401}) {
             var caps = FakePlayerDistanceCapabilities.forMinecraft(mc);
             var state = FakePlayerDistanceServerState.snapshot(
                     ID, FakePlayerDistanceProfile.inherited(), caps, true, true, 12, 5);
@@ -55,7 +55,16 @@ final class FakePlayerDistanceServerStateTest {
         }
     }
 
-    @Test void unverifiedVersionsCannotAdvertiseEditableRuntime() {
+    @Test void accepted2641KeepsRuleAndFakeIdentityGates() {
+        var caps = FakePlayerDistanceCapabilities.forMinecraft(260401);
+        assertTrue(caps.nativeRuntimeVerified());
+        assertTrue(caps.editorAvailable());
+        assertTrue(FakePlayerDistanceServerState.snapshot(ID, FakePlayerDistanceProfile.inherited(), caps, true, true, 12, 5).serverEditable());
+        assertFalse(FakePlayerDistanceServerState.snapshot(ID, FakePlayerDistanceProfile.inherited(), caps, false, true, 12, 5).serverEditable());
+        assertFalse(FakePlayerDistanceServerState.snapshot(ID, FakePlayerDistanceProfile.inherited(), caps, true, false, 12, 5).serverEditable());
+    }
+
+    @Test void otherUnverifiedVersionsCannotAdvertiseEditableRuntime() {
         for (int mc : new int[] {11404, 11802, 12105, 12108, 12109, 12110}) {
             var caps = FakePlayerDistanceCapabilities.forMinecraft(mc);
             var state = FakePlayerDistanceServerState.snapshot(

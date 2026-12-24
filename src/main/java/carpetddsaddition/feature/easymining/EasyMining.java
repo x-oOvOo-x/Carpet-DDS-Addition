@@ -8,39 +8,54 @@ package carpetddsaddition.feature.easymining;
 
 import carpetddsaddition.feature.easymining.compat.EasyMiningCompat;
 import carpetddsaddition.generated.DDSRules;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Objects;
 
 /**
- * Evaluates the configured mining mode and eligible block state.
- * 根据配置模式判定方块是否适用简易挖掘。
+ * Selects the effective hardness used only in the vanilla mining calculation.
+ * 仅为原版挖掘计算选择等效硬度。
  */
 public final class EasyMining {
-    private static final float MULTIPLIER = 20.0F;
-    private static final int OBSIDIAN = 1, CRYING_OBSIDIAN = 2, DEEPSLATE = 4, ORES = 8, ALL = 16;
+    private static final float OBSIDIAN_HARDNESS = 3.0F;
+    private static final float STONE_HARDNESS = 1.5F;
+    private static final float NETHERRACK_HARDNESS = 0.4F;
+    private static final int OBSIDIAN = 1, CRYING_OBSIDIAN = 2, DEEPSLATE = 4, ORES = 8;
+    private static final int ALL = OBSIDIAN | CRYING_OBSIDIAN | DEEPSLATE | ORES;
     private static volatile Selection cached = new Selection("false", 0);
 
     private EasyMining() {}
 
-    public static String mode() {
-        return DDSRules.easyMining();
+    public static float adjustHardness(BlockState state, ItemStack tool, float hardness) {
+        return adjustHardness(flags(DDSRules.easyMining()), state, tool, hardness);
     }
 
-    public static boolean enabled() {
-        return flags(mode()) != 0;
+    static float adjustHardness(int flags, BlockState state, ItemStack tool, float hardness) {
+        if (flags == 0 || !(hardness > 0.0F) || !Float.isFinite(hardness)) return hardness;
+        float target = targetHardness(flags, state);
+        if (!(hardness > target) || !EasyMiningCompat.isCorrectTool(tool, state)) return hardness;
+        // Honor a lower effective hardness supplied by other mods; never compound the acceleration.
+        // 保留其他模组提供的更低有效硬度，不叠加加速。
+        return target;
     }
 
-    public static boolean affects(BlockState state) {
-        int flags = flags(mode());
-        return (flags & ALL) != 0
-                || (flags & OBSIDIAN) != 0 && EasyMiningCompat.isObsidian(state)
-                || (flags & CRYING_OBSIDIAN) != 0 && EasyMiningCompat.isCryingObsidian(state)
-                || (flags & DEEPSLATE) != 0 && EasyMiningCompat.isDeepslate(state)
-                || (flags & ORES) != 0 && EasyMiningCompat.isOre(state);
+    private static float targetHardness(int flags, BlockState state) {
+        if ((flags & OBSIDIAN) != 0 && EasyMiningCompat.isObsidian(state)
+                || (flags & CRYING_OBSIDIAN) != 0 && EasyMiningCompat.isCryingObsidian(state)) {
+            return OBSIDIAN_HARDNESS;
+        }
+        if ((flags & DEEPSLATE) != 0 && EasyMiningCompat.isDeepslate(state)) {
+            return STONE_HARDNESS;
+        }
+        if ((flags & ORES) != 0 && EasyMiningCompat.isOre(state)) {
+            return EasyMiningCompat.isNetherOre(state) ? NETHERRACK_HARDNESS : STONE_HARDNESS;
+        }
+        return Float.POSITIVE_INFINITY;
     }
 
     // Publish the source and parsed flags together: client/server may read concurrently.
+    // 同时发布原值和解析结果，避免客户端与服务端并发读取时不一致。
     static int flags(String value) {
         Selection current = cached;
         if (!Objects.equals(current.source, value)) {
@@ -64,11 +79,6 @@ public final class EasyMining {
             }
         }
         return flags;
-    }
-
-    public static float adjustProgress(BlockState state, float progress) {
-        if (!(progress > 0.0F && progress < 1.0F)) return progress;
-        return affects(state) ? progress * MULTIPLIER : progress;
     }
 
     private static final class Selection {

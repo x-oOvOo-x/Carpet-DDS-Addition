@@ -40,6 +40,7 @@
   "carpetddsaddition.fakeplayerdistance.changed.loading.legacy": "%s | Loading: %s → projected %s/%s",
   "carpetddsaddition.fakeplayerdistance.probe.legacy": "%s | offset (%d,%d), chunk (%d,%d): legacy PLAYER ticket %s (shared, read-only)",
   "carpetddsaddition.fakeplayerdistance.status.title": "Fake-player distance · %s",
+  "carpetddsaddition.fakeplayerdistance.status.joinHint": "Join configuration · Click to query",
   "carpetddsaddition.fakeplayerdistance.label.verified": "Verified",
   "carpetddsaddition.fakeplayerdistance.label.experimental": "Experimental · awaiting validation",
   "carpetddsaddition.fakeplayerdistance.capabilities.title": "Fake-player distance capabilities",
@@ -57,5 +58,8 @@
   "carpetddsaddition.fakeplayerdistance.status.disabled": "Rule off · using server distances",
   "carpetddsaddition.fakeplayerdistance.probe.simulation": "Simulation snapshot · block ticks: %s | entity ticks: %s",
   "carpetddsaddition.fakeplayerdistance.label.pending": "Unverified",
-  "carpetddsaddition.fakeplayerdistance.capabilities.simulationSetting": "Vanilla simulation setting"
+  "carpetddsaddition.fakeplayerdistance.capabilities.simulationSetting": "Vanilla simulation setting",
+  "carpetddsaddition.bettertotemofundying.reserve.low": "Low Totem of Undying reserve: %d remaining",
+  "carpetddsaddition.bettertotemofundying.reserve.last": "Warning: only one Totem of Undying left!",
+  "carpetddsaddition.bettertotemofundying.reserve.empty": "Warning: Totems of Undying depleted!"
 }

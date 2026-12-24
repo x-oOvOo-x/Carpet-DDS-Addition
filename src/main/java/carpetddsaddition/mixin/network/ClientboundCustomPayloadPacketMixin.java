@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.Mixin;
 //#else
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
 //#endif
-//#if MC >= 12002 && MC <= 260300
+//#if MC >= 12002 && MC <= 260401
 //$$ import org.spongepowered.asm.mixin.injection.At;
 //#endif
 //#if MC >= 12002 && MC < 12006
@@ -30,7 +30,7 @@ import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
 //$$ import java.util.LinkedHashMap;
 //$$ import java.util.Map;
 //#endif
-//#if MC >= 12006 && MC <= 260300
+//#if MC >= 12006 && MC <= 260401
 //$$ import org.spongepowered.asm.mixin.injection.ModifyArg;
 //$$ import java.util.ArrayList;
 //$$ import java.util.Collections;
@@ -53,7 +53,7 @@ public abstract class ClientboundCustomPayloadPacketMixin {
     //$$     KNOWN_TYPES = Collections.unmodifiableMap(copy);
     //$$ }
     //#endif
-    //#if MC >= 12006 && MC <= 260300
+    //#if MC >= 12006 && MC <= 260401
     //$$ @ModifyArg(
     //$$         method = "<clinit>",
     //$$         at = @At(value = "INVOKE", target =

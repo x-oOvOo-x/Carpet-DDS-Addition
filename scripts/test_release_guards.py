@@ -106,6 +106,11 @@ class ReleaseWiringTest(unittest.TestCase):
         self.assertIn("'DEV_MAIN_TEST_ARTIFACTS'", script)
         self.assertIn('carpet-dds-addition-v$modVersion-mc$mc.jar', script)
         self.assertLess(script.index('Expected exactly'), script.index('https://api.github.com'))
+        self.assertNotIn('build/ci-candidate', script)
+        self.assertIn('build/releases/carpet-dds-addition-v$modVersion-mc$mc.jar', script)
+        self.assertIn("@('26.4', '26.4.1')", script)
+        self.assertIn('@($jars) + @(Get-Item $manifestPath)', script)
+        self.assertLess(script.index('runtime upload has no valid DT ownership handoff marker'), script.index('https://api.github.com'))
         self.assertIn('draft = $true', script)
         self.assertIn('draft = $false', script)
 
@@ -258,15 +263,15 @@ class CompleteCandidateFixtureTest(unittest.TestCase):
             for name, value in self.payloads[mc].items():
                 jar.writestr(name, value)
 
-    def test_real_candidate_audit_accepts_all_21_without_receipt_claim(self):
+    def test_real_candidate_audit_accepts_all_23_without_receipt_claim(self):
         report = self.guard.audit_release(self.root, self.jars)
-        self.assertEqual(report['jar_audited'], 21)
+        self.assertEqual(report['jar_audited'], 23)
         self.assertFalse(report['runtime_attestation'])
         self.assertFalse(report['release_authorized'])
 
-    def test_real_production_audit_accepts_all_21_without_receipt_ledger(self):
+    def test_real_production_audit_accepts_all_23_without_receipt_ledger(self):
         report = self.guard.audit_release(self.root, self.jars, production=True)
-        self.assertEqual(report['jar_audited'], 21)
+        self.assertEqual(report['jar_audited'], 23)
         self.assertFalse(report['release_authorized'])
 
     def test_curseforge_finishes_artifact_audit_before_token_or_network(self):

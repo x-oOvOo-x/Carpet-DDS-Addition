@@ -4,7 +4,7 @@
  */
 package carpetddsaddition.mixin.integration.playerinventory;
 
-//#if MC >= 11904 && MC <= 260300
+//#if MC >= 11904 && MC <= 260401
 //$$ import carpetddsaddition.integration.playerinventory.DdsPlayerInventorySessions;
 //$$ import net.minecraft.server.level.ServerPlayer;
 //$$ import net.minecraft.world.MenuProvider;

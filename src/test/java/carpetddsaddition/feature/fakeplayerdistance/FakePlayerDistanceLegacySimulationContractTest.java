@@ -61,7 +61,7 @@ final class FakePlayerDistanceLegacySimulationContractTest {
         assertTrue(a.contains("tickingTicketsTracker"));
         assertTrue(a.contains("dds$refreshAllSimulationSources"));
         String compat = source("src/main/java/carpetddsaddition/feature/fakeplayerdistance/compat/FakePlayerDistanceCompat.java");
-        assertTrue(compat.contains("MC >= 12104 && MC <= 260300"));
+        assertTrue(compat.contains("MC >= 12104 && MC <= 260401"));
         assertTrue(compat.contains("dds$refreshSimulationSource(source)"));
         assertTrue(compat.contains("dds$refreshAllSimulationSources()"));
         assertTrue(source("src/main/rules/rules.json")

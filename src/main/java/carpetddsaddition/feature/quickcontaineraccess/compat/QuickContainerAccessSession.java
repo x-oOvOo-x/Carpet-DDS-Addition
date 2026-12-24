@@ -22,7 +22,7 @@ import carpetddsaddition.core.inventory.DdsRemotePlayerOwnerResolver;
 //$$ import carpetddsaddition.integration.playerinventory.DdsPlayerInventoryCanonicalEnderMenu;
 //#endif
 
-//#if MC >= 11404 && MC <= 260300
+//#if MC >= 11404 && MC <= 260401
 import carpet.patches.EntityPlayerMPFake;
 import carpetddsaddition.core.inventory.DdsCanonicalSlotMapping;
 import carpetddsaddition.core.inventory.DdsDirectSlotAccess;
@@ -47,7 +47,7 @@ import java.util.Map;
 final class QuickContainerAccessSession {
     private QuickContainerAccessSession() {}
 
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     private static final Map<AbstractContainerMenu, Session> SESSIONS_BY_MENU = new IdentityHashMap<>();
     private static final Map<Inventory, Session> SESSIONS_BY_INVENTORY = new IdentityHashMap<>();
     private static final Map<ItemStack, ServerPlayer> SOURCE_LEASES = new IdentityHashMap<>();
@@ -391,7 +391,7 @@ final class QuickContainerAccessSession {
         if (container == inventory(viewer)) return viewer;
         ServerPlayer owner = ownerOf(container);
         if (owner == null) owner = ownerOf(menu);
-        //#if MC >= 11404 && MC <= 260300
+        //#if MC >= 11404 && MC <= 260401
         // Unknown slots of a known remote-player menu must not inherit viewer ownership.
         // 已识别的远程玩家菜单中，未知槽位不得继承查看者所有权。
         if (owner == null && (remoteOwnerForMenu(viewer, menu) != null || isPlayerInventoryProviderMenu(menu)))
@@ -399,7 +399,7 @@ final class QuickContainerAccessSession {
         //#endif
         return owner != null ? owner : viewer;
     }
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     private static boolean isPlayerInventoryProviderMenu(AbstractContainerMenu menu) {
         if (menu == null) return false;
         String type = menu.getClass().getName();

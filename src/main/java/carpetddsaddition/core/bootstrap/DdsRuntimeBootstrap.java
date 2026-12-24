@@ -22,6 +22,10 @@ import carpetddsaddition.feature.mendingabsorbxp.MendingAbsorbXpLifecycle;
 import carpetddsaddition.feature.playershulkerrestock.PlayerShulkerRestock;
 import carpetddsaddition.feature.playershulkerrestock.PlayerShulkerRestockLifecycle;
 import carpetddsaddition.feature.playershulkerrestock.PlayerShulkerRestockNetwork;
+import carpetddsaddition.feature.materialsupply.MaterialSupplyProfileNetwork;
+import carpetddsaddition.feature.materialsupply.MaterialSupplyProfileLifecycle;
+import carpetddsaddition.feature.inventoryquery.InventoryQueryLifecycle;
+import carpetddsaddition.feature.inventoryquery.network.InventoryQueryNetwork;
 import carpetddsaddition.feature.quickcontaineraccess.QuickContainerAccess;
 import carpetddsaddition.feature.playerinventoryextension.PlayerInventoryExtension;
 import carpetddsaddition.feature.quickcontaineraccess.QuickContainerAccessLifecycle;
@@ -54,7 +58,8 @@ public final class DdsRuntimeBootstrap {
                 StonecutterCutsWoodLifecycle.INSTANCE,
                 UnifiedRecipeLifecycle.INSTANCE,
                 DdsPlayerInventorySessionLifecycle.INSTANCE,
-                PlayerShulkerRestockLifecycle.INSTANCE
+                PlayerShulkerRestockLifecycle.INSTANCE,MaterialSupplyProfileLifecycle.INSTANCE,
+                InventoryQueryLifecycle.INSTANCE
         );
         DDSRules.STONECUTTER_CUTS_DEEPSLATE.onChanged(
                 change -> UnifiedRecipeCoordinatorCompat.onRuleChanged(change.server()));
@@ -65,7 +70,13 @@ public final class DdsRuntimeBootstrap {
         DDSRules.DDS_NETWORK_PROTOCOL.onChanged(change -> {
             DdsServerNetwork.syncProtocolRuleState(change.server());
             PlayerShulkerRestockNetwork.reset();
+            MaterialSupplyProfileNetwork.reset();
+            InventoryQueryNetwork.reset();
             FakePlayerDistanceServerNetwork.reset();
+        });
+        DDSRules.SCHEMATIC_INVENTORY_QUERY.onChanged(change -> {
+            InventoryQueryNetwork.reset();
+            DdsServerNetwork.refreshCapabilities(change.server());
         });
         DDSRules.DIRECT_BLOCK_DROPS.onChanged(change -> DirectBlockDrops.onRuleChanged());
         DDSRules.FAKE_PLAYER_CHUNK_DISTANCE_CONTROL.onChanged(change -> {

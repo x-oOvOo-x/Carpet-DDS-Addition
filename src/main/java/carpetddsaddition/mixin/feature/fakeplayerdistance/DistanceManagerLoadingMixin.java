@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.mixin.feature.fakeplayerdistance;
 
-//#if MC >= 12105 && MC <= 260300
+//#if MC >= 12105 && MC <= 260401
 //$$ import carpet.patches.EntityPlayerMPFake;
 //$$ import carpetddsaddition.feature.fakeplayerdistance.FakePlayerDistance;
 //$$ import carpetddsaddition.feature.fakeplayerdistance.FakePlayerDistanceCoverage;
@@ -42,7 +42,7 @@ import org.spongepowered.asm.mixin.Pseudo;
  * 26.2 source graph integration: Vanilla still owns all PLAYER_LOADING tickets.
  * Only the existing player ticket tracker is refreshed, never natural spawning.
  */
-//#if MC >= 12105 && MC <= 260300
+//#if MC >= 12105 && MC <= 260401
 //$$ @Mixin(DistanceManager.class)
 //$$ public abstract class DistanceManagerLoadingMixin implements FakePlayerLoadingGraphAccess {
 //$$     @Shadow @Final private Long2ObjectMap<ObjectSet<ServerPlayer>> playersPerChunk;
@@ -181,6 +181,9 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$ //
 //$$     @Override
 //$$     public void dds$refreshSource(long sourceChunk) {
+//#if MC >= 260400
+//$$         if (!FakePlayerDistanceCompat.supportedVersion()) return;
+//#endif
 //$$         if (dds$loadingTracker == null) return;
 //$$         try {
 //$$             if (dds$loadingTracker.dds$setEffectiveThreshold(dds$desiredThreshold())) {
@@ -195,6 +198,9 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$ //
 //$$     @Override
 //$$     public void dds$refreshAllSources() {
+//#if MC >= 260400
+//$$         if (!FakePlayerDistanceCompat.supportedVersion()) return;
+//#endif
 //$$         if (dds$loadingTracker == null) {
 //$$             if (FakePlayerDistanceFailSafe.status() == FakePlayerDistanceFailSafe.Status.RECOVERING)
 //$$                 throw new IllegalStateException("Cannot restore player loading graph: Vanilla tracker is not bound");

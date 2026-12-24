@@ -18,8 +18,9 @@ final class FakePlayerSimulationMixinContractTest {
     @Test void nativeSimulationHookIsBoundedToReviewedModernNodesAndDoesNotTouchPortal() throws Exception {
         String mixin = content("src/main/java/carpetddsaddition/mixin/feature/fakeplayerdistance/DistanceManagerSimulationMixin.java");
         String config = content("src/main/resources/carpet-dds-addition.mixins.json");
-        assertTrue(mixin.contains("//#if MC >= 12105 && MC <= 260300"));
+        assertTrue(mixin.contains("//#if MC >= 12105 && MC <= 260401"));
         assertTrue(mixin.contains("implements FakePlayerSimulationTicketAccess"));
+        assertTrue(mixin.contains("if (!FakePlayerDistanceCompat.supportedVersion()) return;"));
         assertTrue(mixin.contains("playersPerChunk.get(chunk)"));
         assertTrue(mixin.contains("ticketStorage.getTickets(chunk)"));
         assertTrue(mixin.contains("TicketType.PLAYER_SIMULATION"));
@@ -60,7 +61,7 @@ final class FakePlayerSimulationMixinContractTest {
         assertTrue(command.contains("changed.simulation.experimental"));
         String messages = content("src/main/java/carpetddsaddition/feature/fakeplayerdistance/compat/FakePlayerDistanceMessages.java");
         assertTrue(messages.contains("status.simulation.experimental"));
-        for (int mc : new int[]{12111, 260102, 260200, 260300}) {
+        for (int mc : new int[]{12111, 260102, 260200, 260300, 260400, 260401}) {
             FakePlayerDistanceCapabilities caps = FakePlayerDistanceCapabilities.forMinecraft(mc);
             assertTrue(caps.loadingContributionImplemented());
             assertTrue(caps.simulationContributionImplemented());

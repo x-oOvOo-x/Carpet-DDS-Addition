@@ -69,6 +69,10 @@ final class DdsRuleSuggestionContractTest {
                 "src/main/java/carpetddsaddition/platform/carpet/DdsRuleCommandCompat.java"));
 
         assertEquals(2, count(commands, ".suggests((c, b) -> suggest(rule, b))"));
+        assertEquals(2, count(commands, ".suggests(SuggestionProviders.serverOnly((server, c, b) -> suggest(rule, b)))"));
+        assertEquals(1, count(commands, ".suggests(SuggestionProviders.serverOnly((server, c, b) -> suggestCategories(b)))"));
+        assertTrue(commands.contains("StringArgument.word()"));
+        assertTrue(commands.contains("StringArgument.greedyString()"));
         assertTrue(commands.contains("cda.then(ruleCommand(dispatcher, rule))"));
         assertTrue(commands.contains("carpet.then(ruleCommand(dispatcher, rule))"));
     }

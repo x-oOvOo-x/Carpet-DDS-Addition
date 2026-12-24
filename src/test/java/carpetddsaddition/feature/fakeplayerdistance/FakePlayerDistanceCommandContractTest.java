@@ -19,16 +19,16 @@ final class FakePlayerDistanceCommandContractTest {
         assertTrue(src.contains("instanceof EntityPlayerMPFake"));
         assertTrue(src.contains("FakePlayerDistance.update("));
         assertTrue(src.contains("Commands.literal(\"loading\")"));
-        // Modern source-ported nodes have the command; all four scoped nodes have
+        // Modern source-ported nodes have the command; all six scoped nodes have
         // completed user native runtime acceptance.
         // This raw-source contract runs for every version, including 1.21.11.
         int simulation = src.indexOf("Commands.literal(\"simulation\")");
         assertTrue(simulation >= 0);
-        int guard = src.lastIndexOf("//#if MC >= 12104 && MC <= 260300", simulation);
+        int guard = src.lastIndexOf("//#if MC >= 12104 && MC <= 260401", simulation);
         assertTrue(guard >= 0);
         assertTrue(simulation < src.indexOf("//#endif", guard));
         assertTrue(src.contains("changed.simulation.experimental"));
-        assertTrue(src.contains("//#if MC >= 12111 && MC <= 260300"));
+        assertTrue(src.contains("//#if MC >= 12111 && MC <= 260401"));
         assertTrue(src.contains("changed.simulation.verified"));
         assertTrue(src.contains("changed.loading.verified"));
         assertTrue(src.contains("Commands.literal(\"capabilities\")"));
@@ -60,7 +60,7 @@ final class FakePlayerDistanceCommandContractTest {
         int start = spec.indexOf("\"name\": \"fakePlayerChunkDistanceControl\"");
         assertTrue(start >= 0);
         assertTrue(spec.substring(start).contains("\"minMc\": 12111"));
-        assertTrue(spec.substring(start).contains("\"maxMc\": 260300"));
+        assertTrue(spec.substring(start).contains("\"maxMc\": 260401"));
     }
 
     @Test void feedbackLocalizationIsBundledForVanillaClients() throws Exception {

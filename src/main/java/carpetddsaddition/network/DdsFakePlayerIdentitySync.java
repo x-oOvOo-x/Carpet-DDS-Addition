@@ -5,7 +5,7 @@
 package carpetddsaddition.network;
 
 import net.minecraft.server.level.ServerPlayer;
-//#if MC >= 11404 && MC <= 260300
+//#if MC >= 11404 && MC <= 260401
 import carpet.patches.EntityPlayerMPFake;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -19,7 +19,7 @@ public final class DdsFakePlayerIdentitySync {
     public static final String SNAPSHOT_S2C = "fake_player_identity_s2c";
     private DdsFakePlayerIdentitySync() {}
 
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     public static void registerPackets() { DdsPacketRegistry.registerS2C(SNAPSHOT_S2C, false); }
 
     public static void sendSnapshot(ServerPlayer viewer, MinecraftServer server) {

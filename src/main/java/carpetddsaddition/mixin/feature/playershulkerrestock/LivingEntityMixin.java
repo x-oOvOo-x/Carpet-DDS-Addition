@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     @Unique private PlayerShulkerRestock.Snapshot dds$consumedHand;
     @Inject(method = "completeUsingItem", at = @At("HEAD"))
     private void dds$beginConsume(CallbackInfo ci) {

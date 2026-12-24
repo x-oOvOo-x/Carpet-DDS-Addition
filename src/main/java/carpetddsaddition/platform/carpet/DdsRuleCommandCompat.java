@@ -9,7 +9,14 @@ import carpetddsaddition.generated.DDSRules;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.tree.CommandNode;
+//#if MC >= 260400
+//$$ import carpet.fakes.CommandsInterface;
+//$$ import net.minecraft.server.level.ServerPlayer;
+//$$ import net.minecraft.commands.arguments.StringArgument;
+//$$ import net.minecraft.commands.suggestions.SuggestionProviders;
+//#else
 import com.mojang.brigadier.arguments.StringArgumentType;
+//#endif
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -35,7 +42,18 @@ final class DdsRuleCommandCompat {
     private DdsRuleCommandCompat() {}
 
     static void register(MinecraftServer server) {
+        //#if MC >= 260400
+        //$$ CommandsInterface commands = (CommandsInterface) server.getCommands();
+        //$$ CommandDispatcher<CommandSourceStack> dispatcher = commands.carpet$getDispatcher();
+        //$$ synchronized (DdsRuleCommandCompat.class) {
+        //$$     if (REGISTERED.contains(dispatcher)) return;
+        //$$     register(dispatcher);
+        //$$ }
+        //$$ commands.carpet$refreshCommandTrees();
+        //$$ for (ServerPlayer player : server.getPlayerList().getPlayers()) server.getCommands().sendCommands(player);
+        //#else
         register(server.getCommands().getDispatcher());
+        //#endif
     }
 
     static synchronized void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -56,10 +74,22 @@ final class DdsRuleCommandCompat {
         list.then(LiteralArgumentBuilder.<CommandSourceStack>literal("defaults")
                 .executes(c -> forward(dispatcher, c.getSource(), "list defaults")));
         list.then(RequiredArgumentBuilder
+                //#if MC >= 260400
+                //$$ .<CommandSourceStack, String>argument("tag", StringArgument.word())
+                //#else
                 .<CommandSourceStack, String>argument("tag", StringArgumentType.word())
+                //#endif
+                //#if MC >= 260400
+                //$$ .suggests(SuggestionProviders.serverOnly((server, c, b) -> suggestCategories(b)))
+                //#else
                 .suggests((c, b) -> suggestCategories(b))
+                //#endif
                 .executes(c -> forward(dispatcher, c.getSource(),
+                        //#if MC >= 260400
+                        //$$ "list " + StringArgument.getString(c, "tag"))));
+                        //#else
                         "list " + StringArgumentType.getString(c, "tag"))));
+                        //#endif
         cda.then(list);
 
         LiteralArgumentBuilder<CommandSourceStack> setDefault =
@@ -78,9 +108,17 @@ final class DdsRuleCommandCompat {
 
         // Preserve forward compatibility with manager commands that are not mirrored above.
         cda.then(RequiredArgumentBuilder
+                //#if MC >= 260400
+                //$$ .<CommandSourceStack, String>argument("arguments", StringArgument.greedyString())
+                //#else
                 .<CommandSourceStack, String>argument("arguments", StringArgumentType.greedyString())
+                //#endif
                 .executes(c -> forward(dispatcher, c.getSource(),
+                        //#if MC >= 260400
+                        //$$ StringArgument.getString(c, "arguments"))));
+                        //#else
                         StringArgumentType.getString(c, "arguments"))));
+                        //#endif
         dispatcher.register(cda);
     }
 
@@ -127,10 +165,22 @@ final class DdsRuleCommandCompat {
         return LiteralArgumentBuilder.<CommandSourceStack>literal(name)
                 .executes(c -> forward(dispatcher, c.getSource(), name))
                 .then(RequiredArgumentBuilder
+                        //#if MC >= 260400
+                        //$$ .<CommandSourceStack, String>argument("value_" + name, StringArgument.greedyString())
+                        //#else
                         .<CommandSourceStack, String>argument("value_" + name, StringArgumentType.greedyString())
+                        //#endif
+                        //#if MC >= 260400
+                        //$$ .suggests(SuggestionProviders.serverOnly((server, c, b) -> suggest(rule, b)))
+                        //#else
                         .suggests((c, b) -> suggest(rule, b))
+                        //#endif
                         .executes(c -> forward(dispatcher, c.getSource(),
+                                //#if MC >= 260400
+                                //$$ name + " " + StringArgument.getString(c, "value_" + name))));
+                                //#else
                                 name + " " + StringArgumentType.getString(c, "value_" + name))));
+                                //#endif
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> defaultCommand(
@@ -138,11 +188,23 @@ final class DdsRuleCommandCompat {
         String name = rule.name();
         return LiteralArgumentBuilder.<CommandSourceStack>literal(name)
                 .then(RequiredArgumentBuilder
+                        //#if MC >= 260400
+                        //$$ .<CommandSourceStack, String>argument("default_" + name, StringArgument.greedyString())
+                        //#else
                         .<CommandSourceStack, String>argument("default_" + name, StringArgumentType.greedyString())
+                        //#endif
+                        //#if MC >= 260400
+                        //$$ .suggests(SuggestionProviders.serverOnly((server, c, b) -> suggest(rule, b)))
+                        //#else
                         .suggests((c, b) -> suggest(rule, b))
+                        //#endif
                         .executes(c -> forward(dispatcher, c.getSource(),
                                 "setDefault " + name + " "
+                                        //#if MC >= 260400
+                                        //$$ + StringArgument.getString(c, "default_" + name))));
+                                        //#else
                                         + StringArgumentType.getString(c, "default_" + name))));
+                                        //#endif
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> removeDefaultCommand(

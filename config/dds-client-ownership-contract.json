@@ -1,9 +1,25 @@
 {
   "schema": 1,
-  "revision": 12,
+  "revision": 15,
   "canonicalSource": "x-oOvOo-x/Carpet-DDS-Addition-Dev:config/dds-client-ownership-contract.json",
   "logicalClientOwner": "dds-tweak",
   "targets": [
+    {
+      "minecraft": "26.4.1",
+      "ddsStatus": "active",
+      "tweakNodeStatus": "active",
+      "wireMode": "DDS_PAYLOAD_CODEC",
+      "ddsPublishesTweakOwnership": true,
+      "pairedHandoffVerified": false
+    },
+    {
+      "minecraft": "26.4",
+      "ddsStatus": "active",
+      "tweakNodeStatus": "active",
+      "wireMode": "DDS_PAYLOAD_CODEC",
+      "ddsPublishesTweakOwnership": true,
+      "pairedHandoffVerified": false
+    },
     {
       "minecraft": "26.3",
       "ddsStatus": "active",

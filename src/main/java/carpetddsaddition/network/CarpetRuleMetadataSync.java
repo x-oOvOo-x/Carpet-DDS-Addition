@@ -5,7 +5,11 @@ package carpetddsaddition.network;
 
 import carpet.CarpetServer;
 //#if MC >= 12111
+//#if MC >= 260400
+//$$ import net.minecraft.commands.CommandPermissionLevels;
+//#else
 //$$ import net.minecraft.commands.Commands;
+//#endif
 //#endif
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -196,7 +200,9 @@ public final class CarpetRuleMetadataSync {
 
     /** Config membership is visible only to players with gamemaster permissions. */
     private static boolean mayReadPersistentConfiguration(ServerPlayer player){
-        //#if MC >= 12111
+        //#if MC >= 260400
+        //$$ return CommandPermissionLevels.LEVEL_GAMEMASTERS.check(player.permissions());
+        //#elseif MC >= 12111
         //$$ return Commands.LEVEL_GAMEMASTERS.check(player.permissions());
         //#else
         return player.hasPermissions(2);

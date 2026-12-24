@@ -139,7 +139,7 @@ class ClientRetirementJarAuditTest(unittest.TestCase):
 
     def test_fails_missing_version(self):
         self.config["activeVersions"].append("1.14.4")
-        with self.assertRaisesRegex(ValueError, "incorrect 21-target"):
+        with self.assertRaisesRegex(ValueError, "incorrect active-target"):
             audit(self.root, self.config)
 
     def test_fails_duplicate_version(self):
@@ -173,6 +173,21 @@ class ClientRetirementJarAuditTest(unittest.TestCase):
         self.write_jar(marker={"contract": True, "logical_client_owner": "tweak",
                                "wire_mode": "DDS_PAYLOAD_CODEC"})
         with self.assertRaisesRegex(ValueError, "invalid production ownership marker"):
+            audit(self.root, self.config, ownership_contract=self.ownership_contract)
+
+    def test_new_active_target_requires_matching_contract_and_artifact(self):
+        self.config["versions"] = [self.version, "26.4"]
+        target = {"minecraft": "26.4", "ddsStatus": "active",
+                  "tweakNodeStatus": "active", "wireMode": "DDS_PAYLOAD_CODEC",
+                  "ddsPublishesTweakOwnership": True, "pairedHandoffVerified": False}
+        self.ownership_contract["targets"].append(target)
+        with self.assertRaisesRegex(ValueError, "ownership contract must match"):
+            audit(self.root, self.config, ownership_contract=self.ownership_contract)
+        self.config["activeVersions"].append("26.4")
+        with self.assertRaisesRegex(ValueError, "incorrect active-target"):
+            audit(self.root, self.config, ownership_contract=self.ownership_contract)
+        target["tweakNodeStatus"] = "candidate"
+        with self.assertRaisesRegex(ValueError, "ownership contract must match"):
             audit(self.root, self.config, ownership_contract=self.ownership_contract)
 
     def test_owner_contract_rejects_missing_target(self):

@@ -10,6 +10,10 @@ import carpetddsaddition.core.bootstrap.DdsNetworkBootstrap;
 import carpetddsaddition.feature.fakeplayerdistance.compat.FakePlayerDistanceCompat;
 import carpetddsaddition.feature.fakeplayerdistance.network.FakePlayerDistanceServerNetwork;
 import carpetddsaddition.feature.playershulkerrestock.compat.PlayerShulkerRestockNetworkCompat;
+import carpetddsaddition.feature.materialsupply.MaterialSupplyProfileNetwork;
+import carpetddsaddition.feature.materialsupply.compat.MaterialSupplyAvailability;
+import carpetddsaddition.feature.inventoryquery.network.InventoryQueryNetwork;
+import carpetddsaddition.feature.materialsupply.network.MaterialSupplySmsNetwork;
 import carpetddsaddition.network.DdsFakePlayerIdentitySync;
 import carpetddsaddition.feature.quickcontaineraccess.network.QuickContainerAccessPackets;
 import carpetddsaddition.feature.undoredo.network.UndoRedoPackets;
@@ -31,6 +35,8 @@ final class DdsPacketRegistryContractTest {
                 QuickContainerAccessPackets.NAVIGATE_BACK_C2S,
                 QuickContainerAccessPackets.OPEN_OWNER_ENDER_C2S,
                 PlayerShulkerRestockNetworkCompat.PREFERENCES_C2S,
+                MaterialSupplyProfileNetwork.PROFILE_C2S,
+                MaterialSupplySmsNetwork.REQUEST_C2S,
                 UndoRedoPackets.UNDO_C2S,
                 UndoRedoPackets.REDO_C2S,
                 DdsFakePlayerPackets.ACTION_C2S,
@@ -43,6 +49,8 @@ final class DdsPacketRegistryContractTest {
                 QuickContainerAccessPackets.CREATIVE_STORAGE_RESULT_S2C,
                 QuickContainerAccessPackets.NAVIGATION_STATE_S2C,
                 PlayerShulkerRestockNetworkCompat.STATUS_S2C,
+                MaterialSupplyProfileNetwork.STATUS_S2C,
+                MaterialSupplySmsNetwork.RESULT_S2C,
                 DdsFakePlayerPackets.CONTEXT_S2C,
                 DdsFakePlayerPackets.STATE_S2C,
                 DdsFakePlayerPackets.SESSION_V3_CAPABILITY_S2C,
@@ -50,6 +58,13 @@ final class DdsPacketRegistryContractTest {
                 DdsFakePlayerIdentitySync.SNAPSHOT_S2C,
                 CarpetRuleMetadataSync.PAGE_S2C,
                 VanillaGameRuleSync.PAGE_S2C));
+        boolean batchC2S=DdsPacketRegistry.localC2SPackets().contains(MaterialSupplySmsNetwork.BATCH_REQUEST_C2S);
+        boolean batchS2C=DdsPacketRegistry.localS2CPackets().contains(MaterialSupplySmsNetwork.BATCH_RESULT_S2C);
+        assertEquals(batchC2S,batchS2C);
+        if(batchC2S){
+            c2s.add(c2s.indexOf(MaterialSupplySmsNetwork.REQUEST_C2S)+1,MaterialSupplySmsNetwork.BATCH_REQUEST_C2S);
+            s2c.add(s2c.indexOf(MaterialSupplySmsNetwork.RESULT_S2C)+1,MaterialSupplySmsNetwork.BATCH_RESULT_S2C);
+        }
         if (FakePlayerDistanceCompat.supportedVersion()) {
             c2s.add(FakePlayerDistanceServerNetwork.REQUEST_C2S);
             s2c.add(FakePlayerDistanceServerNetwork.STATE_S2C);
@@ -57,8 +72,29 @@ final class DdsPacketRegistryContractTest {
             s2c.add(FakePlayerDistanceServerNetwork.PREVIEW_S2C);
             s2c.add(FakePlayerDistanceServerNetwork.DIRECTORY_S2C);
         }
+        if (MaterialSupplyAvailability.isSupported()) {
+            c2s.add(InventoryQueryNetwork.REQUEST_C2S);
+            s2c.add(InventoryQueryNetwork.RESULT_S2C);
+            s2c.add(InventoryQueryNetwork.FULL_STOCK_S2C);
+        }
         assertIterableEquals(c2s, DdsPacketRegistry.localC2SPackets());
         assertIterableEquals(s2c, DdsPacketRegistry.localS2CPackets());
+    }
+
+    @Test void inventoryQueryIsIndependentOptionalAndServerOnly() {
+        DdsPacketRegistry.C2SPacket request = DdsPacketRegistry.getC2S(InventoryQueryNetwork.REQUEST_C2S);
+        assertEquals(MaterialSupplyAvailability.isSupported(), request != null);
+        assertEquals(MaterialSupplyAvailability.isSupported(),
+                DdsPacketRegistry.localS2CPackets().contains(InventoryQueryNetwork.RESULT_S2C));
+        if (request != null) {
+            assertTrue(request.requireClientAdvertisement());
+            assertFalse(request.allowDisabledGrace());
+            assertTrue(request.hasAvailabilityPredicate());
+        }
+        assertFalse(DdsPacketRegistry.clientC2SPackets().contains(InventoryQueryNetwork.REQUEST_C2S));
+        assertFalse(DdsPacketRegistry.clientS2CPackets().contains(InventoryQueryNetwork.RESULT_S2C));
+        assertEquals(MaterialSupplyAvailability.isSupported(), DdsPacketRegistry.localS2CPackets().contains(InventoryQueryNetwork.FULL_STOCK_S2C));
+        assertFalse(DdsPacketRegistry.clientS2CPackets().contains(InventoryQueryNetwork.FULL_STOCK_S2C));
     }
 
     @Test void distanceProtocolIsOptionalVersionGatedAndServerAuthoritative() {
@@ -104,6 +140,8 @@ final class DdsPacketRegistryContractTest {
                 QuickContainerAccessPackets.CREATIVE_STORAGE_RESULT_S2C,
                 QuickContainerAccessPackets.NAVIGATION_STATE_S2C), DdsPacketRegistry.clientS2CPackets());
         assertFalse(DdsPacketRegistry.clientC2SPackets().contains(PlayerShulkerRestockNetworkCompat.PREFERENCES_C2S));
+        assertFalse(DdsPacketRegistry.clientC2SPackets().contains(MaterialSupplySmsNetwork.REQUEST_C2S));
+        assertFalse(DdsPacketRegistry.clientS2CPackets().contains(MaterialSupplySmsNetwork.RESULT_S2C));
         assertFalse(DdsPacketRegistry.clientS2CPackets().contains(PlayerShulkerRestockNetworkCompat.STATUS_S2C));
         assertFalse(DdsPacketRegistry.clientC2SPackets().contains(DdsFakePlayerPackets.ACTION_C2S));
         assertFalse(DdsPacketRegistry.clientC2SPackets().contains(DdsFakePlayerPackets.PROVIDER_ACTION_C2S));
@@ -150,6 +188,28 @@ final class DdsPacketRegistryContractTest {
         assertNotNull(packet);
         assertTrue(packet.requireClientAdvertisement());
         assertFalse(packet.allowDisabledGrace());
+    }
+
+    @Test void materialProfileSyncUsesNegotiatedServerOnlyCapabilities() {
+        DdsPacketRegistry.C2SPacket packet =
+                DdsPacketRegistry.getC2S(MaterialSupplyProfileNetwork.PROFILE_C2S);
+        assertNotNull(packet);
+        assertTrue(packet.requireClientAdvertisement());
+        assertFalse(packet.allowDisabledGrace());
+        assertTrue(DdsPacketRegistry.localS2CPackets().contains(MaterialSupplyProfileNetwork.STATUS_S2C));
+        assertFalse(DdsPacketRegistry.clientC2SPackets().contains(MaterialSupplyProfileNetwork.PROFILE_C2S));
+        assertFalse(DdsPacketRegistry.clientS2CPackets().contains(MaterialSupplyProfileNetwork.STATUS_S2C));
+    }
+
+    @Test void smsSingleRequestsRequireExplicitNegotiationAndNoDisabledGrace() {
+        DdsPacketRegistry.C2SPacket packet=DdsPacketRegistry.getC2S(MaterialSupplySmsNetwork.REQUEST_C2S);
+        assertNotNull(packet);
+        assertTrue(packet.requireClientAdvertisement());
+        assertFalse(packet.allowDisabledGrace());
+        assertFalse(packet.hasAvailabilityPredicate());
+        assertTrue(DdsPacketRegistry.localS2CPackets().contains(MaterialSupplySmsNetwork.RESULT_S2C));
+        assertFalse(DdsPacketRegistry.clientC2SPackets().contains(MaterialSupplySmsNetwork.REQUEST_C2S));
+        assertFalse(DdsPacketRegistry.clientS2CPackets().contains(MaterialSupplySmsNetwork.RESULT_S2C));
     }
 
     @Test void fakePlayerActionsRequireExplicitClientAdvertisement() {

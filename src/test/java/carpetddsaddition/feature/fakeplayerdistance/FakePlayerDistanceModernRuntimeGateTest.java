@@ -5,7 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** All four scoped nodes passed native runtime acceptance. */
+/** All six scoped nodes passed native runtime acceptance. */
 final class FakePlayerDistanceModernRuntimeGateTest {
     private static String source(String path) throws Exception {
         Path root = Path.of("").toAbsolutePath();
@@ -27,13 +27,19 @@ final class FakePlayerDistanceModernRuntimeGateTest {
                 "feature/fakeplayerdistance/compat/FakePlayerDistanceCompat.java"}) {
             String guard = path.endsWith("PlayerCommandDistanceMixin.java")
                     || path.endsWith("FakePlayerDistanceCompat.java")
-                    ? "MC >= 12104 && MC <= 260300"
-                    : "MC >= 12105 && MC <= 260300";
+                    ? "MC >= 12104 && MC <= 260401"
+                    : "MC >= 12105 && MC <= 260401";
             assertTrue(source(prefix + path).contains(guard),
-                    "26.3 native guard missing " + path);
+                    "Candidate native source guard missing " + path);
         }
         assertTrue(source(prefix + "feature/fakeplayerdistance/compat/FakePlayerDistanceCompat.java")
                 .contains("FakePlayerDistanceCapabilities.forMinecraft(260300)"));
+        String distanceCompat = source(prefix + "feature/fakeplayerdistance/compat/FakePlayerDistanceCompat.java");
+        int candidate26_4 = distanceCompat.indexOf("//#if MC >= 260400");
+        int verified26_3 = distanceCompat.indexOf("//#elseif MC >= 260300");
+        assertTrue(candidate26_4 >= 0 && verified26_3 > candidate26_4,
+                "26.4 must not inherit the 26.3 native capability branch");
+        assertTrue(distanceCompat.contains("FakePlayerDistanceCapabilities.forMinecraft(260400)"));
         FakePlayerDistanceCapabilities caps = FakePlayerDistanceCapabilities.forMinecraft(260300);
         assertTrue(caps.trackingHookAvailable());
         assertTrue(caps.serverControlAvailable(), "26.3 native runtime acceptance completed");
@@ -51,6 +57,24 @@ final class FakePlayerDistanceModernRuntimeGateTest {
         assertTrue(FakePlayerDistanceCapabilities.forMinecraft(12111).trackingHookAvailable());
         assertTrue(caps.clientProtocolImplemented());
         assertTrue(caps.editorAvailable());
+
+        FakePlayerDistanceCapabilities accepted = FakePlayerDistanceCapabilities.forMinecraft(260400);
+        assertTrue(accepted.persistentProfiles());
+        assertTrue(accepted.simulationSettingExists());
+        assertTrue(accepted.trackingHookAvailable());
+        assertTrue(accepted.loadingContributionImplemented());
+        assertTrue(accepted.simulationContributionImplemented());
+        assertTrue(accepted.clientProtocolImplemented());
+        assertTrue(accepted.serverControlAvailable());
+        assertTrue(accepted.nativeRuntimeVerified());
+        assertTrue(accepted.editorAvailable());
+        FakePlayerDistanceCapabilities accepted2641 = FakePlayerDistanceCapabilities.forMinecraft(260401);
+        assertTrue(accepted2641.clientProtocolImplemented());
+        assertTrue(accepted2641.nativeRuntimeVerified());
+        assertTrue(accepted2641.serverControlAvailable());
+        assertTrue(accepted2641.editorAvailable());
+        assertFalse(FakePlayerDistanceCapabilities.forMinecraft(260500).serverControlAvailable());
+        assertFalse(FakePlayerDistanceCapabilities.forMinecraft(260500).editorAvailable());
     }
 
     @Test void prior262ServerCapabilityAllowsNegotiatedClientNetwork() {

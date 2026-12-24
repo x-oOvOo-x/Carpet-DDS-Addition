@@ -6,13 +6,15 @@
  */
 package carpetddsaddition.mixin.feature.fakeplayerdistance;
 
-//#if MC >= 12105 && MC <= 260300
+//#if MC >= 12105 && MC <= 260401
 //$$ import carpetddsaddition.feature.fakeplayerdistance.compat.FakePlayerLoadingGraphAccess;
 //$$ import carpetddsaddition.feature.fakeplayerdistance.compat.FakePlayerLoadingTrackerAccess;
 //$$ import net.minecraft.server.level.ChunkTracker;
 //$$ import net.minecraft.server.level.DistanceManager;
 //$$ import it.unimi.dsi.fastutil.longs.Long2IntMap;
+//#if MC < 260400
 //$$ import it.unimi.dsi.fastutil.longs.LongSet;
+//#endif
 //$$ import org.spongepowered.asm.mixin.Final;
 //$$ import org.spongepowered.asm.mixin.Mixin;
 //$$ import org.spongepowered.asm.mixin.Shadow;
@@ -29,7 +31,7 @@ import org.spongepowered.asm.mixin.Pseudo;
  * Bind ONLY Vanilla's private PlayerTicketTracker. The natural-spawn tracker
  * shares its parent but never receives this interface or source offset.
  */
-//#if MC >= 12105 && MC <= 260300
+//#if MC >= 12105 && MC <= 260401
 //$$ @Mixin(targets = "net.minecraft.server.level.DistanceManager$PlayerTicketTracker")
 //$$ public abstract class PlayerTicketTrackerLoadingMixin implements FakePlayerLoadingTrackerAccess {
 //#if MC >= 12105 && MC <= 12111
@@ -39,7 +41,11 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 //$$     @Shadow private int viewDistance;
 //$$     @Shadow @Final private Long2IntMap queueLevels;
+//#if MC >= 260400
+//$$     @Shadow @Final private Long2IntMap toUpdateFromLevel;
+//#else
 //$$     @Shadow @Final private LongSet toUpdate;
+//#endif
 //$$     @Shadow public abstract void updateViewDistance(int distance);
 //$$     @Unique private int dds$baseViewDistance;
 //$$     @Unique private boolean dds$internalUpdate;
@@ -54,7 +60,11 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$     public int dds$queueLevel(long chunk) { return queueLevels.get(chunk); }
 //$$ //
 //$$     @Override
+//#if MC >= 260400
+//$$     public boolean dds$hasPendingUpdate(long chunk) { return toUpdateFromLevel.containsKey(chunk); }
+//#else
 //$$     public boolean dds$hasPendingUpdate(long chunk) { return toUpdate.contains(chunk); }
+//#endif
 //$$ //
 //$$     @Override
 //$$     public boolean dds$setEffectiveThreshold(int threshold) {

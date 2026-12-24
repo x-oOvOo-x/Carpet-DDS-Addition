@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.mixin.feature.fakeplayerdistance;
 
-//#if MC >= 12105 && MC <= 260300
+//#if MC >= 12105 && MC <= 260401
 //$$ import carpet.patches.EntityPlayerMPFake;
 //$$ import carpetddsaddition.feature.fakeplayerdistance.FakePlayerDistance;
 //$$ import carpetddsaddition.feature.fakeplayerdistance.FakePlayerDistanceProfile;
@@ -40,7 +40,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
 /** Only the Vanilla simulation source ticket is reconciled, never PORTAL/FORCED. */
-//#if MC >= 12105 && MC <= 260300
+//#if MC >= 12105 && MC <= 260401
 //$$ @Mixin(DistanceManager.class)
 //$$ public abstract class DistanceManagerSimulationMixin implements FakePlayerSimulationTicketAccess {
 //$$     @Shadow @Final private Long2ObjectMap<ObjectSet<ServerPlayer>> playersPerChunk;
@@ -73,6 +73,9 @@ import org.spongepowered.asm.mixin.Pseudo;
 //$$      */
 //$$     @Override
 //$$     public void dds$refreshSimulationSource(long chunk) {
+//#if MC >= 260400
+//$$         if (!FakePlayerDistanceCompat.supportedVersion()) return;
+//#endif
 //$$         try {
 //$$         ObjectSet<ServerPlayer> players = playersPerChunk.get(chunk);
 //$$         boolean occupied = players != null && !players.isEmpty();

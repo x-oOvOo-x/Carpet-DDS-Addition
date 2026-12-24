@@ -4,7 +4,7 @@
  */
 package carpetddsaddition.network;
 
-//#if MC >= 11601 && MC <= 260300
+//#if MC >= 11601 && MC <= 260401
 //$$ import carpetddsaddition.CarpetDDSAddition;
 //$$ import net.minecraft.network.FriendlyByteBuf;
 //#if MC >= 12002
@@ -23,7 +23,7 @@ package carpetddsaddition.network;
 /** Fixed-size binary proxy-to-CDA channel; not part of the client DDS protocol. */
 public final class XtpTransport {
     private XtpTransport() {}
-    //#if MC >= 11601 && MC <= 260300
+    //#if MC >= 11601 && MC <= 260401
     //#if MC >= 12111
     //$$ public static final Identifier CHANNEL = Identifier.fromNamespaceAndPath("ddsmanager", "xtp");
     //#elseif MC >= 12101

@@ -4,7 +4,7 @@
  */
 package carpetddsaddition.mixin.integration.carpet.gca;
 
-//#if MC >= 11904 && MC <= 260300
+//#if MC >= 11904 && MC <= 260401
 //$$ import carpetddsaddition.core.inventory.DdsCarriedScratchSwap;
 //$$ import carpetddsaddition.integration.gca.fakeplayer.network.DdsFakePlayerServerNetwork;
 //$$ import carpetddsaddition.integration.playerinventory.DdsPlayerInventorySessions;

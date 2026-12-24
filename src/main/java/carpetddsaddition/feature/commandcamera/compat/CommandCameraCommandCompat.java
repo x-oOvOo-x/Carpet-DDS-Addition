@@ -6,10 +6,13 @@
  */
 package carpetddsaddition.feature.commandcamera.compat;
 
-//#if MC >= 11601 && MC <= 260300
+//#if MC >= 11601 && MC <= 260401
 //$$ import com.mojang.brigadier.CommandDispatcher;
 //$$ import net.minecraft.commands.CommandSourceStack;
 //$$ import net.minecraft.commands.Commands;
+//#if MC >= 260400
+//$$ import carpet.helpers.CommandSourceRequirement;
+//#endif
 //$$ import net.minecraft.commands.arguments.DimensionArgument;
 //$$ import net.minecraft.commands.arguments.EntityArgument;
 //$$ import net.minecraft.commands.arguments.coordinates.Vec3Argument;
@@ -28,15 +31,19 @@ public final class CommandCameraCommandCompat {
     private CommandCameraCommandCompat() {
     }
 
-    //#if MC >= 11601 && MC <= 260300
+    //#if MC >= 11601 && MC <= 260401
     //$$ public static void register(
     //$$         CommandDispatcher<CommandSourceStack> dispatcher
     //$$ ) {
     //$$     dispatcher.register(
     //$$             Commands.literal("c")
+    //#if MC >= 260400
+    //$$                     .requires(new CommandSourceRequirement<CommandSourceStack>(source -> source.getEntity() instanceof ServerPlayer))
+    //#else
     //$$                     .requires(source ->
     //$$                             source.getEntity()
     //$$                                     instanceof ServerPlayer)
+    //#endif
     //$$                     .executes(context ->
     //$$                             CommandCameraCompat.toggle(
     //$$                                     context.getSource()

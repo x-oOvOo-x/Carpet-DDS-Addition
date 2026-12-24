@@ -6,7 +6,7 @@ package carpetddsaddition.integration.playerinventory;
 
 import carpetddsaddition.core.inventory.DdsReopenableMenu;
 
-//#if MC >= 11904 && MC <= 260300
+//#if MC >= 11904 && MC <= 260401
 //$$ import carpet.CarpetServer;
 //$$ import carpetddsaddition.core.inventory.DdsInventoryOwnerView;
 //$$ import carpetddsaddition.core.inventory.DdsRemotePlayerOwnerResolver;

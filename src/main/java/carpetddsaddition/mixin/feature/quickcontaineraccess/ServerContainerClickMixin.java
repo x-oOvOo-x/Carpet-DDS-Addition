@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//#if MC >= 11404 && MC <= 260300
+//#if MC >= 11404 && MC <= 260401
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -26,14 +26,16 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
  */
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerContainerClickMixin {
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     @Inject(method = "handleContainerClick", at = @At("HEAD"), cancellable = true)
     private void dds$handleQuickContainerClick(ServerboundContainerClickPacket packet, CallbackInfo ci) {
         if (!QuickContainerAccessCompat.shouldInspectContainerClickPackets()) return;
         ServerGamePacketListenerImpl listener = (ServerGamePacketListenerImpl) (Object) this;
         ServerPlayer player = listener.player;
         PacketUtils.ensureRunningOnSameThread(packet, listener,
-                //#if MC >= 12001
+                //#if MC >= 260400
+                //$$ player.level()
+                //#elseif MC >= 12001
                 //$$ (ServerLevel) player.serverLevel()
                 //#else
                 (ServerLevel) player.level

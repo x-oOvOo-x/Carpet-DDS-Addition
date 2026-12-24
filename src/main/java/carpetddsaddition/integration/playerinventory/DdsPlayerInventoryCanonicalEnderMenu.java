@@ -4,7 +4,7 @@
  */
 package carpetddsaddition.integration.playerinventory;
 
-//#if MC >= 11904 && MC <= 260300
+//#if MC >= 11904 && MC <= 260401
 //$$ import carpetddsaddition.core.inventory.DdsCanonicalSlotMapping;
 //$$ import carpetddsaddition.core.inventory.DdsCarriedScratchSwap;
 //$$ import carpetddsaddition.core.inventory.DdsDirectSlotAccess;
@@ -82,8 +82,13 @@ package carpetddsaddition.integration.playerinventory;
 //$$         for (ProviderSlotPolicy policy : out) if (policy == null) { complete = false; break; }
 //$$         if (complete) return out;
 //$$         if (!providerAuthorizesWholeEnder(menu, viewer, target, providerId, canonical)) return null;
+//#if MC >= 260400
+//$$         for (int i = 0; i < out.length; i++)
+//$$             if (out[i] == null) out[i] = new ProviderSlotPolicy(new Slot(canonical, i, 0, 0, Slot.Section.CONTAINER));
+//#else
 //$$         for (int i = 0; i < out.length; i++)
 //$$             if (out[i] == null) out[i] = new ProviderSlotPolicy(new Slot(canonical, i, 0, 0));
+//#endif
 //$$         return out;
 //$$     }
 //$$
@@ -152,11 +157,19 @@ package carpetddsaddition.integration.playerinventory;
 //$$                 addSlot(new ProviderSlot(provider, slot, 8 + column * 18, 18 + row * 18, this.policies[slot]));
 //$$             }
 //$$         int offset = (rows - 4) * 18;
+//#if MC >= 260400
+//$$         for (int row = 0; row < 3; row++)
+//$$             for (int column = 0; column < 9; column++)
+//$$                 addSlot(new Slot(viewerInventory, column + row * 9 + 9, 8 + column * 18, 103 + row * 18 + offset, Slot.Section.INVENTORY));
+//$$         for (int column = 0; column < 9; column++)
+//$$             addSlot(new Slot(viewerInventory, column, 8 + column * 18, 161 + offset, Slot.Section.HOTBAR));
+//#else
 //$$         for (int row = 0; row < 3; row++)
 //$$             for (int column = 0; column < 9; column++)
 //$$                 addSlot(new Slot(viewerInventory, column + row * 9 + 9, 8 + column * 18, 103 + row * 18 + offset));
 //$$         for (int column = 0; column < 9; column++)
 //$$             addSlot(new Slot(viewerInventory, column, 8 + column * 18, 161 + offset));
+//#endif
 //$$         canonical.startOpen(viewer);
 //$$     }
 //$$
@@ -260,7 +273,12 @@ package carpetddsaddition.integration.playerinventory;
 //$$     private static final class ProviderSlot extends Slot {
 //$$         private final ProviderSlotPolicy policy;
 //$$         private ProviderSlot(Container container, int slot, int x, int y, ProviderSlotPolicy policy) {
-//$$             super(container, slot, x, y); this.policy = policy;
+//#if MC >= 260400
+//$$             super(container, slot, x, y, Slot.Section.CONTAINER);
+//#else
+//$$             super(container, slot, x, y);
+//#endif
+//$$             this.policy = policy;
 //$$         }
 //$$         @Override public boolean mayPickup(Player player) { return policy.mayPickup(player) && super.mayPickup(player); }
 //$$         @Override public boolean mayPlace(ItemStack stack) { return policy.mayPlace(stack) && super.mayPlace(stack); }

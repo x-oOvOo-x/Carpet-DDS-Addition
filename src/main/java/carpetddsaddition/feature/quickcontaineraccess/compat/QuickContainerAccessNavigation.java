@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.feature.quickcontaineraccess.compat;
 
-//#if MC >= 11404 && MC <= 260300
+//#if MC >= 11404 && MC <= 260401
 import carpetddsaddition.core.inventory.DdsReopenableMenu;
 import carpetddsaddition.feature.quickcontaineraccess.network.QuickContainerAccessServerNetwork;
 import carpetddsaddition.integration.playerinventory.DdsPlayerInventoryRootReturns;
@@ -25,7 +25,7 @@ import net.minecraft.world.inventory.Slot;
 final class QuickContainerAccessNavigation {
     private QuickContainerAccessNavigation() {}
 
-    //#if MC >= 11404 && MC <= 260300
+    //#if MC >= 11404 && MC <= 260401
     private static final Map<QuickContainerAccessSession.SourceRef, DdsReopenableMenu> ROOTS = new WeakHashMap<>();
     private static final boolean TRACE = Boolean.getBoolean("dds.playerinventory.trace");
     private static final org.apache.logging.log4j.Logger TRACE_LOG =

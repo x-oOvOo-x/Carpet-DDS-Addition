@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.mixin.feature.fakeplayerdistance;
 
-//#if MC >= 12105 && MC <= 260300
+//#if MC >= 12105 && MC <= 260401
 //$$ import carpetddsaddition.feature.fakeplayerdistance.compat.FakePlayerTicketMutationAccess;
 //$$ import carpetddsaddition.feature.fakeplayerdistance.compat.FakePlayerTicketMutationJournal;
 //$$ import net.minecraft.server.level.Ticket;
@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.Pseudo;
  * Watches probed targets for later Vanilla PLAYER_LOADING ticket operations.
  * Never modifies native ticket state, return values or the dispatcher.
  */
-//#if MC >= 12105 && MC <= 260300
+//#if MC >= 12105 && MC <= 260401
 //$$ @Mixin(TicketStorage.class)
 //$$ public abstract class TicketStoragePlayerLoadingTraceMixin implements FakePlayerTicketMutationAccess {
 //$$     @Unique private long dds$mutationSequence;

@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.integration.gca.fakeplayer;
 
-//#if MC >= 11904 && MC <= 260300
+//#if MC >= 11904 && MC <= 260401
 //$$ import net.fabricmc.loader.api.FabricLoader;
 //$$ import net.minecraft.server.level.ServerPlayer;
 //$$ import net.minecraft.world.item.Items;

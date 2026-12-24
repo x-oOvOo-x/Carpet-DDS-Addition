@@ -40,7 +40,7 @@ final class PlayerShulkerRestockSourceContractTest {
         assertTrue(position >= 0);
         assertTrue(rules.substring(position).contains("\"minMc\": 11404"));
         String compat = read("src/main/java/carpetddsaddition/feature/playershulkerrestock/compat/PlayerShulkerRestockCompat.java");
-        assertTrue(compat.contains("MC >= 11404 && MC <= 260300"));
+        assertTrue(compat.contains("MC >= 11404 && MC <= 260401"));
         String storage = read("src/main/java/carpetddsaddition/feature/playershulkerrestock/compat/PlayerShulkerRestockStorage.java");
         assertTrue(storage.contains("MC >= 12005"));
         assertTrue(storage.contains("ItemContainerContents.fromItems(contents)"));
@@ -58,6 +58,47 @@ final class PlayerShulkerRestockSourceContractTest {
         assertTrue(hook.contains("result.wasItemInteraction()"));
     }
 
+    @Test void entityInteractionsRestockOnlyAroundRightClickCallbacks() throws Exception {
+        String mixins = read("src/main/resources/carpet-dds-addition.mixins.json");
+        String hook = read("src/main/java/carpetddsaddition/mixin/feature/playershulkerrestock/ServerGamePacketListenerAutoRestockMixin.java");
+        assertTrue(mixins.contains("feature.playershulkerrestock.ServerGamePacketListenerAutoRestockMixin"));
+        assertTrue(hook.contains("// Restock around server-side entity interaction callbacks only."));
+        assertTrue(hook.contains("// 仅在服务端实体交互回调前后执行自动补货。"));
+        assertTrue(hook.contains("// Attack actions are deliberately excluded."));
+        assertTrue(hook.contains("// 明确排除攻击操作。"));
+        assertTrue(hook.contains("import carpetddsaddition.feature.playershulkerrestock.PlayerShulkerRestock;"));
+        assertTrue(hook.contains("@Mixin(ServerGamePacketListenerImpl.class)"));
+        assertTrue(hook.contains("    @Unique private PlayerShulkerRestock.Snapshot dds$pendingEntityInteraction;"));
+        assertTrue(hook.contains("//$$ import org.spongepowered.asm.mixin.Pseudo;"));
+        assertFalse(hook.contains("//$$ @Mixin(ServerGamePacketListenerImpl.class)"));
+        assertTrue(hook.contains("MC >= 11404 && MC <= 260401"));
+        assertTrue(hook.contains("packet.hand()"));
+        assertTrue(hook.contains("MC >= 260102"));
+        assertTrue(hook.contains("MC >= 11700 && MC < 260102"));
+        assertTrue(hook.contains("//#elseif MC >= 11700"));
+        assertTrue(hook.contains("ServerboundInteractPacket.Action.ATTACK"));
+        assertTrue(hook.contains("new ServerboundInteractPacket.Handler()"));
+        assertTrue(hook.contains("handler.onInteraction(hand)"));
+        assertTrue(hook.contains("handler.onInteraction(hand, location)"));
+        assertTrue(hook.contains("handler.onAttack()"));
+        int attackStart = hook.indexOf("public void onAttack()");
+        int attackEnd = hook.indexOf("}", attackStart);
+        assertTrue(attackStart >= 0 && attackEnd > attackStart);
+        String attackHandler = hook.substring(attackStart, attackEnd);
+        assertFalse(attackHandler.contains("PlayerShulkerRestock.capture"));
+        assertFalse(attackHandler.contains("PlayerShulkerRestock.completeImmediate"));
+        assertTrue(hook.contains("PlayerShulkerRestock.capture(player, hand)"));
+        assertTrue(hook.contains("PlayerShulkerRestock.completeImmediate"));
+        String[] hookLines = hook.lines().toArray(String[]::new);
+        int lastResetLine = -1;
+        for (int i = 0; i < hookLines.length; i++) {
+            if (hookLines[i].contains("dds$pendingEntityInteraction = null;")) lastResetLine = i;
+        }
+        assertTrue(lastResetLine >= 0 && lastResetLine + 2 < hookLines.length);
+        assertEquals("}", hookLines[lastResetLine + 1].trim());
+        assertEquals("//#endif", hookLines[lastResetLine + 2].trim());
+    }
+
     @Test void bundleSourcesUseServerAuthorityAndPreserveExistingGuards() throws Exception {
         String storage = read("src/main/java/carpetddsaddition/feature/playershulkerrestock/compat/PlayerShulkerRestockStorage.java");
         String bundle = read("src/main/java/carpetddsaddition/feature/playershulkerrestock/compat/PlayerShulkerRestockBundleCompat.java");
@@ -66,7 +107,7 @@ final class PlayerShulkerRestockSourceContractTest {
         assertTrue(storage.contains("fromBundles(player, inv, ender"));
         assertTrue(storage.contains("fromShulkerBundles(player, inv, ender"));
         assertTrue(storage.contains("QuickContainerAccessLease.isHeldByAnyone(bundle)"));
-        assertTrue(storage.contains("if (capacity != 27 && capacity != 54) return false"));
+        assertTrue(storage.contains("if (capacity != 27 && capacity != 54) return 0"));
         assertTrue(storage.contains("overflow(contents, capacity)"));
         assertTrue(bundle.contains("MC >= 12005"));
         assertTrue(bundle.contains("instanceof BundleItem"));
@@ -77,12 +118,12 @@ final class PlayerShulkerRestockSourceContractTest {
         assertTrue(bundle.contains("MC >= 260102"));
         assertTrue(bundle.contains("ItemStackTemplate.fromNonEmptyStack(item)"));
         assertTrue(bundle.contains("template.create()"));
-        assertTrue(bundle.contains("AutoRestockTransfer.commit(room, extracted.moved, valid"));
+        assertTrue(bundle.contains("AutoRestockTransfer.commitChecked(room, extracted.moved, valid"));
     }
 
     @Test void ams54SlotDetectionIncludes26_3AndRetainsOverflowGuard() throws Exception {
         String ams = read("src/main/java/carpetddsaddition/feature/quickcontaineraccess/compat/QuickContainerAccessAmsCompat.java");
-        assertTrue(ams.contains("MC <= 260300"));
+        assertTrue(ams.contains("MC <= 260401"));
         assertFalse(ams.contains("MC <= 260200"));
         assertTrue(ams.contains("LARGE_SHULKER_BOX"));
         assertTrue(ams.contains("club.mcams.carpet.AmsServerLazySettings"));
@@ -93,7 +134,7 @@ final class PlayerShulkerRestockSourceContractTest {
         assertTrue(qcaStorage.contains("size != 27 && size != 54"));
         String storage = read("src/main/java/carpetddsaddition/feature/playershulkerrestock/compat/PlayerShulkerRestockStorage.java");
         assertTrue(storage.contains("QuickContainerAccessLease.shulkerCapacity()"));
-        assertTrue(storage.contains("if (capacity != 27 && capacity != 54) return false"));
+        assertTrue(storage.contains("if (capacity != 27 && capacity != 54) return 0"));
         assertTrue(storage.contains("overflow(contents, capacity)"));
     }
 
@@ -112,9 +153,9 @@ final class PlayerShulkerRestockSourceContractTest {
         assertTrue(code.contains("QuickContainerAccessLease.isHeldByAnyone(source)"));
         assertTrue(code.contains("QuickContainerAccessLease.isHeldByAnyone(box)"));
         assertTrue(code.contains("QuickContainerAccessItems.sameItemAndData(source, expected)"));
-        assertTrue(code.contains("AutoRestockTransfer.commit(room, source.getCount()"));
+        assertTrue(code.contains("AutoRestockTransfer.commitChecked(room, source.getCount()"));
         assertTrue(code.contains("overflow(contents, capacity)"));
-        assertTrue(code.contains("if (source != inv) source.setChanged()"));
+        assertTrue(code.contains("MaterialSupplyInventoryTransfer.commitPersonal("));
         assertTrue(code.contains("targetMatches(inv, targetSlot, expected, observedCount)"));
     }
 }

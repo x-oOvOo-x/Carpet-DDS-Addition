@@ -16,6 +16,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 //#if MC >= 12005
 //$$ import net.minecraft.core.component.DataComponents;
 //$$ import net.minecraft.world.item.component.ItemContainerContents;
@@ -34,8 +35,41 @@ public final class BetterTotemCompat {
     }
 
     public static BetterTotemOfUndying.PendingUse find(ServerPlayer player) {
+        return find(player, BetterTotemCompat::isTotem);
+    }
+
+    /** Snapshot the vanilla-priority hand totem before protection consumes it.
+     * 按原版手持优先级记录即将消耗的图腾。
+     */
+    public static ItemStack handTotem(ServerPlayer player) {
+        ItemStack main = player.getMainHandItem();
+        ItemStack held = isHandProtection(main) ? main : player.getOffhandItem();
+        return isTotem(held) && isHandProtection(held) ? held : ItemStack.EMPTY;
+    }
+
+    /** Reuse the source traversal, stopping as soon as the warning threshold is exceeded.
+     * 复用可用来源的查找逻辑，达到统计上限立即停止。
+     */
+    public static int remaining(ServerPlayer player, int limit) {
+        if (limit <= 0) return 0;
+        ItemStack offhand = player.getOffhandItem();
+        int[] count = {isTotem(offhand) && isHandProtection(offhand)
+                ? Math.min(limit, offhand.getCount()) : 0};
+        if (count[0] < limit) {
+            // The selected hotbar slot is already included in the main inventory.
+            // 主手快捷栏槽位已包含在背包内，不重复计数。
+            find(player, stack -> {
+                if (isTotem(stack) && isHandProtection(stack))
+                    count[0] += Math.min(limit - count[0], stack.getCount());
+                return count[0] >= limit;
+            });
+        }
+        return count[0];
+    }
+
+    private static Source find(ServerPlayer player, Predicate<ItemStack> match) {
         ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
-        if (isTotem(head)) return new Source(head, () -> {
+        if (match.test(head)) return new Source(head, () -> {
             if (player.getItemBySlot(EquipmentSlot.HEAD) != head || !isTotem(head)) return false;
             player.setItemSlot(EquipmentSlot.HEAD, minusOne(head));
             sync(player);
@@ -44,23 +78,23 @@ public final class BetterTotemCompat {
 
         Container inventory = playerInventory(player);
         int size = Math.min(MAIN_INVENTORY_SIZE, inventory.getContainerSize());
-        Source found = findLoose(player, inventory, size);
+        Source found = findLoose(player, inventory, size, match);
         if (found != null) return found;
-        found = findBundles(player, inventory, size);
+        found = findBundles(player, inventory, size, match);
         if (found != null) return found;
-        found = findBoxes(player, inventory, size, false);
+        found = findBoxes(player, inventory, size, false, match);
         if (found != null) return found;
-        found = findBoxes(player, inventory, size, true);
+        found = findBoxes(player, inventory, size, true, match);
         if (found != null) return found;
 
         Container ender = player.getEnderChestInventory();
         size = ender.getContainerSize();
-        found = findLoose(player, ender, size);
+        found = findLoose(player, ender, size, match);
         if (found != null) return found;
-        found = findBundles(player, ender, size);
+        found = findBundles(player, ender, size, match);
         if (found != null) return found;
-        found = findBoxes(player, ender, size, false);
-        return found != null ? found : findBoxes(player, ender, size, true);
+        found = findBoxes(player, ender, size, false, match);
+        return found != null ? found : findBoxes(player, ender, size, true, match);
     }
 
     private static Container playerInventory(ServerPlayer player) {
@@ -71,10 +105,10 @@ public final class BetterTotemCompat {
         //#endif
     }
 
-    private static Source findLoose(ServerPlayer player, Container storage, int size) {
+    private static Source findLoose(ServerPlayer player, Container storage, int size, Predicate<ItemStack> match) {
         for (int slot = 0; slot < size; slot++) {
             ItemStack stack = storage.getItem(slot);
-            if (!isTotem(stack) || QuickContainerAccessLease.isHeldByAnyone(stack)) continue;
+            if (!isTotem(stack) || QuickContainerAccessLease.isHeldByAnyone(stack) || !match.test(stack)) continue;
             final int index = slot;
             return new Source(stack, () -> {
                 if (storage.getItem(index) != stack || !isTotem(stack)
@@ -88,11 +122,11 @@ public final class BetterTotemCompat {
         return null;
     }
 
-    private static Source findBundles(ServerPlayer player, Container storage, int size) {
+    private static Source findBundles(ServerPlayer player, Container storage, int size, Predicate<ItemStack> selector) {
         for (int slot = 0; slot < size; slot++) {
             ItemStack bundle = storage.getItem(slot);
             if (bundle.isEmpty() || QuickContainerAccessLease.isHeldByAnyone(bundle)) continue;
-            ItemStack match = PlayerShulkerRestockBundleCompat.findFirst(bundle, BetterTotemCompat::isTotem);
+            ItemStack match = PlayerShulkerRestockBundleCompat.findFirst(bundle, selector);
             if (match.isEmpty()) continue;
             final int index = slot;
             return new Source(match, () -> PlayerShulkerRestockBundleCompat.withdraw(bundle, match, 1,
@@ -107,7 +141,8 @@ public final class BetterTotemCompat {
         return null;
     }
 
-    private static Source findBoxes(ServerPlayer player, Container storage, int size, boolean bundles) {
+    private static Source findBoxes(ServerPlayer player, Container storage, int size, boolean bundles,
+                                    Predicate<ItemStack> selector) {
         int capacity = QuickContainerAccessLease.shulkerCapacity();
         if (capacity != 27 && capacity != 54) return null;
         for (int boxSlot = 0; boxSlot < size; boxSlot++) {
@@ -123,8 +158,8 @@ public final class BetterTotemCompat {
                 ItemStack contained = opened == null ? items.get(itemSlot) : opened.getItem(itemSlot);
                 if (contained.isEmpty()) continue;
                 ItemStack match = bundles
-                        ? PlayerShulkerRestockBundleCompat.findFirst(contained, BetterTotemCompat::isTotem)
-                        : isTotem(contained) ? contained : ItemStack.EMPTY;
+                        ? PlayerShulkerRestockBundleCompat.findFirst(contained, selector)
+                        : selector.test(contained) ? contained : ItemStack.EMPTY;
                 if (match.isEmpty()) continue;
                 final int outer = boxSlot, inner = itemSlot;
                 return bundles

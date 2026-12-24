@@ -22,6 +22,10 @@ public final class DdsMixinAudit {
         System.out.println("[Carpet DDS Addition] Running Mixin environment audit...");
         try {
             MixinEnvironment.getCurrentEnvironment().audit();
+            //#if MC >= 260300
+            //$$ carpetddsaddition.platform.minecraft.recipe.UnifiedRecipeManagerCompat.auditRebuiltFields();
+            //$$ System.out.println("[Carpet DDS Addition] RecipeManager derived field audit passed.");
+            //#endif
             System.out.println("[Carpet DDS Addition] Mixin environment audit passed.");
             System.exit(0);
         } catch (Throwable throwable) {

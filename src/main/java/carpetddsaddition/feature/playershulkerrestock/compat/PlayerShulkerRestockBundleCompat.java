@@ -10,6 +10,7 @@ import carpetddsaddition.feature.quickcontaineraccess.compat.QuickContainerAcces
 import net.minecraft.world.item.ItemStack;
 import java.util.function.BooleanSupplier;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 //#if MC >= 12005
 //$$ import net.minecraft.core.component.DataComponents;
 //$$ import net.minecraft.world.item.BundleItem;
@@ -62,12 +63,20 @@ public final class PlayerShulkerRestockBundleCompat {
 
     public static boolean withdraw(ItemStack bundle, ItemStack expected, int room, BooleanSupplier valid,
                                    BiConsumer<ItemStack, Integer> apply) {
+        return withdrawChecked(bundle, expected, room, valid, (updated, moved) -> {
+            apply.accept(updated, moved);
+            return true;
+        }) > 0;
+    }
+
+    public static int withdrawChecked(ItemStack bundle, ItemStack expected, int room, BooleanSupplier valid,
+                                          BiPredicate<ItemStack, Integer> apply) {
     //#if MC >= 12005
     //$$ Extraction extracted = extract(bundle, expected, room, 0);
-    //$$ return extracted != null && AutoRestockTransfer.commit(room, extracted.moved, valid,
-    //$$         moved -> apply.accept(extracted.updated, moved));
+    //$$ return extracted == null ? 0 : AutoRestockTransfer.commitChecked(room, extracted.moved, valid,
+    //$$         moved -> apply.test(extracted.updated, moved));
     //#else
-        return false;
+        return 0;
     //#endif
     }
 

@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.mixin.feature.commandcamera;
 
-//#if MC >= 11601 && MC <= 260300
+//#if MC >= 11601 && MC <= 260401
 //$$ import carpetddsaddition.feature.commandcamera.compat.CommandCameraCompat;
 //$$ import net.minecraft.server.level.ServerPlayer;
 //$$ import net.minecraft.server.players.PlayerList;
@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
-//#if MC >= 11601 && MC <= 260300
+//#if MC >= 11601 && MC <= 260401
 //$$ // Preserves camera session state across player disconnects.
 //$$ // 玩家断线时保留相机会话状态。
 //$$ @Mixin(PlayerList.class)

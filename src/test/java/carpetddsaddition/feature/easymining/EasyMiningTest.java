@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 final class EasyMiningTest {
     @Test
     void modesRemainIndependentAndCombinationsAreOrderIndependent() {
-        String[] modes = {"obsidian", "crying_obsidian", "deepslate", "ores", "all"};
+        String[] modes = {"obsidian", "crying_obsidian", "deepslate", "ores"};
         int combined = 0;
         for (String mode : modes) {
             int flags = EasyMining.parse(mode);
@@ -22,6 +22,7 @@ final class EasyMiningTest {
             combined |= flags;
         }
         assertEquals(combined, EasyMining.parse(String.join(",", modes)));
+        assertEquals(combined, EasyMining.parse("all"));
         assertEquals(combined, EasyMining.parse("all,ores,deepslate,crying_obsidian,obsidian"));
         assertEquals(EasyMining.parse("obsidian,ores"), EasyMining.parse(" ores, obsidian,ores "));
     }
@@ -44,10 +45,12 @@ final class EasyMiningTest {
     }
 
     @Test
-    void unbreakableAndAlreadyInstantProgressIsPreserved() {
-        for (float progress : new float[]{-1.0F, 0.0F, 1.0F, 2.0F, Float.POSITIVE_INFINITY}) {
-            assertEquals(progress, EasyMining.adjustProgress(null, progress));
+    void disabledAndExceptionalHardnessIsPreserved() {
+        int all = EasyMining.parse("all");
+        for (float hardness : new float[]{-1.0F, -2.0F, 0.0F, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY}) {
+            assertEquals(hardness, EasyMining.adjustHardness(all, null, null, hardness));
         }
-        assertTrue(Float.isNaN(EasyMining.adjustProgress(null, Float.NaN)));
+        assertTrue(Float.isNaN(EasyMining.adjustHardness(all, null, null, Float.NaN)));
+        assertEquals(50.0F, EasyMining.adjustHardness(0, null, null, 50.0F));
     }
 }

@@ -143,6 +143,12 @@ jobs:
         shell: cmd
         run: py -3 scripts/verify-preprocessor-roundtrip.py --skip-build
 
+      - name: Verify 26.4 preprocessor round-trip
+        shell: cmd
+        run: |
+          py -3 scripts/verify-preprocessor-roundtrip.py --skip-build --target 26.4 || exit /b 1
+          py -3 scripts/verify-preprocessor-roundtrip.py --skip-build --target 26.4.1
+
       - name: Audit final runtime JARs and retired client boundaries
         shell: cmd
         run: py -3 scripts/audit_release_artifacts.py --directory build/releases || exit /b 1
@@ -236,6 +242,12 @@ jobs:
       - name: Verify preprocessor round-trip
         shell: bash
         run: python3 scripts/verify-preprocessor-roundtrip.py --skip-build
+
+      - name: Verify 26.4 preprocessor round-trip
+        shell: bash
+        run: |
+          python3 scripts/verify-preprocessor-roundtrip.py --skip-build --target 26.4
+          python3 scripts/verify-preprocessor-roundtrip.py --skip-build --target 26.4.1
 
       - name: Audit final runtime JARs and retired client boundaries
         shell: bash

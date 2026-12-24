@@ -10,7 +10,12 @@ import carpetddsaddition.feature.hat.Hat;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+//#if MC >= 260400
+//$$ import carpet.helpers.CommandSourceRequirement;
+//$$ import net.minecraft.server.level.ServerPlayer;
+//#else
 import net.minecraft.server.level.ServerPlayer;
+//#endif
 
 /**
  * Registers the player-only /hat command without client dependencies.
@@ -21,7 +26,13 @@ public final class HatCommandCompat {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("hat")
+                //#if MC >= 260400
+                //$$ // Preserve the player-only requirement using Carpet's explicit source adapter.
+                //$$ // 使用 Carpet 的命令来源适配器保留仅玩家可执行的限制。
+                //$$ .requires(new CommandSourceRequirement<CommandSourceStack>(source -> source.getEntity() instanceof ServerPlayer))
+                //#else
                 .requires(source -> source.getEntity() instanceof ServerPlayer)
+                //#endif
                 .executes(context -> Hat.equipOne(context.getSource().getPlayerOrException())));
     }
 }

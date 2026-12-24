@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.mixin.integration.carpet.gca;
 
-//#if MC >= 11904 && MC <= 260300
+//#if MC >= 11904 && MC <= 260401
 //$$ import carpetddsaddition.core.inventory.DdsCanonicalSlotMapping;
 //$$ import carpetddsaddition.core.inventory.DdsDirectSlotAccess;
 //$$ import carpetddsaddition.core.inventory.DdsInventoryOwnerView;

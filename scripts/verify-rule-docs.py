@@ -51,6 +51,14 @@ for rule in rules:
     if not isinstance(name,str) or not name: fail('rules.json contains a rule without a valid name'); continue
     if name in by_name: fail(f'rules.json duplicate rule: {name}')
     by_name[name]=rule
+    for field_name, languages in (('displayName', ('zh_cn',)), ('description', ('en_us', 'zh_cn'))):
+        translations=rule.get(field_name)
+        for lang in languages:
+            translated=translations.get(lang) if isinstance(translations,dict) else None
+            if not isinstance(translated,str) or not translated.strip():
+                fail(f'rules.json: {name} missing {field_name}.{lang}')
+            elif lang=='zh_cn' and not re.search(r'[\u3400-\u9fff]',translated):
+                fail(f'rules.json: {name} {field_name}.{lang} contains no Chinese characters')
 expected=set(by_name)
 
 for path,lang in DOCS:

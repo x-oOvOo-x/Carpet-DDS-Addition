@@ -125,6 +125,19 @@ jobs:
         shell: cmd
         run: gradlew.bat :26.3:runMixinAudit :26.3:runMixinAuditClient -PddsLithiumAudit=true --stacktrace --no-parallel
 
+      - name: Audit 26.4 server and client Mixins
+        shell: cmd
+        run: gradlew.bat :26.4:runMixinAudit :26.4:runMixinAuditClient :26.4.1:runMixinAudit :26.4.1:runMixinAuditClient --stacktrace --no-parallel
+
+      - name: Compare 26.3 and 26.4 native ticket and recipe bytecode
+        shell: powershell
+        run: |
+          .\gradlew.bat :26.3:dumpNativeTicketAndRecipeApi :26.4:dumpNativeTicketAndRecipeApi :26.4.1:dumpNativeTicketAndRecipeApi --stacktrace --no-parallel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git --no-pager diff --no-index -- versions/26.3/build/reports/native-ticket-recipe-api.txt versions/26.4/build/reports/native-ticket-recipe-api.txt
+          if ($LASTEXITCODE -gt 1) { exit $LASTEXITCODE }
+          exit 0
+
       - name: Stop Gradle daemons
         if: always()
         continue-on-error: true

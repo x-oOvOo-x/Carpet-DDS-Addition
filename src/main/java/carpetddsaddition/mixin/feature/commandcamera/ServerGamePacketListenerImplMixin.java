@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.mixin.feature.commandcamera;
 
-//#if MC >= 11601 && MC <= 260300
+//#if MC >= 11601 && MC <= 260401
 //$$ import carpetddsaddition.feature.commandcamera.compat.CommandCameraCompat;
 //$$ import carpetddsaddition.feature.commandcamera.compat.CommandCameraMapTeleportCompat;
 //$$ import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
@@ -33,7 +33,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 //#endif
 
-//#if MC >= 11601 && MC <= 260300
+//#if MC >= 11601 && MC <= 260401
 //$$ // Handles camera commands and input in the active camera session.
 //$$ // 处理相机会话中的相关命令与输入。
 //$$ @Mixin(ServerGamePacketListenerImpl.class)

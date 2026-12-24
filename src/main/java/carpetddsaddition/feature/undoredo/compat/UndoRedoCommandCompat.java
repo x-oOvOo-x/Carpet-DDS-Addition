@@ -10,7 +10,12 @@ package carpetddsaddition.feature.undoredo.compat;
 //$$ import com.mojang.brigadier.CommandDispatcher;
 //$$ import net.minecraft.commands.CommandSourceStack;
 //$$ import net.minecraft.commands.Commands;
+//#if MC >= 260400
+//$$ import carpet.helpers.CommandSourceRequirement;
 //$$ import net.minecraft.server.level.ServerPlayer;
+//#else
+//$$ import net.minecraft.server.level.ServerPlayer;
+//#endif
 //#endif
 
 /**
@@ -27,14 +32,22 @@ public final class UndoRedoCommandCompat {
     //$$ ) {
     //$$     dispatcher.register(
     //$$             Commands.literal("undo")
+    //#if MC >= 260400
+    //$$                     .requires(new CommandSourceRequirement<CommandSourceStack>(source -> source.getEntity() instanceof ServerPlayer))
+    //#else
     //$$                     .requires(source -> source.getEntity() instanceof ServerPlayer)
+    //#endif
     //$$                     .executes(context -> UndoManager.undo(
     //$$                             context.getSource().getPlayerOrException()))
     //$$     );
     //$$
     //$$     dispatcher.register(
     //$$             Commands.literal("redo")
+    //#if MC >= 260400
+    //$$                     .requires(new CommandSourceRequirement<CommandSourceStack>(source -> source.getEntity() instanceof ServerPlayer))
+    //#else
     //$$                     .requires(source -> source.getEntity() instanceof ServerPlayer)
+    //#endif
     //$$                     .executes(context -> UndoManager.redo(
     //$$                             context.getSource().getPlayerOrException()))
     //$$     );

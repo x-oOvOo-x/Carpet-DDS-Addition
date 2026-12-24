@@ -11,10 +11,9 @@ import carpetddsaddition.feature.enhancednametag.EnhancedNameTag;
 //#if MC >= 11904
 //$$ import net.minecraft.core.BlockPos;
 //$$ import net.minecraft.core.registries.BuiltInRegistries;
+//$$ import net.minecraft.network.chat.Component;
 //$$ import net.minecraft.server.level.ServerLevel;
 //$$ import net.minecraft.server.level.ServerPlayer;
-//$$ import net.minecraft.world.entity.LivingEntity;
-//$$ import net.minecraft.world.entity.player.Player;
 //$$ import net.minecraft.world.item.ItemStack;
 //$$ import net.minecraft.world.item.Items;
 //$$ import net.minecraft.world.level.Level;
@@ -29,13 +28,9 @@ public final class EnhancedNameTagInteractionCompat {
     private EnhancedNameTagInteractionCompat() {}
 
     //#if MC >= 11904
-    //$$ public static boolean tryUseOnEntity(ItemStack stack, Player player, LivingEntity target) {
-    //$$     if (!EnhancedNameTag.editingEnabled() || !EnhancedNameTagCompat.hasCustomName(stack)) return false;
-    //$$     if (!EnhancedNameTagCompat.getLevel(player).isClientSide()) {
-    //$$         target.setCustomName(EnhancedNameText.parse(EnhancedNameTagCompat.getCustomNameString(stack)));
-    //$$         if (!player.getAbilities().instabuild) stack.shrink(1);
-    //$$     }
-    //$$     return true;
+    //$$ public static Component formatEntityName(Component name) {
+    //$$     if (!EnhancedNameTag.editingEnabled() || name == null) return name;
+    //$$     return EnhancedNameText.parse(name.getString());
     //$$ }
     //$$
     //$$ public static boolean tryUseOnBlock(ServerPlayer player, Level level, ItemStack stack, BlockPos pos) {

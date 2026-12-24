@@ -54,11 +54,24 @@ public final class UnifiedRecipeManagerCompat {
     //$$         BUILDING.remove();
     //$$     }
     //$$ }
+    //$$ /** Checks the actual runtime fields without changing any recipe state.
+    //$$  * 检查实际运行时字段，不修改配方状态。 */
+    //$$ public static void auditRebuiltFields() throws ReflectiveOperationException {
+    //$$     resolveRebuiltFields();
+    //$$ }
+    //$$ private static Field[] resolveRebuiltFields() throws ReflectiveOperationException {
+    //$$     Field[] fields = new Field[REBUILT_FIELDS.length];
+    //$$     for (int i = 0; i < fields.length; i++) {
+    //$$         Field field = RecipeManager.class.getDeclaredField(REBUILT_FIELDS[i]);
+    //$$         if (java.lang.reflect.Modifier.isStatic(field.getModifiers()) || !field.trySetAccessible())
+    //$$             throw new IllegalAccessException("Invalid RecipeManager rebuild field: " + field);
+    //$$         fields[i] = field;
+    //$$     }
+    //$$     return fields;
+    //$$ }
     //$$ private static void transfer(RecipeManager target, RecipeManager candidate) {
     //$$     try {
-    //$$         for (String name : REBUILT_FIELDS) {
-    //$$             Field field = RecipeManager.class.getDeclaredField(name);
-    //$$             field.setAccessible(true);
+    //$$         for (Field field : resolveRebuiltFields()) {
     //$$             field.set(target, field.get(candidate));
     //$$         }
     //$$     } catch (ReflectiveOperationException exception) {

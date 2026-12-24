@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.mixin.feature.commandcamera;
 
-//#if MC >= 11601 && MC <= 260300
+//#if MC >= 11601 && MC <= 260401
 //$$ import carpetddsaddition.feature.commandcamera.compat.CommandCameraCompat;
 //$$ import net.minecraft.server.level.ServerPlayer;
 //$$ import net.minecraft.world.damagesource.DamageSource;
@@ -28,7 +28,7 @@ import org.spongepowered.asm.mixin.Pseudo;
  * 维持相机会话，并处理相机模式下的虚空伤害。
  */
 @SuppressWarnings("unused")
-//#if MC >= 11601 && MC <= 260300
+//#if MC >= 11601 && MC <= 260401
 //$$ @Mixin(ServerPlayer.class)
 //$$ public abstract class ServerPlayerMixin {
 //$$     @Inject(method = "tick", at = @At("HEAD"))

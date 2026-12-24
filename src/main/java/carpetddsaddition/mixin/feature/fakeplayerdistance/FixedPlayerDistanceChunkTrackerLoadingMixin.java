@@ -6,7 +6,7 @@
  */
 package carpetddsaddition.mixin.feature.fakeplayerdistance;
 
-//#if MC >= 12105 && MC <= 260300
+//#if MC >= 12105 && MC <= 260401
 //$$ import carpetddsaddition.feature.fakeplayerdistance.compat.FakePlayerLoadingGraphAccess;
 //$$ import carpetddsaddition.feature.fakeplayerdistance.compat.FakePlayerLoadingGraphLevels;
 //$$ import it.unimi.dsi.fastutil.longs.Long2ByteMap;
@@ -33,7 +33,7 @@ import org.spongepowered.asm.mixin.Pseudo;
  * Natural spawning also extends FixedPlayerDistanceChunkTracker and must
  * always retain its unmodified Vanilla source levels.
  */
-//#if MC >= 12105 && MC <= 260300
+//#if MC >= 12105 && MC <= 260401
 //$$ @Mixin(targets = "net.minecraft.server.level.DistanceManager$FixedPlayerDistanceChunkTracker")
 //$$ public abstract class FixedPlayerDistanceChunkTrackerLoadingMixin implements FakePlayerLoadingGraphLevels {
 //#if MC >= 12105 && MC <= 12111

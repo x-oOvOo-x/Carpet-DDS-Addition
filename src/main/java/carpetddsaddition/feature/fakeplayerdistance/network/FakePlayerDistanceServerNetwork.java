@@ -6,8 +6,11 @@
  */
 package carpetddsaddition.feature.fakeplayerdistance.network;
 
-//#if MC >= 12111 && MC <= 260300
+//#if MC >= 12111 && MC <= 260401
 //$$ import carpet.patches.EntityPlayerMPFake;
+//#if MC >= 260400
+//$$ import carpet.fakes.CommandsInterface;
+//#endif
 //$$ import carpetddsaddition.feature.fakeplayerdistance.FakePlayerDistance;
 //$$ import carpetddsaddition.feature.fakeplayerdistance.FakePlayerDistanceFailSafe;
 //$$ import carpetddsaddition.feature.fakeplayerdistance.FakePlayerDistanceProfile;
@@ -41,7 +44,7 @@ public final class FakePlayerDistanceServerNetwork {
     private FakePlayerDistanceServerNetwork() {}
 
     public static void registerPackets() {
-        //#if MC >= 12111 && MC <= 260300
+        //#if MC >= 12111 && MC <= 260401
         //$$ DdsPacketRegistry.registerC2S(REQUEST_C2S, FakePlayerDistanceServerNetwork::receive,
         //$$         true, false, false, FakePlayerDistanceServerNetwork::available);
         //$$ DdsPacketRegistry.registerS2C(STATE_S2C, false);
@@ -53,7 +56,7 @@ public final class FakePlayerDistanceServerNetwork {
     }
 
     public static void reset() {
-        //#if MC >= 12111 && MC <= 260300
+        //#if MC >= 12111 && MC <= 260401
         //$$ SESSIONS.clear();
         //$$ PREVIEW_REQUESTS.clear();
         //$$ DIRECTORY_REQUESTS.clear();
@@ -61,7 +64,7 @@ public final class FakePlayerDistanceServerNetwork {
         //#endif
     }
 
-    //#if MC >= 12111 && MC <= 260300
+    //#if MC >= 12111 && MC <= 260401
     //$$ private static final long EXPIRE_NANOS = 20_000_000_000L;
     //$$ private static final long MIN_EDIT_NANOS = 80_000_000L;
     //$$ private static final WeakHashMap<ServerGamePacketListenerImpl, Long> EDIT_REQUESTS = new WeakHashMap<>();
@@ -72,7 +75,7 @@ public final class FakePlayerDistanceServerNetwork {
     //$$ private static boolean previewAvailable(ServerPlayer viewer) {
     //$$     return viewer != null && !(viewer instanceof EntityPlayerMPFake)
     //$$             && DDSRules.fakePlayerChunkDistanceControl() && !FakePlayerDistanceFailSafe.isFaulted()
-    //$$             && FakePlayerDistanceCompat.capabilities().serverControlAvailable();
+    //$$             && FakePlayerDistanceCompat.capabilities().editorAvailable();
     //$$ }
     //$$
     //$$ /** Read-only, independently negotiated snapshots; never create an editor session or write a profile. */
@@ -177,11 +180,16 @@ public final class FakePlayerDistanceServerNetwork {
     //$$
     //$$ private static boolean available(ServerPlayer viewer) {
     //$$     if (viewer == null || viewer instanceof EntityPlayerMPFake || !DDSRules.fakePlayerChunkDistanceControl()
-    //$$             || FakePlayerDistanceFailSafe.isFaulted()) return false;
+    //$$             || FakePlayerDistanceFailSafe.isFaulted()
+    //$$             || !FakePlayerDistanceCompat.capabilities().editorAvailable()) return false;
     //$$     MinecraftServer server = FakePlayerDistanceCompat.serverOf(viewer);
     //$$     // Reuse the registered Carpet /player root permission predicate.
     //$$     // 复用 Carpet 命令树权限，不通过客户端声明授予权限。
+    //#if MC >= 260400
+    //$$     CommandNode<CommandSourceStack> root = ((CommandsInterface) server.getCommands()).carpet$getDispatcher().getRoot().getChild("player");
+    //#else
     //$$     CommandNode<CommandSourceStack> root = server.getCommands().getDispatcher().getRoot().getChild("player");
+    //#endif
     //$$     return root != null && root.canUse(viewer.createCommandSourceStack());
     //$$ }
     //$$

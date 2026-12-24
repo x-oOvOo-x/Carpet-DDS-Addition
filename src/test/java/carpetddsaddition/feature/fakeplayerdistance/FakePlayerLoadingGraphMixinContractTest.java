@@ -23,7 +23,7 @@ final class FakePlayerLoadingGraphMixinContractTest {
         String config = source("src/main/resources/carpet-dds-addition.mixins.json");
 
         for (String code : new String[]{manager, tracker, fixed}) {
-            assertTrue(code.contains("//#if MC >= 12105 && MC <= 260300"));
+            assertTrue(code.contains("//#if MC >= 12105 && MC <= 260401"));
             assertTrue(code.contains("@Pseudo"));
             for (String line : code.split("\\R")) {
                 assertFalse(line.trim().startsWith("//$") && !line.trim().startsWith("//$$"),
@@ -63,6 +63,9 @@ final class FakePlayerLoadingGraphMixinContractTest {
         assertTrue(tracker.contains("@Shadow @Final private LongSet toUpdate;"));
         assertTrue(tracker.contains("return queueLevels.get(chunk);"));
         assertTrue(tracker.contains("return toUpdate.contains(chunk);"));
+        assertTrue(tracker.contains("@Shadow @Final private Long2IntMap toUpdateFromLevel;"));
+        assertTrue(tracker.contains("return toUpdateFromLevel.containsKey(chunk);"));
+        assertTrue(manager.contains("if (!FakePlayerDistanceCompat.supportedVersion()) return;"));
         assertTrue(tracker.contains("if (dds$internalUpdate) return;"));
         assertTrue(tracker.contains("finally { dds$internalUpdate = false; }"));
         assertTrue(tracker.contains("@Shadow public abstract void updateViewDistance(int distance);"));
@@ -127,7 +130,7 @@ final class FakePlayerLoadingGraphMixinContractTest {
         assertTrue(manager.contains("((FakePlayerTicketMutationAccess) ticketStorage).dds$lastPlayerTicketMutation(chunk)"));
         assertTrue(access.contains("String dds$lastPlayerTicketMutation(long chunk);"));
         String ticketTrace = source(prefix + "mixin/feature/fakeplayerdistance/TicketStoragePlayerLoadingTraceMixin.java");
-        assertTrue(ticketTrace.contains("//#if MC >= 12105 && MC <= 260300"));
+        assertTrue(ticketTrace.contains("//#if MC >= 12105 && MC <= 260401"));
         assertTrue(ticketTrace.contains("@Mixin(TicketStorage.class)"));
         assertTrue(ticketTrace.contains("addTicket(JLnet/minecraft/server/level/Ticket;)Z"));
         assertTrue(ticketTrace.contains("removeTicket(JLnet/minecraft/server/level/Ticket;)Z"));
@@ -160,7 +163,7 @@ final class FakePlayerLoadingGraphMixinContractTest {
         assertTrue(trackingAccess.contains("int dds$nativeServerViewDistance();"));
         // The view update is per-world and may not update the native ticket
         // baseline; the expanded graph must still reconcile immediately.
-        assertTrue(chunkMap.contains("//#if MC >= 12105 && MC <= 260300"));
+        assertTrue(chunkMap.contains("//#if MC >= 12105 && MC <= 260401"));
         assertTrue(chunkMap.contains("@Inject(method = \"setServerViewDistance(I)V\", at = @At(\"TAIL\"))"));
         assertTrue(chunkMap.contains("getDistanceManager()).dds$refreshAllSources()"));
         assertFalse(chunkMap.contains("ticketStorage.addTicket("));

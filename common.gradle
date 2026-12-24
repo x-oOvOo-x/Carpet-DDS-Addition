@@ -27,7 +27,11 @@ final String handoffWireMode =
                 : null
 
 final int mcVersion = project.mcVersion
+if (mcVersion >= 26_04_00 && (!logicalClientHandedOff || handoffWireMode != 'DDS_PAYLOAD_CODEC')) {
+    throw new GradleException('26.4 requires the explicit DDS payload ownership handoff')
+}
 final boolean unobfuscated = mcVersion >= 26_00_00
+final String carpetReleaseTag = "v${project.minecraft_version}"
 
 apply plugin: 'maven-publish'
 apply plugin: unobfuscated ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap'
@@ -35,6 +39,20 @@ apply plugin: 'com.replaymod.preprocess'
 
 repositories {
     mavenCentral()
+    // 26.4 uses the exact official GitHub release until Maven publication is verified.
+    // 26.4 在 Maven 发布确认前使用官方 GitHub release 原始构件。
+    if (mcVersion >= 26_04_00) {
+        exclusiveContent {
+            forRepository {
+                ivy {
+                    url = 'https://github.com/gnembon/fabric-carpet/releases/download/'
+                    patternLayout { artifact "${carpetReleaseTag}/[artifact]-[revision].[ext]" }
+                    metadataSources { artifact() }
+                }
+            }
+            filter { includeModule('carpet.github.release', 'fabric-carpet') }
+        }
+    }
     maven { url = 'https://maven.fabricmc.net/' }
     maven {
         url = 'https://masa.dy.fi/maven'
@@ -450,7 +468,7 @@ tasks.register('generateDDSRules') {
         tr << '        return values;\n'
         tr << '    }\n'
         tr << '}\n'
-        translations.text = tr.toString()
+        translations.setText(tr.toString(), 'UTF-8')
 
         /*
          * Machine-readable rule ABI and carpet-database RawRule export. These
@@ -639,6 +657,50 @@ final List<String> gameRunTaskNames = [
 tasks.withType(JavaExec).configureEach {
     if (gameRunTaskNames.contains(name)) {
         javaLauncher.set(gameJavaLauncher)
+    }
+}
+
+if (mcVersion == 26_03_00 || mcVersion >= 26_04_00) {
+    tasks.register('dumpNativeTicketAndRecipeApi') {
+        group = 'verification'
+        description = 'Inspects the resolved Minecraft ticket and recipe bytecode without starting the game.'
+        doLast {
+            def javap = java.util.spi.ToolProvider.findFirst('javap').orElseThrow()
+            def report = layout.buildDirectory.file('reports/native-ticket-recipe-api.txt').get().asFile
+            report.parentFile.mkdirs()
+            def classes = [
+                    'net.minecraft.server.level.ChunkMap',
+                    'net.minecraft.server.level.DistanceManager',
+                    'net.minecraft.server.level.DistanceManager$PlayerTicketTracker',
+                    'net.minecraft.server.level.DistanceManager$FixedPlayerDistanceChunkTracker',
+                    'net.minecraft.world.level.TicketStorage',
+                    'net.minecraft.server.level.Ticket',
+                    'net.minecraft.server.level.TicketType',
+                    'net.minecraft.world.item.crafting.RecipeManager',
+                    'net.minecraft.world.item.crafting.RecipeMap',
+                    'net.minecraft.server.players.PlayerList'
+            ]
+            def arguments = ['-p', '-s', '-c', '-classpath', sourceSets.main.compileClasspath.asPath] + classes
+            def output = new StringWriter()
+            def writer = new PrintWriter(output)
+            int result = javap.run(writer, writer, arguments as String[])
+            writer.flush()
+            report.setText(output.toString().replaceAll(/#\d+/, '#'), 'UTF-8')
+            if (result != 0) throw new GradleException("javap failed: " + report.getText('UTF-8'))
+            if (mcVersion >= 26_04_00) {
+                // Check the optional join hook against the resolved vanilla bytecode.
+                // 核查可选加入提示注入点，避免 require=0 掩盖原版调用变化。
+                def methods = output.toString().split(/\r?\n(?=  \S)/)
+                def join = methods.find { it.startsWith('public void placeNewPlayer(') || it.startsWith('  public void placeNewPlayer(') }
+                def descriptor = '(Lnet/minecraft/network/Connection;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/server/network/CommonListenerCookie;)V'
+                def target = /\/\/ Method (?:net\/minecraft\/server\/players\/PlayerList\.)?broadcastSystemMessage:\(Lnet\/minecraft\/network\/chat\/Component;Z\)V/
+                if (join == null || !join.contains('descriptor: ' + descriptor) || (join =~ target).count != 1) {
+                    throw new GradleException('26.4 fake-player join hook requires exactly one matching vanilla broadcast in placeNewPlayer')
+                }
+                logger.lifecycle('26.4 fake-player join broadcast verified')
+            }
+            logger.lifecycle("Native API bytecode: " + report)
+        }
     }
 }
 
@@ -870,6 +932,18 @@ tasks.register('verifyRuleArtifact') {
         File archive = archiveTask.archiveFile.get().asFile
         def zip = new java.util.zip.ZipFile(archive)
         try {
+            if (logicalClientHandedOff) {
+                def metadata = new JsonSlurper().parse(zip.getInputStream(zip.getEntry('fabric.mod.json')))
+                def marker = metadata.custom?.get('dds:network_ownership')
+                if (marker?.contract != 1 || marker?.logical_client_owner != 'tweak'
+                        || marker?.wire_mode != handoffWireMode)
+                    throw new GradleException("${project.path}: final JAR ownership marker mismatch")
+                def mixins = new JsonSlurper().parse(zip.getInputStream(zip.getEntry('carpet-dds-addition.mixins.json')))
+                if (mixins.client)
+                    throw new GradleException("${project.path}: logical client Mixin remains in handoff JAR")
+                if (mcVersion >= 26_04_00)
+                    logger.lifecycle("26.4 ownership verified: ${archive.name} ${marker}")
+            }
             def manifestEntry = zip.getEntry('META-INF/dds/rules.json')
             def databaseEntry = zip.getEntry('META-INF/dds/carpet-database-rules.json')
             if (manifestEntry == null || databaseEntry == null) {

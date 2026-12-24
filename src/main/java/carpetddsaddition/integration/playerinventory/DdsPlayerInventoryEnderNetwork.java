@@ -8,7 +8,7 @@ import carpetddsaddition.feature.playerinventoryextension.PlayerInventoryExtensi
 import carpetddsaddition.integration.gca.fakeplayer.network.DdsFakePlayerPackets;
 import carpetddsaddition.network.DdsPacketRegistry;
 
-//#if MC >= 11904 && MC <= 260300
+//#if MC >= 11904 && MC <= 260401
 //$$ import carpetddsaddition.core.inventory.DdsReopenableMenu;
 //$$ import carpetddsaddition.integration.gca.fakeplayer.network.DdsFakePlayerServerNetwork;
 //$$ import carpetddsaddition.network.DdsServerNetwork;
@@ -39,7 +39,7 @@ public final class DdsPlayerInventoryEnderNetwork {
     private DdsPlayerInventoryEnderNetwork() {}
 
     public static void registerPackets() {
-        //#if MC >= 11904 && MC <= 260300
+        //#if MC >= 11904 && MC <= 260401
         //$$ DdsPacketRegistry.registerC2S(DdsFakePlayerPackets.CANONICAL_ENDER_C2S,
         //$$         DdsPlayerInventoryEnderNetwork::handleCanonicalEnder, true, false, false,
         //$$         player -> PlayerInventoryExtension.enabled());
@@ -50,7 +50,7 @@ public final class DdsPlayerInventoryEnderNetwork {
         //#endif
     }
 
-    //#if MC >= 11904 && MC <= 260300
+    //#if MC >= 11904 && MC <= 260401
     //$$ private static void handleCanonicalEnder(ServerPlayer viewer, CompoundTag data) {
     //$$     Request request = Request.parse(data);
     //$$     if (TRACE) TRACE_LOG.info("canonical_rx source="
