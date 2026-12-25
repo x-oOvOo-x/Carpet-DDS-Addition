@@ -19,7 +19,8 @@ CARPET_PROJECT_ID = 349239
 
 def request_json(url, token, method="GET", data=None, headers=None):
     req_headers = {"User-Agent": USER_AGENT, "X-Api-Token": token}
-    if headers: req_headers.update(headers)
+    if headers:
+        req_headers.update(headers)
     req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=120) as response:
@@ -27,9 +28,11 @@ def request_json(url, token, method="GET", data=None, headers=None):
             return response.status, json.loads(raw) if raw else None, raw
     except urllib.error.HTTPError as exc:
         raw = exc.read().decode("utf-8", errors="replace")
-        try: data = json.loads(raw)
-        except json.JSONDecodeError: data = None
-        return exc.code, data, raw
+        try:
+            response_data = json.loads(raw)
+        except json.JSONDecodeError:
+            response_data = None
+        return exc.code, response_data, raw
 
 
 def multipart_body(metadata, jar_path):
@@ -48,20 +51,65 @@ def multipart_body(metadata, jar_path):
 def find_jar(release_dir, mod_version, target):
     pattern = f"*-v{mod_version}-mc{target}.jar"
     matches = [p for p in release_dir.glob(pattern) if "-sources" not in p.name and "-dev" not in p.name]
-    if not matches: return None
-    if len(matches) != 1: raise RuntimeError(f"Expected at most one release jar for {target} ({pattern}), found: {', '.join(p.name for p in matches)}")
+    if not matches:
+        return None
+    if len(matches) != 1:
+        raise RuntimeError(f"Expected at most one release jar for {target} ({pattern}), found: {', '.join(p.name for p in matches)}")
     return matches[0]
 
 
+def resolve_game_version_ids(data, names, minecraft_type_id):
+    """Resolve exact IDs and reject non-Minecraft or ambiguous version records."""
+    if not isinstance(data, list):
+        raise RuntimeError("CurseForge returned an unexpected game-version inventory")
+
+    resolved = {}
+    for name in dict.fromkeys(names):
+        candidates = [
+            item for item in data
+            if isinstance(item, dict)
+            and item.get("name") == name
+            and type(item.get("id")) is int
+            and item["id"] > 0
+        ]
+        if name in ("Fabric", "Server"):
+            matches = candidates
+        else:
+            matches = [
+                item for item in candidates
+                if item.get("gameVersionTypeID") == minecraft_type_id
+            ]
+
+        if len(matches) != 1:
+            details = ", ".join(
+                f"id={item['id']} type={item.get('gameVersionTypeID')}"
+                for item in candidates
+            ) or "none"
+            raise RuntimeError(
+                f"CurseForge version {name!r}: expected exactly one valid ID, "
+                f"found {len(matches)}; candidates: {details}. "
+                "Refusing to upload with an unverified or ambiguous version ID."
+            )
+        resolved[name] = matches[0]["id"]
+    return resolved
+
+
 def game_version_ids(token, names):
+    status, types, raw = request_json(f"{API_BASE}/api/game/version-types", token)
+    if status != 200 or not isinstance(types, list):
+        raise RuntimeError(f"Could not read CurseForge game-version types: HTTP {status}: {raw}")
+    minecraft_types = [
+        item for item in types
+        if isinstance(item, dict) and item.get("name", "").casefold() == "minecraft"
+        and type(item.get("id")) is int
+    ]
+    if len(minecraft_types) != 1:
+        raise RuntimeError(f"Expected exactly one Minecraft game-version type, found {len(minecraft_types)}")
+
     status, data, raw = request_json(f"{API_BASE}/api/game/versions", token)
-    if status != 200 or not isinstance(data, list): raise RuntimeError(f"Could not read CurseForge game versions: HTTP {status}: {raw}")
-    by_name = {}
-    for item in data:
-        if isinstance(item, dict) and item.get("name") and item.get("id") is not None: by_name.setdefault(item["name"], item["id"])
-    missing = [name for name in names if name not in by_name]
-    if missing: raise RuntimeError(f"CurseForge game-version tags not found: {', '.join(missing)}")
-    return [by_name[name] for name in names]
+    if status != 200:
+        raise RuntimeError(f"Could not read CurseForge game versions: HTTP {status}: {raw}")
+    return resolve_game_version_ids(data, names, minecraft_types[0]["id"])
 
 
 def duplicate_response(status, raw):
@@ -78,9 +126,11 @@ def publish(project, token, mod_version, target, jar_path, changelog, tag_ids):
     body, content_type = multipart_body(metadata, jar_path)
     status, data, raw = request_json(f"{API_BASE}/api/projects/{project}/upload-file", token, "POST", body, {"Content-Type": content_type})
     if 200 <= status < 300:
-        print(f"[published] {target}: {jar_path.name} -> {data.get('id', 'unknown') if isinstance(data, dict) else 'unknown'}"); return
+        print(f"[published] {target}: {jar_path.name} -> {data.get('id', 'unknown') if isinstance(data, dict) else 'unknown'}")
+        return
     if duplicate_response(status, raw):
-        print(f"[skip] {target}: CurseForge reports an existing/duplicate file"); return
+        print(f"[skip] {target}: CurseForge reports an existing/duplicate file")
+        return
     raise RuntimeError(f"Failed to publish {target}: HTTP {status}: {raw}")
 
 
@@ -96,27 +146,56 @@ def main():
     args = parser.parse_args()
     audit_release(args.source_root, args.release_dir, production=True, version=args.version)
     token = os.environ.get("CURSEFORGE_TOKEN")
-    if not token: raise RuntimeError("CURSEFORGE_TOKEN is not set")
-    if not args.project.isdigit(): raise RuntimeError("--project must be a numeric CurseForge project ID")
-    if not args.release_dir.is_dir(): raise RuntimeError(f"Release directory does not exist: {args.release_dir}")
+    if not token:
+        raise RuntimeError("CURSEFORGE_TOKEN is not set")
+    if not args.project.isdigit():
+        raise RuntimeError("--project must be a numeric CurseForge project ID")
+    if not args.release_dir.is_dir():
+        raise RuntimeError(f"Release directory does not exist: {args.release_dir}")
     config = json.loads(args.config.read_text(encoding="utf-8"))
     changelog = args.changelog_file.read_text(encoding="utf-8").strip() if args.changelog_file and args.changelog_file.exists() else ""
-    if not changelog: changelog = f"Carpet DDS Addition {args.version}"
+    if not changelog:
+        changelog = f"Carpet DDS Addition {args.version}"
+
     targets = []
     for target, versions in config.items():
         jar = find_jar(args.release_dir, args.version, target)
         if jar is None:
-            print(f"[skip] {target}: no active release jar"); continue
+            print(f"[skip] {target}: no active release jar")
+            continue
         targets.append((target, versions, jar))
-    all_names = list(dict.fromkeys([name for _, versions, _ in targets for name in versions] + ["Fabric", "Server"]))
-    ids = dict(zip(all_names, game_version_ids(token, all_names)))
+    if not targets:
+        raise RuntimeError("No release JARs found; refusing to publish an empty release")
+
+    # Resolve and validate every ID for every target before the first upload.
+    all_names = list(dict.fromkeys(
+        [name for _, versions, _ in targets for name in versions] + ["Fabric", "Server"]
+    ))
+    ids = game_version_ids(token, all_names)
+    prepared = []
     for target, versions, jar in targets:
         names = list(dict.fromkeys(list(versions) + ["Fabric", "Server"]))
+        prepared.append((target, jar, [ids[name] for name in names], names))
+
+    for target, jar, _, names in prepared:
         print(f"[prepare] {target}: {jar.name} -> {', '.join(names)}")
-        publish(args.project, token, args.version, target, jar, changelog, [ids[name] for name in names])
+    failures = []
+    for target, jar, tag_ids, _ in prepared:
+        try:
+            publish(args.project, token, args.version, target, jar, changelog, tag_ids)
+        except Exception as exc:
+            failures.append(f"{target}: {exc}")
+            print(f"[failed] {target}: {exc}", file=sys.stderr)
+
+    if failures:
+        raise RuntimeError(
+            f"{len(failures)} CurseForge upload(s) failed: " + "; ".join(failures)
+        )
 
 
 if __name__ == "__main__":
-    try: main()
+    try:
+        main()
     except Exception as exc:
-        print(f"ERROR: {exc}", file=sys.stderr); sys.exit(1)
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(1)
