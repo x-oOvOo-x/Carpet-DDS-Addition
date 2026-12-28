@@ -1,0 +1,32 @@
+name: CDA version inventory
+on:
+  push:
+    branches: [ops/cda-1100-inventory]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    if: github.repository == 'x-oOvOo-x/Carpet-DDS-Addition' && github.run_attempt == '1'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 51d0e7c53435ceb4273b9e32d7e06ff88466a1d8
+      - shell: bash
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          cd scripts
+          python - <<'PY'
+          import runpy, os, json
+          m=runpy.run_path('publish-curseforge.py')
+          wanted=set(["26.4.1","26.4","26.3","26.2","26.1.2","1.21.11","1.21.10","1.21.9","1.21.8","1.21.5","1.21.4","1.21.3","1.21.1","1.20.6","1.20.4","1.20.2","1.20.1","1.19.4","1.18.2","1.17.1","1.16.5","1.15.2","1.14.4","Server","Fabric"])
+          for endpoint in ['versions','version-types']:
+              code,rows,_=m['request_json'](m['API_BASE']+'/api/game/'+endpoint,os.environ['CURSEFORGE_TOKEN'])
+              print('inventory',endpoint,code)
+              if code!=200 or not isinstance(rows,list): continue
+              for r in rows:
+                  name=r.get('name','')
+                  if (endpoint=='versions' and name in wanted) or (endpoint=='version-types' and ('minecraft' in name.lower() or r.get('id') in (1,615))):
+                      print('record',json.dumps([name[:60],r.get('id'),r.get('gameVersionTypeID')]))
+          PY
