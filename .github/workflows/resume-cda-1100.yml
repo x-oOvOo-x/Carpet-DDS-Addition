@@ -1,0 +1,66 @@
+name: CDA 1.10.0 test-264
+on:
+  push:
+    branches: [ops/cda-1100-test-264]
+permissions:
+  contents: read
+concurrency: republish-v1.10.0
+jobs:
+  resume:
+    if: ${{ github.event.head_commit.message == 'release test-264 for v1.10.0 from existing GitHub assets' && github.run_attempt == '1' && github.repository == 'x-oOvOo-x/Carpet-DDS-Addition' && vars.RUNNER_MODE == 'cloud' }}
+    runs-on: windows-latest
+    env:
+      CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+      CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+      CURSEFORGE_SKIP_TARGETS: '26.4.1 26.3 26.2 26.1.2 1.21.11 1.21.10 1.21.9 1.21.8 1.21.5 1.21.4 1.21.3 1.21.1 1.20.6 1.20.4 1.20.2 1.20.1 1.19.4 1.18.2 1.17.1 1.16.5 1.15.2 1.14.4'
+      RELEASE_TAG_INPUT: 'v1.10.0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5a6334fc9e03e95e085c1852bda1eff1b58cf1f7
+
+      - name: Prepare existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          RELEASE_TAG="$(echo "$RELEASE_TAG_INPUT" | xargs)"
+          RELEASE_TAG="v${RELEASE_TAG#v}"
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+(\.[0-9]+){2}([.-][0-9A-Za-z.-]+)?$ ]] || { echo "Invalid release tag: $RELEASE_TAG_INPUT"; exit 1; }
+          MOD_VERSION="${RELEASE_TAG#v}"
+          RELEASE_NOTES="docs/release-notes/${RELEASE_TAG}.md"
+          [[ -f "$RELEASE_NOTES" ]] || { echo "Release notes not found: $RELEASE_NOTES"; exit 1; }
+          test -n "$CURSEFORGE_TOKEN" && test -n "$CURSEFORGE_PROJECT_ID" || exit 1
+          gh release view "$RELEASE_TAG" >/dev/null
+          rm -rf build/republish
+          mkdir -p build/republish
+          gh release download "$RELEASE_TAG" --pattern '*.jar' --dir build/republish
+          echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
+          echo "MOD_VERSION=$MOD_VERSION" >> "$GITHUB_ENV"
+          echo "RELEASE_NOTES=$RELEASE_NOTES" >> "$GITHUB_ENV"
+
+      - name: Check out exact release source for artifact policy
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          path: build/release-source
+
+      - name: Audit downloaded tagged release artifacts
+        id: release_preparation
+        shell: bash
+        run: python3 scripts/audit_release_artifacts.py --root build/release-source --directory build/republish --production
+
+      - name: Publish versions to CurseForge
+        if: ${{ success() && steps.release_preparation.outcome == 'success' && env.CURSEFORGE_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
+        shell: bash
+        run: python3 scripts/publish-curseforge.py --project "$CURSEFORGE_PROJECT_ID" --version "$MOD_VERSION" --release-dir build/republish --receipt-file build/republish/receipts.jsonl --source-root build/release-source --config build/release-source/scripts/modrinth-versions.json --changelog-file "$RELEASE_NOTES"
+
+      - name: Save upload receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: curseforge-receipts-${{ github.run_attempt }}
+          path: build/republish/receipts.jsonl
+          if-no-files-found: ignore
+
