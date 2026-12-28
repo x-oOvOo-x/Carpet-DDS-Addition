@@ -8,6 +8,11 @@ on:
         required: true
         type: string
 
+      skip_targets:
+        description: Space-separated Minecraft targets already verified on CurseForge
+        type: string
+        required: false
+
 permissions:
   contents: read
 
@@ -22,6 +27,7 @@ jobs:
     env:
       CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
       CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+      CURSEFORGE_SKIP_TARGETS: ${{ inputs.skip_targets }}
       RELEASE_TAG_INPUT: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@v4
@@ -70,7 +76,15 @@ jobs:
       - name: Publish versions to CurseForge
         if: ${{ !cancelled() && steps.release_preparation.outcome == 'success' && env.CURSEFORGE_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
         shell: cmd
-        run: py -3 scripts/publish-curseforge.py --project "%CURSEFORGE_PROJECT_ID%" --version "%MOD_VERSION%" --release-dir build/republish --source-root build/release-source --config build/release-source/scripts/modrinth-versions.json --changelog-file "%RELEASE_NOTES%"
+        run: py -3 scripts/publish-curseforge.py --project "%CURSEFORGE_PROJECT_ID%" --version "%MOD_VERSION%" --release-dir build/republish --receipt-file build/republish/receipts.jsonl --source-root build/release-source --config build/release-source/scripts/modrinth-versions.json --changelog-file "%RELEASE_NOTES%"
+
+      - name: Save upload receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: curseforge-receipts-${{ github.run_attempt }}
+          path: build/republish/receipts.jsonl
+          if-no-files-found: ignore
 
       - name: Skip CurseForge publishing
         if: ${{ !cancelled() && steps.release_preparation.outcome == 'success' && (env.CURSEFORGE_TOKEN == '' || env.CURSEFORGE_PROJECT_ID == '') }}
@@ -83,6 +97,7 @@ jobs:
     env:
       CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
       CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+      CURSEFORGE_SKIP_TARGETS: ${{ inputs.skip_targets }}
       RELEASE_TAG_INPUT: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@v4
@@ -121,7 +136,15 @@ jobs:
       - name: Publish versions to CurseForge
         if: ${{ !cancelled() && steps.release_preparation.outcome == 'success' && env.CURSEFORGE_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
         shell: bash
-        run: python3 scripts/publish-curseforge.py --project "$CURSEFORGE_PROJECT_ID" --version "$MOD_VERSION" --release-dir build/republish --source-root build/release-source --config build/release-source/scripts/modrinth-versions.json --changelog-file "$RELEASE_NOTES"
+        run: python3 scripts/publish-curseforge.py --project "$CURSEFORGE_PROJECT_ID" --version "$MOD_VERSION" --release-dir build/republish --receipt-file build/republish/receipts.jsonl --source-root build/release-source --config build/release-source/scripts/modrinth-versions.json --changelog-file "$RELEASE_NOTES"
+
+      - name: Save upload receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: curseforge-receipts-${{ github.run_attempt }}
+          path: build/republish/receipts.jsonl
+          if-no-files-found: ignore
 
       - name: Skip CurseForge publishing
         if: ${{ !cancelled() && steps.release_preparation.outcome == 'success' && (env.CURSEFORGE_TOKEN == '' || env.CURSEFORGE_PROJECT_ID == '') }}
