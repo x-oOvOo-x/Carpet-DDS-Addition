@@ -69,6 +69,11 @@ jobs:
           ref: ${{ env.RELEASE_TAG }}
           path: build/release-source
 
+      - name: Reject drafts and releases managed by receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: py -3 scripts/release_draft.py --check-legacy
+
       - name: Audit downloaded tagged release artifacts
         id: release_preparation
         shell: cmd
@@ -128,6 +133,11 @@ jobs:
         with:
           ref: ${{ env.RELEASE_TAG }}
           path: build/release-source
+
+      - name: Reject drafts and releases managed by receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/release_draft.py --check-legacy
 
       - name: Audit downloaded tagged release artifacts
         id: release_preparation

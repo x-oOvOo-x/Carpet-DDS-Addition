@@ -12,20 +12,29 @@ import release_draft as draft
 
 class ReleaseTests(unittest.TestCase):
     def setUp(self):
+        env = patch.dict(os.environ, GITHUB_ACTOR="tester", GITHUB_RUN_ID="42",
+                         CURSEFORGE_CORE_API_KEY="")
+        env.start()
+        self.addCleanup(env.stop)
         self.items = [{"minecraft": v, "filename": v + ".jar", "sha256": v}
                       for v in ("26.4", "26.3", "26.2")]
         self.state = {"files": [], "pending": None}
         self.save = Mock()
 
     def transfer(self, upload, decision=""):
-        draft.transfer(self.items, self.state, self.save, upload, decision)
+        draft.transfer(self.items, self.state, self.save, upload, decision, Path("."))
 
     def test_named_series_and_stale_inventory(self):
         types = [{"id": 50, "name": "Minecraft 26.4"}, {"id": 51, "name": "Other"}]
         rows = [{"name": "26.4.1", "gameVersionTypeID": i} for i in (1, 615, 50, 51, 53)]
         rows.append({"name": "26.5", "gameVersionTypeID": 60})
-        self.assertEqual(draft.filter_categories(rows, types, ["26.4.1", "26.5"]),
-                         [rows[2], rows[-1]])
+        self.assertEqual(draft.filter_categories(rows, types, ["26.4.1"]), [rows[2]])
+        with self.assertRaises(ValueError):
+            draft.filter_categories(rows, types, ["26.5"])
+        reviewed = {"name": "26.3", "gameVersionTypeID": 88556}
+        self.assertEqual(draft.filter_categories([reviewed], types, ["26.3"]), [reviewed])
+        with self.assertRaises(ValueError):
+            draft.filter_categories([reviewed], types + [{"id": 88556, "name": "Other"}], ["26.3"])
         with self.assertRaises(ValueError):
             draft.filter_categories(rows + [rows[-1]], types, ["26.5"])
 
@@ -36,11 +45,14 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(first.call_count, 2)
         self.assertEqual(self.state["pending"], self.items[1])
         rest = Mock(return_value=103)
-        for decision in ("", "26.4=RETRY", "26.3=101"):
+        for decision in ("", "26.4=RETRY"):
             with self.assertRaises(ValueError):
                 self.transfer(rest, decision)
+        with patch.object(draft, "reconcile_file", return_value=101), self.assertRaises(ValueError):
+            self.transfer(rest, "26.3=101")
         rest.assert_not_called()
-        self.transfer(rest, "26.3=102")
+        with patch.object(draft, "reconcile_file", return_value=102):
+            self.transfer(rest, "26.3=102")
         rest.assert_called_once_with(self.items[2])
         self.transfer(rest)
         self.assertEqual(rest.call_count, 1)
@@ -109,6 +121,8 @@ class ReleaseTests(unittest.TestCase):
                            draft.hashlib.sha256(v).hexdigest()} for k, v in remote.items()]
                 return json.dumps(dict(tag_name=tag, draft=True, prerelease=False, assets=assets))
             if cmd == ("release", "view"):
+                if "assets" in args:
+                    return json.dumps(list(remote))
                 return "true" if args[-1] == ".isDraft" else "42"
             if cmd == ("release", "upload"):
                 for name in args[3:]:
@@ -155,9 +169,56 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaises(TimeoutError):
                 draft.run()
             self.assertEqual(published, [])
+            # A replacement can delete the primary before its upload fails.
+            del remote["curseforge-receipt.json"]
             os.chdir("next")
-            os.environ.update(GITHUB_EVENT_NAME="workflow_dispatch", RECONCILE="26.3=102")
+            os.environ.update(GITHUB_EVENT_NAME="workflow_dispatch", RECONCILE="26.3=102@" + self.items[1]["sha256"])
             draft.run()
             self.assertEqual(sent, ["26.4", "26.3", "26.2"])
             self.assertEqual(published, [tag])
             self.assertEqual(len(json.loads(remote["curseforge-receipt.json"])["files"]), 3)
+            self.assertEqual(remote["curseforge-receipt.json"], remote["curseforge-standby.json"])
+
+    def test_core_file_requires_project_version_name_length_and_hash(self):
+        import io
+        jar = Path(__file__)
+        item = dict(minecraft="26.4", filename=jar.name, sha256=draft.digest(jar))
+        data = dict(id=7, modId=8, fileLength=jar.stat().st_size, fileName=jar.name,
+                    gameVersions=["26.4"], hashes=[dict(algo=1, value=draft.hashlib.sha1(
+                        jar.read_bytes(), usedforsecurity=False).hexdigest())])
+        self.state["project_id"] = 8
+        with patch.dict(os.environ, CURSEFORGE_CORE_API_KEY="test"):
+            for change in ({"id": 9}, {"modId": 9}, {"fileName": "wrong"}, {"fileLength": 0},
+                           {"gameVersions": []}, {"hashes": []}, {}):
+                reply = io.BytesIO(json.dumps({"data": {**data, **change}}).encode())
+                with patch.object(draft.urllib.request, "urlopen", return_value=reply):
+                    if change:
+                        with self.assertRaises(ValueError):
+                            draft.reconcile_file(self.state, item, "7", jar.parent)
+                    else:
+                        self.assertEqual(draft.reconcile_file(self.state, item, "7", jar.parent), 7)
+        self.assertEqual(self.state["reviews"][0]["method"], "core-api")
+
+    def test_manual_id_needs_matching_sha256_and_actor(self):
+        jar = Path(__file__)
+        item = dict(minecraft="26.4", filename=jar.name, sha256=draft.digest(jar))
+        for attempt in ("99", "99@wrong"):
+            with self.assertRaises(ValueError):
+                draft.reconcile_file(self.state, item, attempt, jar.parent)
+        draft.reconcile_file(self.state, item, "99@" + item["sha256"], jar.parent)
+        review = self.state["reviews"][0]
+        self.assertEqual((review["method"], review["actor"]), ("manual", "tester"))
+
+    def test_unsupported_cli_and_missing_receipts_fail_closed(self):
+        with patch.object(draft, "gh", return_value="[]"):
+            with self.assertRaises(RuntimeError):
+                draft.check_cli()
+            with self.assertRaises(ValueError):
+                draft.restore_receipts("v1.0.0", [Path("absent-receipt.json")])
+
+    @patch.dict(os.environ, RELEASE_TAG="v1.0.0")
+    def test_legacy_refuses_published_release_with_receipts(self):
+        for marker in ("curseforge-receipt.json", "public-release-manifest.json", "curseforge-standby.json"):
+            data = {"tagName": "v1.0.0", "isDraft": False, "assets": [{"name": marker}]}
+            with patch.object(draft, "gh", return_value=json.dumps(data)), self.assertRaises(ValueError):
+                draft.check_legacy()

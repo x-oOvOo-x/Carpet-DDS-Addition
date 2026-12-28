@@ -41,7 +41,7 @@ class ReleaseWiringTest(unittest.TestCase):
         self.assertEqual(len(jobs), 2)
         for job in jobs:
             self.assertLess(job.index('scripts/audit_release_artifacts.py --directory build/releases --production'),
-                            job.index('scripts/release_draft.py'))
+                            job.index('- name: Verify draft, reconcile receipts and publish'))
             publish, archive = job.split('- name: Archive release manifest', 1)
             self.assertNotIn('always()', publish)
             self.assertIn('if: always()', archive)
@@ -128,7 +128,7 @@ class ReleaseWiringTest(unittest.TestCase):
 
     def test_release_and_recovery_share_draft_guard(self):
         workflow = (ROOT / '.github/workflows/release.yml').read_text()
-        self.assertEqual(workflow.count('scripts/release_draft.py'), 3)
+        self.assertEqual(workflow.count('- name: Verify draft, reconcile receipts and publish'), 3)
         self.assertIn('ref: refs/tags/${{ inputs.tag }}', workflow)
         self.assertNotIn('scripts/publish-modrinth.py', workflow)
         self.assertNotIn('gh release edit', workflow)

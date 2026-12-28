@@ -8,7 +8,7 @@ on:
         type: string
         required: true
       reconcile:
-        description: 'Only for a pending upload checked on CurseForge, e.g. 26.4=123456 or 26.4=RETRY'
+        description: 'Only for a pending upload checked on CurseForge, e.g. 26.4=ID@SHA256 or 26.4=RETRY'
         type: string
         required: false
   push:
@@ -29,6 +29,8 @@ jobs:
     steps:
       - name: Check out tagged source
         uses: actions/checkout@v4
+      - name: Check GitHub CLI capabilities
+        run: py -3 scripts/release_draft.py --check-cli
 
       - name: Check self-hosted environment
         shell: cmd
@@ -96,6 +98,8 @@ jobs:
     steps:
       - name: Check out tagged source
         uses: actions/checkout@v4
+      - name: Check GitHub CLI capabilities
+        run: python3 scripts/release_draft.py --check-cli
 
       - name: Set up JDK 25
         uses: actions/setup-java@v4
@@ -161,6 +165,8 @@ jobs:
     runs-on: ${{ vars.RUNNER_MODE == 'self-hosted' && fromJSON('["self-hosted","Windows","X64"]') || 'windows-latest' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check GitHub CLI capabilities
+        run: py -3 scripts/release_draft.py --check-cli
       - name: Read exact tagged sources without executing tagged scripts
         uses: actions/checkout@v4
         with:
@@ -172,6 +178,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
           RECONCILE: ${{ inputs.reconcile }}
+          CURSEFORGE_CORE_API_KEY: ${{ secrets.CURSEFORGE_CORE_API_KEY }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
         run: py -3 scripts/release_draft.py
