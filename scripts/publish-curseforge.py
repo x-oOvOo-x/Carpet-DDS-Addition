@@ -86,7 +86,12 @@ def game_version_ids(token, names):
     status, data, raw = request_json(f"{API_BASE}/api/game/versions", token)
     if status != 200:
         raise RuntimeError(f"Could not read CurseForge game versions: HTTP {status}: {raw}")
-    return resolve_game_version_ids(data, names)
+    from release_draft import filter_categories
+    status, types, _ = request_json(f"{API_BASE}/api/game/version-types", token)
+    if status != 200:
+        raise RuntimeError(f"Could not read version types: HTTP {status}")
+    targets = [n for n in names if n not in ("Fabric", "Server")]
+    return resolve_game_version_ids(filter_categories(data, types, targets), names)
 
 def file_sha256(path):
     digest = hashlib.sha256()

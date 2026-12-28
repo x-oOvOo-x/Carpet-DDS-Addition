@@ -1,4 +1,4 @@
-name: Republish Release Platforms
+name: Republish Release Platforms (legacy published releases only)
 
 on:
   workflow_dispatch:
@@ -17,12 +17,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: republish-${{ inputs.tag }}
+  group: release-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
   republish-self-hosted:
-    if: ${{ github.repository == 'x-oOvOo-x/Carpet-DDS-Addition' && vars.RUNNER_MODE == 'self-hosted' }}
+    if: ${{ github.ref == 'refs/heads/main' && github.run_attempt == 1 && github.repository == 'x-oOvOo-x/Carpet-DDS-Addition' && vars.RUNNER_MODE == 'self-hosted' }}
     runs-on: [self-hosted, Windows, X64]
     env:
       CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
@@ -52,7 +52,8 @@ jobs:
           $ver=$tag.Substring(1);
           $notes='docs/release-notes/'+$tag+'.md';
           if (-not (Test-Path $notes)) { throw ('Release notes not found: '+$notes) };
-          gh release view $tag | Out-Null;
+          $draft=gh release view $tag --json isDraft --jq .isDraft;
+          if ($draft -ne 'false') { throw 'Use the Release workflow for drafts' };
           if ($LASTEXITCODE -ne 0) { throw ('GitHub Release not found: '+$tag) };
           if (Test-Path 'build/republish') { Remove-Item 'build/republish' -Recurse -Force };
           New-Item -ItemType Directory -Force -Path 'build/republish' | Out-Null;
@@ -74,7 +75,7 @@ jobs:
         run: py -3 scripts/audit_release_artifacts.py --root build/release-source --directory build/republish --production || exit /b 1
 
       - name: Publish versions to CurseForge
-        if: ${{ !cancelled() && steps.release_preparation.outcome == 'success' && env.CURSEFORGE_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
+        if: ${{ success() && steps.release_preparation.outcome == 'success' && env.CURSEFORGE_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
         shell: cmd
         run: py -3 scripts/publish-curseforge.py --project "%CURSEFORGE_PROJECT_ID%" --version "%MOD_VERSION%" --release-dir build/republish --receipt-file build/republish/receipts.jsonl --source-root build/release-source --config build/release-source/scripts/modrinth-versions.json --changelog-file "%RELEASE_NOTES%"
 
@@ -87,12 +88,12 @@ jobs:
           if-no-files-found: ignore
 
       - name: Skip CurseForge publishing
-        if: ${{ !cancelled() && steps.release_preparation.outcome == 'success' && (env.CURSEFORGE_TOKEN == '' || env.CURSEFORGE_PROJECT_ID == '') }}
+        if: ${{ success() && steps.release_preparation.outcome == 'success' && (env.CURSEFORGE_TOKEN == '' || env.CURSEFORGE_PROJECT_ID == '') }}
         shell: cmd
         run: echo Skipping CurseForge because its token/project is not configured.
 
   republish-cloud:
-    if: ${{ github.repository == 'x-oOvOo-x/Carpet-DDS-Addition' && (vars.RUNNER_MODE == 'cloud' || vars.RUNNER_MODE == '') }}
+    if: ${{ github.ref == 'refs/heads/main' && github.run_attempt == 1 && github.repository == 'x-oOvOo-x/Carpet-DDS-Addition' && (vars.RUNNER_MODE == 'cloud' || vars.RUNNER_MODE == '') }}
     runs-on: windows-latest
     env:
       CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
@@ -114,7 +115,7 @@ jobs:
           MOD_VERSION="${RELEASE_TAG#v}"
           RELEASE_NOTES="docs/release-notes/${RELEASE_TAG}.md"
           [[ -f "$RELEASE_NOTES" ]] || { echo "Release notes not found: $RELEASE_NOTES"; exit 1; }
-          gh release view "$RELEASE_TAG" >/dev/null
+          [[ "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" == false ]] || exit 1
           rm -rf build/republish
           mkdir -p build/republish
           gh release download "$RELEASE_TAG" --pattern '*.jar' --dir build/republish
@@ -134,7 +135,7 @@ jobs:
         run: python3 scripts/audit_release_artifacts.py --root build/release-source --directory build/republish --production
 
       - name: Publish versions to CurseForge
-        if: ${{ !cancelled() && steps.release_preparation.outcome == 'success' && env.CURSEFORGE_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
+        if: ${{ success() && steps.release_preparation.outcome == 'success' && env.CURSEFORGE_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
         shell: bash
         run: python3 scripts/publish-curseforge.py --project "$CURSEFORGE_PROJECT_ID" --version "$MOD_VERSION" --release-dir build/republish --receipt-file build/republish/receipts.jsonl --source-root build/release-source --config build/release-source/scripts/modrinth-versions.json --changelog-file "$RELEASE_NOTES"
 
@@ -147,6 +148,6 @@ jobs:
           if-no-files-found: ignore
 
       - name: Skip CurseForge publishing
-        if: ${{ !cancelled() && steps.release_preparation.outcome == 'success' && (env.CURSEFORGE_TOKEN == '' || env.CURSEFORGE_PROJECT_ID == '') }}
+        if: ${{ success() && steps.release_preparation.outcome == 'success' && (env.CURSEFORGE_TOKEN == '' || env.CURSEFORGE_PROJECT_ID == '') }}
         shell: bash
         run: echo "Skipping CurseForge because its token/project is not configured."

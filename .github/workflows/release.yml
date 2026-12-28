@@ -1,6 +1,16 @@
 name: Release Carpet DDS Addition
 
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Resume an existing draft (vX.Y.Z) using its verified receipt'
+        type: string
+        required: true
+      reconcile:
+        description: 'Only for a pending upload checked on CurseForge, e.g. 26.4=123456 or 26.4=RETRY'
+        type: string
+        required: false
   push:
     tags:
       - 'v*'
@@ -9,16 +19,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   release-self-hosted:
-    if: ${{ github.repository == 'x-oOvOo-x/Carpet-DDS-Addition' && vars.RUNNER_MODE == 'self-hosted' }}
+    if: ${{ github.event_name == 'push' && github.repository == 'x-oOvOo-x/Carpet-DDS-Addition' && vars.RUNNER_MODE == 'self-hosted' }}
     runs-on: [self-hosted, Windows, X64]
-    env:
-      CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-      CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
     steps:
       - name: Check out tagged source
         uses: actions/checkout@v4
@@ -66,38 +73,26 @@ jobs:
         shell: cmd
         run: py -3 scripts/audit_release_artifacts.py --directory build/releases --production || exit /b 1
 
-      - name: Create or update GitHub Release
-        id: release_preparation
+      - name: Verify draft, reconcile receipts and publish
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          RECONCILE: ${{ inputs.reconcile }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
         shell: cmd
-        run: |
-          gh release view "%GITHUB_REF_NAME%" >nul 2>&1
-          if errorlevel 1 (
-            gh release create "%GITHUB_REF_NAME%" --verify-tag --title "Carpet DDS Addition %MOD_VERSION%" --notes-file "%RELEASE_NOTES%"
-          ) else (
-            gh release edit "%GITHUB_REF_NAME%" --title "Carpet DDS Addition %MOD_VERSION%" --notes-file "%RELEASE_NOTES%"
-          )
-          if errorlevel 1 exit /b 1
-          dir /b build\releases\*.jar >nul 2>&1 || exit /b 1
-          for %%F in (build\releases\*.jar) do gh release upload "%GITHUB_REF_NAME%" "%%F" --clobber || exit /b 1
-
-      - name: Publish versions to CurseForge
-        if: ${{ !cancelled() && steps.release_preparation.outcome == 'success' && env.CURSEFORGE_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
-        shell: cmd
-        run: py -3 scripts/publish-curseforge.py --project "%CURSEFORGE_PROJECT_ID%" --version "%MOD_VERSION%" --release-dir build/releases --config scripts/modrinth-versions.json --changelog-file "%RELEASE_NOTES%"
-
-      - name: Skip CurseForge publishing
-        if: ${{ !cancelled() && steps.release_preparation.outcome == 'success' && (env.CURSEFORGE_TOKEN == '' || env.CURSEFORGE_PROJECT_ID == '') }}
-        shell: cmd
-        run: echo Skipping CurseForge because its token/project is not configured.
+        run: py -3 scripts/release_draft.py
+      - name: Archive release manifest and partial or complete receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-state-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/release-state/*.json
+          if-no-files-found: ignore
 
   release-cloud:
-    if: ${{ github.repository == 'x-oOvOo-x/Carpet-DDS-Addition' && (vars.RUNNER_MODE == 'cloud' || vars.RUNNER_MODE == '') }}
+    if: ${{ github.event_name == 'push' && github.repository == 'x-oOvOo-x/Carpet-DDS-Addition' && (vars.RUNNER_MODE == 'cloud' || vars.RUNNER_MODE == '') }}
     runs-on: windows-latest
-    env:
-      CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-      CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
     steps:
       - name: Check out tagged source
         uses: actions/checkout@v4
@@ -144,26 +139,46 @@ jobs:
         shell: bash
         run: python3 scripts/audit_release_artifacts.py --directory build/releases --production
 
-      - name: Create or update GitHub Release
-        id: release_preparation
+      - name: Verify draft, reconcile receipts and publish
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          RECONCILE: ${{ inputs.reconcile }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
         shell: bash
-        run: |
-          set -euo pipefail
-          if ! gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            gh release create "${GITHUB_REF_NAME}" --verify-tag --title "Carpet DDS Addition ${MOD_VERSION}" --notes-file "${RELEASE_NOTES}"
-          else
-            gh release edit "${GITHUB_REF_NAME}" --title "Carpet DDS Addition ${MOD_VERSION}" --notes-file "${RELEASE_NOTES}"
-          fi
-          gh release upload "${GITHUB_REF_NAME}" build/releases/*.jar --clobber
+        run: python3 scripts/release_draft.py
+      - name: Archive release manifest and partial or complete receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-state-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/release-state/*.json
+          if-no-files-found: ignore
 
-      - name: Publish versions to CurseForge
-        if: ${{ !cancelled() && steps.release_preparation.outcome == 'success' && env.CURSEFORGE_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
-        shell: bash
-        run: python3 scripts/publish-curseforge.py --project "${CURSEFORGE_PROJECT_ID}" --version "${MOD_VERSION}" --release-dir build/releases --config scripts/modrinth-versions.json --changelog-file "${RELEASE_NOTES}"
-
-      - name: Skip CurseForge publishing
-        if: ${{ !cancelled() && steps.release_preparation.outcome == 'success' && (env.CURSEFORGE_TOKEN == '' || env.CURSEFORGE_PROJECT_ID == '') }}
-        shell: bash
-        run: echo "Skipping CurseForge because its token/project is not configured."
+  resume:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && github.repository == 'x-oOvOo-x/Carpet-DDS-Addition' }}
+    runs-on: ${{ vars.RUNNER_MODE == 'self-hosted' && fromJSON('["self-hosted","Windows","X64"]') || 'windows-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read exact tagged sources without executing tagged scripts
+        uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          path: tag-source
+          persist-credentials: false
+      - name: Verify draft, reconcile receipts and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          RECONCILE: ${{ inputs.reconcile }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+        run: py -3 scripts/release_draft.py
+      - name: Archive release manifest and partial or complete receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-state-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/release-state/*.json
+          if-no-files-found: ignore

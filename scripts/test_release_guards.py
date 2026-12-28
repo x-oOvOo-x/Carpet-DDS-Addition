@@ -41,10 +41,11 @@ class ReleaseWiringTest(unittest.TestCase):
         self.assertEqual(len(jobs), 2)
         for job in jobs:
             self.assertLess(job.index('scripts/audit_release_artifacts.py --directory build/releases --production'),
-                            job.index('- name: Create or update GitHub Release'))
-            self.assertIn('id: release_preparation', job)
-            self.assertNotIn('always()', job)
-            self.assertIn("steps.release_preparation.outcome == 'success'", job)
+                            job.index('scripts/release_draft.py'))
+            publish, archive = job.split('- name: Archive release manifest', 1)
+            self.assertNotIn('always()', publish)
+            self.assertIn('if: always()', archive)
+            self.assertIn('actions/upload-artifact', archive)
 
     def test_export_artifact_audit_precedes_archive_even_for_dry_run(self):
         publisher = ROOT / 'tools/publish-public.ps1'
@@ -125,12 +126,12 @@ class ReleaseWiringTest(unittest.TestCase):
         self.assertNotIn('- name: Publish versions to Modrinth', workflow)
         self.assertNotIn('scripts/publish-modrinth.py', workflow)
 
-    def test_release_publishes_only_github_and_optional_curseforge(self):
+    def test_release_and_recovery_share_draft_guard(self):
         workflow = (ROOT / '.github/workflows/release.yml').read_text()
-        self.assertEqual(workflow.count('- name: Publish versions to CurseForge'), 2)
-        self.assertNotIn('- name: Publish versions to Modrinth', workflow)
+        self.assertEqual(workflow.count('scripts/release_draft.py'), 3)
+        self.assertIn('ref: refs/tags/${{ inputs.tag }}', workflow)
         self.assertNotIn('scripts/publish-modrinth.py', workflow)
-        self.assertIn('gh release upload', workflow)
+        self.assertNotIn('gh release edit', workflow)
 
     def test_curseforge_publisher_guards_before_network(self):
         script = (ROOT / 'scripts/publish-curseforge.py').read_text()
