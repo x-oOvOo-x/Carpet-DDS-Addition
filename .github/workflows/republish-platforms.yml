@@ -92,7 +92,7 @@ jobs:
         run: echo Skipping CurseForge because its token/project is not configured.
 
   republish-cloud:
-    if: ${{ github.repository == 'x-oOvOo-x/Carpet-DDS-Addition' && vars.RUNNER_MODE == 'cloud' }}
+    if: ${{ github.repository == 'x-oOvOo-x/Carpet-DDS-Addition' && (vars.RUNNER_MODE == 'cloud' || vars.RUNNER_MODE == '') }}
     runs-on: windows-latest
     env:
       CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
