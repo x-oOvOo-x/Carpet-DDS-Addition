@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import hashlib
 import json
 import mimetypes
 import os
@@ -18,21 +19,21 @@ CARPET_PROJECT_ID = 349239
 
 
 def request_json(url, token, method="GET", data=None, headers=None):
-    req_headers = {"User-Agent": USER_AGENT, "X-Api-Token": token}
+    req_headers = {"Accept": "application/json", "User-Agent": USER_AGENT, "X-Api-Token": token}
     if headers:
         req_headers.update(headers)
     req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=120) as response:
             raw = response.read().decode("utf-8", errors="replace")
-            return response.status, json.loads(raw) if raw else None, raw
+            return response.status, json.loads(raw) if raw else None, raw.replace(token, "[REDACTED]")[:400]
     except urllib.error.HTTPError as exc:
         raw = exc.read().decode("utf-8", errors="replace")
         try:
             response_data = json.loads(raw)
         except json.JSONDecodeError:
             response_data = None
-        return exc.code, response_data, raw
+        return exc.code, response_data, raw.replace(token, "[REDACTED]")[:400]
 
 
 def multipart_body(metadata, jar_path):
@@ -58,58 +59,54 @@ def find_jar(release_dir, mod_version, target):
     return matches[0]
 
 
-def resolve_game_version_ids(data, names, minecraft_type_id):
-    """Resolve exact IDs and reject non-Minecraft or ambiguous version records."""
+def resolve_game_version_ids(data, names):
+    """Minecraft series have distinct types. Exclude unrelated same-name entries."""
     if not isinstance(data, list):
         raise RuntimeError("CurseForge returned an unexpected game-version inventory")
-
     resolved = {}
     for name in dict.fromkeys(names):
-        candidates = [
-            item for item in data
-            if isinstance(item, dict)
-            and item.get("name") == name
-            and type(item.get("id")) is int
-            and item["id"] > 0
-        ]
-        if name in ("Fabric", "Server"):
-            matches = candidates
-        else:
-            matches = [
-                item for item in candidates
-                if item.get("gameVersionTypeID") == minecraft_type_id
-            ]
-
+        matches = []
+        for item in data:
+            if not isinstance(item, dict) or item.get("name") != name:
+                continue
+            version_id = item.get("id")
+            category = item.get("gameVersionTypeID")
+            if type(version_id) is not int or version_id <= 0:
+                continue
+            if type(category) is not int or category <= 0 or category in (1, 615):
+                continue
+            matches.append(version_id)
         if len(matches) != 1:
-            details = ", ".join(
-                f"id={item['id']} type={item.get('gameVersionTypeID')}"
-                for item in candidates
-            ) or "none"
-            raise RuntimeError(
-                f"CurseForge version {name!r}: expected exactly one valid ID, "
-                f"found {len(matches)}; candidates: {details}. "
-                "Refusing to upload with an unverified or ambiguous version ID."
-            )
-        resolved[name] = matches[0]["id"]
+            raise RuntimeError(f"CurseForge version {name!r}: expected exactly one valid ID, found {matches}")
+        resolved[name] = matches[0]
     return resolved
 
 
 def game_version_ids(token, names):
-    status, types, raw = request_json(f"{API_BASE}/api/game/version-types", token)
-    if status != 200 or not isinstance(types, list):
-        raise RuntimeError(f"Could not read CurseForge game-version types: HTTP {status}: {raw}")
-    minecraft_types = [
-        item for item in types
-        if isinstance(item, dict) and item.get("name", "").casefold() == "minecraft"
-        and type(item.get("id")) is int
-    ]
-    if len(minecraft_types) != 1:
-        raise RuntimeError(f"Expected exactly one Minecraft game-version type, found {len(minecraft_types)}")
-
     status, data, raw = request_json(f"{API_BASE}/api/game/versions", token)
     if status != 200:
         raise RuntimeError(f"Could not read CurseForge game versions: HTTP {status}: {raw}")
-    return resolve_game_version_ids(data, names, minecraft_types[0]["id"])
+    from release_draft import filter_categories
+    status, types, _ = request_json(f"{API_BASE}/api/game/version-types", token)
+    if status != 200:
+        raise RuntimeError(f"Could not read version types: HTTP {status}")
+    targets = [n for n in names if n not in ("Fabric", "Server")]
+    return resolve_game_version_ids(filter_categories(data, types, targets), names)
+
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def append_receipt(path, receipt):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(receipt, sort_keys=True) + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())
 
 
 def duplicate_response(status, raw):
@@ -126,11 +123,19 @@ def publish(project, token, mod_version, target, jar_path, changelog, tag_ids):
     body, content_type = multipart_body(metadata, jar_path)
     status, data, raw = request_json(f"{API_BASE}/api/projects/{project}/upload-file", token, "POST", body, {"Content-Type": content_type})
     if 200 <= status < 300:
-        print(f"[published] {target}: {jar_path.name} -> {data.get('id', 'unknown') if isinstance(data, dict) else 'unknown'}")
-        return
+        if not isinstance(data, dict) or type(data.get("id")) is not int or data["id"] <= 0:
+            raise RuntimeError(f"CurseForge returned HTTP {status} without a valid file ID for {target}: {raw}")
+        receipt = {
+            "target": target,
+            "file_name": jar_path.name,
+            "file_id": data["id"],
+            "sha256": file_sha256(jar_path),
+            "status": "published",
+        }
+        print(f"[published] {target}: {jar_path.name} -> {data['id']}")
+        return receipt
     if duplicate_response(status, raw):
-        print(f"[skip] {target}: CurseForge reports an existing/duplicate file")
-        return
+        raise RuntimeError(f"Unverified duplicate for {target}, check CurseForge before resuming")
     raise RuntimeError(f"Failed to publish {target}: HTTP {status}: {raw}")
 
 
@@ -141,6 +146,7 @@ def main():
     parser.add_argument("--release-dir", required=True, type=Path)
     parser.add_argument("--config", required=True, type=Path, help="Target -> Minecraft version-name mapping JSON")
     parser.add_argument("--changelog-file", type=Path)
+    parser.add_argument("--receipt-file", type=Path, default=Path("build/curseforge-upload-receipts.jsonl"))
     parser.add_argument("--source-root", type=Path, default=Path(__file__).resolve().parents[1],
                         help="source of this exact release tag (for historical republishing)")
     args = parser.parse_args()
@@ -179,13 +185,23 @@ def main():
 
     for target, jar, _, names in prepared:
         print(f"[prepare] {target}: {jar.name} -> {', '.join(names)}")
+    skip = set(os.environ.get("CURSEFORGE_SKIP_TARGETS", "").split())
+    unknown = skip.difference(target for target, *_ in prepared)
+    if unknown or len(skip) == len(prepared):
+        raise RuntimeError(f"Invalid or exhaustive skip list: {sorted(skip)}")
     failures = []
     for target, jar, tag_ids, _ in prepared:
+        if target in skip:
+            print(f"[skip] {target}: already published")
+            continue
         try:
-            publish(args.project, token, args.version, target, jar, changelog, tag_ids)
+            receipt = publish(args.project, token, args.version, target, jar, changelog, tag_ids)
+            if receipt is not None:
+                append_receipt(args.receipt_file, receipt)
         except Exception as exc:
             failures.append(f"{target}: {exc}")
             print(f"[failed] {target}: {exc}", file=sys.stderr)
+            break
 
     if failures:
         raise RuntimeError(
