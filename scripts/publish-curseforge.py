@@ -60,27 +60,27 @@ def find_jar(release_dir, mod_version, target):
 
 
 def resolve_game_version_ids(data, names):
-    """Resolve exact IDs using the unique shared type of requested Minecraft versions."""
+    """Minecraft series have distinct types. Exclude unrelated same-name entries."""
     if not isinstance(data, list):
         raise RuntimeError("CurseForge returned an unexpected game-version inventory")
-    unique_names = list(dict.fromkeys(names))
-    minecraft_names = [name for name in unique_names if name not in ("Fabric", "Server")]
-    candidates = {name: [item for item in data if isinstance(item, dict) and item.get("name") == name and type(item.get("id")) is int and item["id"] > 0] for name in unique_names}
-    shared_types = None
-    for name in minecraft_names:
-        types = {item.get("gameVersionTypeID") for item in candidates[name] if type(item.get("gameVersionTypeID")) is int}
-        shared_types = types if shared_types is None else shared_types & types
-    if not minecraft_names or not shared_types or len(shared_types) != 1:
-        raise RuntimeError(f"Could not determine one consistent Minecraft version type: {sorted(shared_types or [])}")
-    minecraft_type_id = next(iter(shared_types))
     resolved = {}
-    for name in unique_names:
-        matches = [item for item in candidates[name] if item.get("gameVersionTypeID") == minecraft_type_id] if name in minecraft_names else candidates[name]
+    for name in dict.fromkeys(names):
+        matches = []
+        for item in data:
+            if not isinstance(item, dict) or item.get("name") != name:
+                continue
+            version_id = item.get("id")
+            category = item.get("gameVersionTypeID")
+            if type(version_id) is not int or version_id <= 0:
+                continue
+            if type(category) is not int or category <= 0 or category in (1, 615):
+                continue
+            matches.append(version_id)
         if len(matches) != 1:
-            details = ", ".join("id={} type={}".format(item["id"], item.get("gameVersionTypeID")) for item in candidates[name]) or "none"
-            raise RuntimeError(f"CurseForge version {name!r}: expected exactly one valid ID, found {len(matches)}; candidates: {details}")
-        resolved[name] = matches[0]["id"]
+            raise RuntimeError(f"CurseForge version {name!r}: expected exactly one valid ID, found {matches}")
+        resolved[name] = matches[0]
     return resolved
+
 
 def game_version_ids(token, names):
     status, data, raw = request_json(f"{API_BASE}/api/game/versions", token)
